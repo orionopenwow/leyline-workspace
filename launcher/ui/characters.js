@@ -10,6 +10,11 @@
 //     Each character also shows its last backup (a signed save, host/charsave.rs) and which friends hold a sealed
 //     copy; each world has Back up now; Bring to another world picks a world, previews what comes, what goes to the
 //     vault and what stays, then brings it (chars_saves, chars_backup_now, chars_bring_preview, chars_bring).
+//     Visits (host/visits.rs): "Visit a friend's world" under a character picks one of friends' worlds that take
+//     visitors, says what its tier brings home, and goes (or moves there for good); while away a line with Go home;
+//     back, "What came home" to accept all or some. Your worlds' rules for visitors and the visitors here sit below
+//     (visits_view, visits_ask, visit_go, visit_home, visit_review, visit_accept, visit_dismiss, visits_rule,
+//     visits_send_home).
 //   * Online: the official realm. Its characters live on the realm; the ones this PC's game folders played there are
 //     listed by name (online_characters: the game's own settings folders, nothing else is read). Play joins the realm
 //     as its card on the Realms page does (sign-in first).
@@ -42,6 +47,9 @@
   let line = ["", ""];
   let saves = null;      // chars_saves
   let bring = null;      // { id, name, from, to, plan, busy }
+  let visits = null;     // visits_view
+  let visit = null;      // { id, name, pick: "<friend>|<realm>", move, busy }
+  let review = null;     // { id, r, picks: Set, busy }
 
   const W = () => window.LeylineWorlds || null;
   function say(text, kind) { line = [text || "", kind || ""]; const s = byId("ch-status"); if (s) { s.textContent = line[0]; s.className = "status ch-status" + (line[1] ? " " + line[1] : ""); } }
@@ -51,6 +59,7 @@
     try { worlds = await call("local_characters"); } catch (_) { worlds = worlds || []; }
     try { online = await call("online_characters"); } catch (_) { online = online || { realm: "", chars: [] }; }
     try { saves = await call("chars_saves"); } catch (_) { saves = saves || { chars: [] }; }
+    try { visits = await call("visits_view"); } catch (_) { visits = visits || { away: [], offers: [], hosting: [], rules: {} }; }
     paint();
   }
 
@@ -185,6 +194,9 @@
       const mv = btn("Bring to another world", "linkish ch-bring-open", () => openBring(sv, w.kind));
       mv.setAttribute("aria-label", `Bring ${c.name} to another world`);
       t.append(mv);
+      const vi = btn("Visit a friend's world", "linkish ch-visit-open", () => openVisit(sv));
+      vi.setAttribute("aria-label", `Take ${c.name} to a friend's world`);
+      t.append(vi);
     }
     const key = `${w.kind}:${c.name}`;
     const go = btn(busy === key ? "Starting…" : "Play", "btn small primary", () => play(w.kind, c.name, false));
@@ -251,9 +263,14 @@
       box.append(p);
     }
     if (bring) box.append(bringPanel());
+    const aw = awayBlock();
+    if (aw) box.append(aw);
+    if (review) box.append(reviewPanel());
+    if (visit) box.append(visitPanel());
     if (!worlds) { box.append(mk("p", "ch-fine", "Reading your worlds…")); return box; }
     for (const w of worlds) box.append(worldBlock(w));
     box.append(backupsBlock());
+    box.append(visitorsBlock());
     return box;
   }
 
@@ -285,6 +302,240 @@
       setTimeout(read, 4000);
     }, "ch-ask-back"));
     sec.append(r);
+    return sec;
+  }
+
+  // ---- visits (host/visits.rs)
+  const TIER = {
+    story: "Story: only achievements come home.",
+    adventure: "Adventure: levels, XP, finished quests, standing, skills and new spells come home.",
+    full: "Full: all of that, and a few items a visit, if your home world has them.",
+  };
+  const TIER_NAME = { story: "Story", adventure: "Adventure", full: "Full" };
+  const offersOf = (move) => ((visits && visits.offers) || []).filter((o) => (move ? o.newcomers : o.visitors));
+
+  async function openVisit(sv) {
+    visit = { id: sv.id, name: sv.name, pick: "", move: false, busy: false };
+    say("");
+    paint();
+    try { await call("visits_ask"); } catch (e) { say(oops(e, "Your friends couldn't be asked."), "warn"); }
+    setTimeout(read, 2500);
+  }
+
+  async function goVisit() {
+    if (!visit || !visit.pick) return;
+    const [friend, realm] = visit.pick.split("|");
+    visit.busy = true; paint();
+    try { say(await call("visit_go", { id: visit.id, friend, realm, moveForGood: !!visit.move }), "ok"); visit = null; }
+    catch (e) { say(oops(e, "That didn't work. Try again."), "bad"); if (visit) visit.busy = false; }
+    read();
+  }
+
+  function visitPanel() {
+    const b = mk("div", "sv-other ch-visit");
+    b.id = "ch-visit";
+    b.append(mk("p", "sp-line", visit.move ? `Move ${visit.name} to a friend's world for good` : `Take ${visit.name} to a friend's world`));
+    const list = offersOf(visit.move);
+    if (!list.length) {
+      b.append(mk("p", "ch-fine", visit.move
+        ? "No friend's world takes newcomers right now. A friend turns it on under Characters, on their PC."
+        : "No friend's world takes visitors right now. A friend turns on “Accept visitors' characters” under Characters, on their PC."));
+    } else {
+      if (!list.some((o) => `${o.friend}|${o.realm}` === visit.pick)) visit.pick = `${list[0].friend}|${list[0].realm}`;
+      const sel = mk("select", "ch-visit-to");
+      sel.id = "ch-visit-to";
+      sel.setAttribute("aria-label", "Friend's world");
+      for (const o of list) {
+        const opt = mk("option", "", `${o.friend_name || "A friend"}: ${o.title}${o.running ? "" : " (not running now)"}`);
+        opt.value = `${o.friend}|${o.realm}`;
+        if (opt.value === visit.pick) opt.selected = true;
+        sel.append(opt);
+      }
+      sel.addEventListener("change", () => { visit.pick = sel.value; paint(); });
+      b.append(sel);
+      const o = list.find((x) => `${x.friend}|${x.realm}` === visit.pick);
+      const pv = mk("div", "ch-bring-list");
+      pv.id = "ch-visit-preview";
+      if (visit.move) {
+        pv.append(mk("p", "ch-fine", `${visit.name} lives on ${o.friend_name || "your friend"}'s ${o.title} from now on, up to level ${o.cap}. Items it doesn't have go to your vault; gold stays behind.`));
+      } else {
+        pv.append(mk("b", "", `${TIER_NAME[o.tier] || o.tier} visit`));
+        pv.append(mk("p", "ch-fine", TIER[o.tier] || ""));
+        pv.append(mk("p", "ch-fine", `Up to level ${o.cap} there. Gold never comes home. ${visit.name} waits at home, set aside, until it's back.`));
+      }
+      b.append(pv);
+    }
+    if ((visits && visits.offers || []).some((o) => o.newcomers)) {
+      const lab = mk("label", "ch-fine");
+      const cb = mk("input");
+      cb.type = "checkbox"; cb.id = "ch-visit-move"; cb.checked = !!visit.move;
+      cb.addEventListener("change", () => { visit.move = cb.checked; visit.pick = ""; paint(); });
+      lab.append(cb, document.createTextNode(" Move there for good"));
+      b.append(lab);
+    }
+    const r = mk("div", "sp-row");
+    if (list.length) {
+      const go = btn(visit.busy ? "Going…" : visit.move ? "Move" : "Go", "btn small primary", goVisit, "ch-visit-go");
+      go.disabled = visit.busy;
+      r.append(go);
+    } else r.append(btn("Ask again", "btn small", () => openVisit(visit), "ch-visit-ask"));
+    r.append(btn("Not now", "btn small", () => { visit = null; paint(); }, "ch-visit-close"));
+    b.append(r);
+    return b;
+  }
+
+  async function goHome(a) {
+    try { say(await call("visit_home", { id: a.id }), "ok"); }
+    catch (e) { say(oops(e, "Your friend's world didn't answer."), "warn"); }
+    read();
+    setTimeout(read, 3000);
+  }
+
+  async function openReview(a) {
+    try {
+      const r = await call("visit_review", { id: a.id });
+      review = { id: a.id, r, picks: new Set(r.lines.filter((l) => l.ok).map((l) => l.key)), busy: false };
+    } catch (e) { say(oops(e, "That couldn't be read. Try again."), "bad"); }
+    paint();
+  }
+
+  async function acceptReview() {
+    if (!review) return;
+    review.busy = true; paint();
+    try { say(await call("visit_accept", { id: review.id, picks: [...review.picks] }), "ok"); review = null; }
+    catch (e) { say(oops(e, "Nothing changed. Try again."), "bad"); if (review) review.busy = false; }
+    read();
+  }
+
+  function reviewPanel() {
+    const r = review.r;
+    const b = mk("div", "sv-other ch-review");
+    b.id = "ch-review";
+    b.append(mk("p", "sp-line", `What came home with ${r.name}`));
+    if (!r.ok) {
+      b.append(mk("p", "ch-fine bad", r.why));
+    } else {
+      if (r.lost) b.append(mk("p", "ch-fine warn", "Your friend's world didn't answer: this is what its signed checkpoints prove. Items wait in your vault."));
+      if (r.why) b.append(mk("p", "ch-fine", r.why));
+      const ul = mk("ul", "ch-review-lines");
+      for (const l of r.lines) {
+        const li = mk("li", l.ok ? "ok" : "no");
+        li.dataset.key = l.key;
+        if (l.ok) {
+          const lab = mk("label", "");
+          const cb = mk("input");
+          cb.type = "checkbox"; cb.checked = review.picks.has(l.key);
+          cb.setAttribute("aria-label", l.text);
+          cb.addEventListener("change", () => { if (cb.checked) review.picks.add(l.key); else review.picks.delete(l.key); });
+          lab.append(cb, document.createTextNode(" " + l.text));
+          li.append(lab);
+        } else li.append(mk("span", "ch-fine", `${l.text}: ${l.why}`));
+        ul.append(li);
+      }
+      b.append(ul);
+    }
+    const row = mk("div", "sp-row");
+    if (r.ok) {
+      const go = btn(review.busy ? "Bringing…" : "Bring it home", "btn small primary", acceptReview, "ch-review-go");
+      go.disabled = review.busy;
+      row.append(go);
+    }
+    row.append(btn("Not now", "btn small", () => { review = null; paint(); }, "ch-review-close"));
+    b.append(row);
+    b.append(mk("p", "ch-fine", "Untick what you don't want. Gold never comes home, and nothing can come home twice."));
+    return b;
+  }
+
+  function awayBlock() {
+    const list = (visits && visits.away) || [];
+    if (!list.length) return null;
+    const sec = mk("section", "ch-world ch-away");
+    sec.id = "ch-away";
+    const ul = mk("ul", "ch-list");
+    for (const a of list) {
+      const li = mk("li", "ch-card");
+      li.dataset.id = a.id;
+      const t = mk("div", "ch-card-t");
+      const r = mk("div", "sp-row");
+      const where = `${a.friend}'s ${a.world || "world"}`;
+      if (a.status === "asked") {
+        t.append(mk("b", "", a.name), mk("span", "ch-fine", a.moving ? `Moving to ${where}…` : `On the way to ${where}…`));
+        if (!a.moving) r.append(btn("Call it off", "btn small", () => goHome(a), `ch-visit-home-${a.id}`));
+      } else if (a.status === "away") {
+        t.append(mk("b", "", a.name), mk("span", "ch-fine", `Visiting ${where} · ${TIER_NAME[a.tier] || a.tier}`));
+        r.append(btn("Go home", "btn small primary", () => goHome(a), `ch-visit-home-${a.id}`));
+        r.append(btn("Bring home what was saved", "linkish", () => openReview(a), `ch-visit-lost-${a.id}`));
+      } else if (a.status === "back") {
+        t.append(mk("b", "", a.name), mk("span", "ch-fine", `Back from ${where}.`));
+        r.append(btn("See what came home", "btn small primary", () => openReview(a), `ch-visit-review-${a.id}`));
+      } else {
+        t.append(mk("b", "", a.name), mk("span", "ch-fine", a.status === "moved" ? `Lives on ${where} now.` : `${where} didn't take it${a.why ? `: ${a.why}` : "."}`));
+        r.append(btn("OK", "btn small", async () => { try { await call("visit_dismiss", { id: a.id }); } catch (_) { /* fine */ } read(); }, `ch-visit-ok-${a.id}`));
+      }
+      li.append(t, r);
+      ul.append(li);
+    }
+    sec.append(ul);
+    return sec;
+  }
+
+  async function setRule(kind, patch) {
+    const cur = Object.assign({ visitors: false, tier: "story", newcomers: false }, ((visits && visits.rules) || {})[kind] || {}, patch);
+    try { await call("visits_rule", { kind, visitors: !!cur.visitors, tier: cur.tier, newcomers: !!cur.newcomers }); say("Saved.", "ok"); }
+    catch (e) { say(oops(e, "That didn't save. Try again."), "bad"); }
+    read();
+  }
+
+  // your worlds' rules for friends' characters, and the visitors on them now
+  function visitorsBlock() {
+    const sec = mk("section", "ch-world");
+    sec.id = "ch-world-visitors";
+    const head = mk("div", "ch-world-h");
+    head.append(mk("h3", "", "Friends' characters on your worlds"));
+    sec.append(head);
+    const rules = (visits && visits.rules) || {};
+    const mine = TAKES.filter(([k]) => (worlds || []).some((w) => w.kind === k && w.set_up));
+    if (!mine.length) sec.append(mk("p", "ch-fine", "Set up Single player or the original world first."));
+    for (const [k, title] of mine) {
+      const rule = Object.assign({ visitors: false, tier: "story", newcomers: false }, rules[k] || {});
+      const box = mk("div", "ch-vis-rule");
+      box.dataset.kind = k;
+      box.append(mk("b", "", title));
+      const l1 = mk("label", "ch-fine");
+      const c1 = mk("input"); c1.type = "checkbox"; c1.id = `ch-vis-${k}`; c1.checked = rule.visitors;
+      c1.addEventListener("change", () => setRule(k, { visitors: c1.checked }));
+      l1.append(c1, document.createTextNode(" Accept visitors' characters"));
+      const sel = mk("select", "");
+      sel.id = `ch-vis-tier-${k}`;
+      sel.setAttribute("aria-label", `What visitors take home from ${title}`);
+      for (const t of ["story", "adventure", "full"]) { const o = mk("option", "", TIER[t]); o.value = t; if (t === rule.tier) o.selected = true; sel.append(o); }
+      sel.disabled = !rule.visitors;
+      sel.addEventListener("change", () => setRule(k, { tier: sel.value }));
+      const l2 = mk("label", "ch-fine");
+      const c2 = mk("input"); c2.type = "checkbox"; c2.id = `ch-new-${k}`; c2.checked = rule.newcomers;
+      c2.addEventListener("change", () => setRule(k, { newcomers: c2.checked }));
+      l2.append(c2, document.createTextNode(" Friends can move a character here for good"));
+      box.append(l1, sel, l2);
+      sec.append(box);
+    }
+    const here = (visits && visits.hosting) || [];
+    if (here.length) {
+      const ul = mk("ul", "ch-list");
+      ul.id = "ch-visitors";
+      for (const h of here) {
+        const li = mk("li", "ch-card");
+        li.dataset.id = h.id;
+        const t = mk("div", "ch-card-t");
+        t.append(mk("b", "", h.name), mk("span", "ch-fine", `Visiting ${h.world} since ${ago(h.since)} · ${TIER_NAME[h.tier] || h.tier}`));
+        const go = btn("Send home", "btn small", async () => {
+          try { say(await call("visits_send_home", { id: h.id }), "ok"); } catch (e) { say(oops(e, "That didn't work. Try again."), "bad"); }
+          read();
+        }, `ch-send-home-${h.id}`);
+        li.append(t, go);
+        ul.append(li);
+      }
+      sec.append(ul);
+    } else if (mine.length) sec.append(mk("p", "ch-fine", "No visitors right now. A visitor's character is set aside at their home while it is here, and goes home when they say, or when your world stops."));
     return sec;
   }
 

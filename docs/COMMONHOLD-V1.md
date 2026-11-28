@@ -43,6 +43,7 @@ The context names the record kind and its version, so a signature for one kind i
 | `leyline-mesh-node-v1` | the relay's node key | the relay record (`node`) |
 | `leyline-mesh-block-v1` | a pinned staff key | a block (`block`) |
 | `leyline-mesh-info-v1` | the relay's node key or the realm key | the capability document (`info`) |
+| `leyline-char-save-v1`, `leyline-char-away-v1`, `leyline-char-checkpoint-v1`, `leyline-char-visit-v1`, `leyline-char-moved-v1` | world and player keys (see UNSTOPPABLE.md §5) | character saves, visits and moves; vectors in `p2p/characters-v1-vectors.json` (proposed, not yet in v1) |
 | `leyline-profile-v1`, `leyline-friendship-v1`, `leyline-friend-*-v1`, `leyline-mailbox-fetch-v1` | see LEYLINE-FRIENDS.md | friends and mailbox |
 
 ## 3. Records

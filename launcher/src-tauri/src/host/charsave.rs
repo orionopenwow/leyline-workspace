@@ -584,6 +584,11 @@ pub struct Entry {
     pub holders: Vec<Holder>,
     /// Earlier homes: "<realm>:<guid>" (a re-homed character's old rows).
     pub homes: Vec<String>,
+    /// Away on a friend's world (host/visits.rs): the away record's hash ("move:<hash>" while moving). No home save
+    /// is made, and it can't be brought, visit or move, until it is home.
+    pub away: String,
+    /// Moved for good to a friend's world: that world's realm id.
+    pub moved: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -623,6 +628,15 @@ pub struct VaultItem {
 }
 
 static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// The index changed under this file's lock (host/visits.rs).
+pub fn with_index<T>(app: &Path, f: impl FnOnce(&mut Index) -> T) -> Result<T, String> {
+    let _g = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let mut idx = load_index(app);
+    let r = f(&mut idx);
+    save_index(app, &idx)?;
+    Ok(r)
+}
 
 pub fn load_index(app: &Path) -> Index {
     std::fs::read_to_string(dir(app).join("index.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default()
@@ -667,10 +681,12 @@ pub fn put_save(app: &Path, rec: &Value, gaps: bool) -> Result<bool, String> {
     let last = newest(app, &id);
     let known = last.as_ref().map(|l| (l["save"]["seq"].as_u64().unwrap_or(0), hash_doc(&l["save"])));
     if let Some(l) = &last {
-        if l["save"]["player"] != rec["save"]["player"] {
+        // a move (host/visits.rs `char-moved`) hands the character to the player's key for its new world
+        if l["save"]["player"] != rec["save"]["player"] && !crate::host::visits::moved_links(app, &id, l, rec) {
             return Err("a save of this character by someone else".into());
         }
     }
+    crate::host::visits::home_ok(app, &id, rec)?;
     if !check_next(known.as_ref().map(|(s, h)| (*s, h.as_str())), rec, gaps)? {
         return Ok(false);
     }
@@ -717,6 +733,10 @@ pub fn make_saves_with(app: &Path, kind: Kind, q: &dyn Fn(&str) -> Result<String
             Err(_) => continue,
         };
         let e = entry_for(&mut idx, &realm, *g, true);
+        if !e.away.is_empty() || !e.moved.is_empty() {
+            // away on a friend's world, or moved there: the home copy isn't saved (host/visits.rs)
+            continue;
+        }
         let id = e.id.clone();
         let prev = newest(app, &id);
         if prev.as_ref().is_some_and(|p| p["save"]["who"] == content(&st) && p["save"]["world"] == realm.as_str()) {
@@ -764,6 +784,8 @@ pub fn save_world(p: &eng::Paths) -> Result<Vec<String>, String> {
 /// engine.rs `stop`: the world's characters saved while its database still runs, then sent to friends (in the
 /// background: stopping isn't held up). Errors only go to the world's setup log.
 pub fn on_world_stop(p: &eng::Paths) {
+    // visitors on this world go home first (their rows are deleted, their visit records signed: host/visits.rs)
+    crate::host::visits::on_world_stop(p);
     match save_world(p) {
         Ok(ids) => {
             if !ids.is_empty() {
@@ -840,6 +862,7 @@ pub fn start_timer(app: PathBuf) {
         *LAST.lock().unwrap_or_else(|e| e.into_inner()) = t;
         let p = eng::Paths::for_kind(&app, k);
         if eng::port_answers(eng::WORLD_PORT) {
+            crate::host::visits::tick(&app, k, t);
             if let Ok(ids) = save_world(&p) {
                 host_friend_saves(&p);
                 share_in_background(app.clone(), ids);
@@ -892,6 +915,9 @@ fn host_friend_saves(p: &eng::Paths) {
         let f: Vec<&str> = line.trim().split('\t').collect();
         let (Some(g), Some(u)) = (f.first().and_then(|g| g.parse::<u64>().ok()), f.get(1)) else { continue };
         let Some(fr) = book.friends.iter().find(|x| x.user == *u && hex64(&x.key)) else { continue };
+        if crate::host::visits::is_visiting_row(&p.app, p.kind, g) {
+            continue; // a visitor's row: its home world saves it
+        }
         let Ok(st) = read_char(&q, g) else { continue };
         let _ = ask_cosign(&p.app, p.kind, &share, &st, &fr.key, &keys, &link, now());
     }
@@ -1170,6 +1196,7 @@ pub fn on_message(app: &Path, me: &PeerIdentity, from: &str, body: &Value, link:
             cosigned(app, from, body)?;
             Ok("save signed by its player")
         }
+        op if op.starts_with("visit-") || op.starts_with("move-") => crate::host::visits::on_message(app, me, from, body, link, t),
         _ => Ok("ignored"),
     }
 }
@@ -1655,6 +1682,7 @@ pub fn preview(app: &Path, id: &str, to: Kind) -> Result<Plan, String> {
     if !can_take(to) {
         return Err(format!("Characters can't be brought into {}.", to.title()));
     }
+    crate::host::visits::not_away(app, id)?;
     let rec = my_newest(app, id)?;
     if lives_there(app, id, to) {
         return Err(format!("That character lives in {} already.", to.title()));
@@ -1677,6 +1705,7 @@ pub fn bring(app: &Path, id: &str, to: Kind) -> Result<String, String> {
     if !can_take(to) {
         return Err(format!("Characters can't be brought into {}.", to.title()));
     }
+    crate::host::visits::not_away(app, id)?;
     let rec = my_newest(app, id)?;
     if lives_there(app, id, to) {
         return Err(format!("That character lives in {} already.", to.title()));
@@ -1707,7 +1736,17 @@ pub fn bring(app: &Path, id: &str, to: Kind) -> Result<String, String> {
         Ok((plan, guid))
     })?;
     eng::setup_log(&p, &format!("a character was brought in from a signed save ({} items by mail, {} to the vault; a back-up was taken first)", plan.items.len(), plan.vault.len()));
-    let realm = LocalKeys { app: app.to_path_buf() }.world(to).map(|k| identity::peer_id(&k.public_key)).unwrap_or_default();
+    let new_host = LocalKeys { app: app.to_path_buf() }.world(to).ok();
+    let realm = new_host.as_ref().map(|k| identity::peer_id(&k.public_key)).unwrap_or_default();
+    // written down as a move, so the player's key for the new world signs its saves from now on (host/visits.rs)
+    if let (Some(h), Ok(root)) = (&new_host, identity::load_or_create(app)) {
+        if let Some(old) = my_player_key(&root, &rec) {
+            let mover = crate::passport::world_identity(&root, &realm);
+            if mover.public_key != old.public_key {
+                let _ = crate::host::visits::record_local_move(app, &rec, &old, &mover, h, t0);
+            }
+        }
+    }
     let _g = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let mut idx = load_index(app);
     if let Some(e) = idx.chars.iter_mut().find(|e| e.id == id && e.mine) {

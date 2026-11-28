@@ -704,18 +704,52 @@ pub struct LinkView {
     /// The way the last connection to each friend took, by "Hero XXXX" name.
     ways: Vec<(String, String)>,
     community_relay_running: bool,
+    /// This PC's relay (p2p/relaynode.rs): running, reachable from anywhere, why not, connections now, turned away.
+    relay: RelayView,
+    /// Be a node's switch and caps (the relay's caps are Be a node's).
+    node_on: bool,
+    node_max_peers: u32,
+    node_day_mb: u32,
+    /// Launchers that joined through this PC's relay this week.
+    joins_week: u64,
+    /// Relays this launcher knows (p2p/relays.rs `summary`: no key, no address).
+    relays: Vec<serde_json::Value>,
+    /// This PC's relay card while it runs (to add to a mirror's mesh/snapshot.json).
+    my_card: Option<serde_json::Value>,
+}
+
+#[derive(serde::Serialize, Default)]
+pub struct RelayView {
+    running: bool,
+    public: bool,
+    why: String,
+    live: u64,
+    turned_away: u64,
 }
 
 fn link_view(dir: &std::path::Path) -> LinkView {
     let settings = crate::p2p::link::load(dir);
+    let node = crate::p2p::node::load(dir);
+    let stats = crate::p2p::node::load_stats(dir);
+    let now = crate::p2p::mesh::now_secs();
+    let joins_week = if stats.week == now / (7 * 86_400) { stats.joins_week } else { 0 };
+    let known = crate::p2p::relays::Directory::load(dir);
+    let mut v = LinkView { settings, running: false, helped_today: 0, refused: 0, held: 0, ways: Vec::new(), community_relay_running: false,
+        relay: RelayView::default(), node_on: node.on, node_max_peers: node.max_peers, node_day_mb: node.day_mb, joins_week,
+        relays: crate::p2p::relays::summary(&known, &[], now), my_card: None };
     #[cfg(feature = "link")]
     if let Some(l) = crate::p2p::linknet::current() {
         let b = l.friend_budget.lock().unwrap().clone();
-        let ways = l.last_way.lock().unwrap().iter().map(|(pid, w)| (format!("Hero {}", pid.chars().take(4).collect::<String>().to_ascii_uppercase()), w.words().to_string())).collect();
-        return LinkView { settings, running: true, helped_today: b.used, refused: b.refused, held: l.held.lock().unwrap().items.len(), ways,
-            community_relay_running: l.node_relay.load(std::sync::atomic::Ordering::Relaxed) };
+        v.ways = l.last_way.lock().unwrap().iter().map(|(pid, w)| (format!("Hero {}", pid.chars().take(4).collect::<String>().to_ascii_uppercase()), w.words().to_string())).collect();
+        (v.running, v.helped_today, v.refused, v.held) = (true, b.used, b.refused, l.held.lock().unwrap().items.len());
+        v.community_relay_running = l.node_relay.load(std::sync::atomic::Ordering::Relaxed);
+        let (running, public, why, live, turned_away) = crate::p2p::linknet::relay_status();
+        v.relay = RelayView { running, public, why, live, turned_away };
+        v.my_card = crate::p2p::linknet::relay_public_card().filter(|_| public);
+        let in_use = l.relays_in_use.lock().unwrap().clone();
+        v.relays = crate::p2p::relays::summary(&known, &in_use, now);
     }
-    LinkView { settings, running: false, helped_today: 0, refused: 0, held: 0, ways: Vec::new(), community_relay_running: false }
+    v
 }
 
 #[tauri::command]
@@ -729,7 +763,12 @@ pub async fn link_state() -> Result<LinkView, String> {
 pub async fn link_set(settings: crate::p2p::link::LinkSettings) -> Result<LinkView, String> {
     blocking(move || {
         let dir = crate::settings::app_dir();
+        let before = crate::p2p::link::load(&dir);
         crate::p2p::link::save(&dir, &settings)?;
+        #[cfg(feature = "link")]
+        if before.router_port != settings.router_port || before.relay_address != settings.relay_address.trim() || !settings.community_relay {
+            crate::p2p::linknet::restart_relay();   // Be a node's next look starts it again with the new choice
+        }
         #[cfg(feature = "link")]
         if let Some(l) = crate::p2p::linknet::current() {
             if settings.on {

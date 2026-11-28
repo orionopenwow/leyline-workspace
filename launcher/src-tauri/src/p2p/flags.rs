@@ -363,8 +363,7 @@ pub mod tests {
     /// A site document as `stream/leyline_net.py` writes it (its test checks the same bytes).
     pub fn doc(flags: &[(&str, bool)]) -> Value {
         let mut fl = serde_json::Map::new();
-        // every flag the site's file has always carried (it still writes share_own_files; this PC ignores it)
-        for (k, _) in KNOWN.iter().filter(|(k, _)| *k != "dht") {
+        for (k, _) in KNOWN.iter().filter(|(k, _)| !LOCAL_ONLY.contains(k)) {
             fl.insert(k.to_string(), Value::Bool(false));
         }
         for (k, v) in flags {
@@ -400,7 +399,7 @@ pub mod tests {
     fn site_file_is_hash_checked() {
         let good = doc(&[("torrent_downloads", true)]);
         // The same document from stream/leyline_net.py make_doc() (stream/tests/test_leyline_net.py checks it too).
-        assert_eq!(good["sha256"], "aa43aa91be11289e70b85affa30075bf9e4b9a66f15c43b25b3601b5da857d00");
+        assert_eq!(good["sha256"], "8a8f88034f649051a81dbd9553e253f0cc17e7934f6e888f09b6d587374d8421");
         assert!(check(&good).is_ok());
         let f = from_doc(&good);
         assert!(f.torrent_downloads && !f.p2p_hosting);

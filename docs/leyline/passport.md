@@ -74,8 +74,14 @@ else; you can delete the file after.
 - **Device keys for every day**: today each device holds the whole Passport. Next, devices sign day to day with
   their own keys and the Passport key stays where it is safest.
 - **Your profile card**: who sees it (friends only, or anyone you play with).
-- **The game password**: your launcher makes a long random one and types it for you (it does this today; joining by
-  Passport alone, without an invite, is coming with [connections](way-forward.md)).
+- **The game password**: your launcher makes a long random one and types it for you (it does this today).
+
+Joining a friend by your Passport alone, without an invite, is built: their name on the Friends list shows **Join**
+while they play a world open to friends ([Joining](joining.md#join-a-friend-without-an-invite)). Tested on one PC.
+
+A note on world keys: each world sees a different key of yours. When you join a friend's world, your launcher tells
+that one host, sealed, which Friends key is yours, so they can ask you to sign saves of your character. Only hosts
+already on your Friends list are told.
 
 ## What we keep
 

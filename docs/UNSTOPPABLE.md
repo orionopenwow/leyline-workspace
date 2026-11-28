@@ -209,7 +209,31 @@ page); the world's name in the invite comes from the Friends profile name, not a
   skills dropped when the level is lowered), then one SQL transaction with both worlds stopped, after a back-up:
   `characters`, `item_instance` + `mail` / `mail_items` (items by mail, 12 a letter), rewarded quests, reputation,
   skills, spells, achievements. A taken name gets a free variant and the game's rename-at-login flag.
-- **Not built:** re-home onto a friend's world, visits, the Passport's keys (today: the peer key and each world's
+- **Visits and moving onto a friend's world** (`host/visits.rs`, 28 Nov), tested with fixture rows and two launchers
+  in one process over a fake transport with charsave's `FriendLink` trait:
+  - Records (canonical JSON, Ed25519 over `<ctx>\n` + canonical(doc)): `char-away` (`leyline-char-away-v1`: the newest
+    save's hash and seq, home, `to` = id of `host`, `visitor` = the player's world key for `to`, tier; signed by the
+    home world key and the visitor key), `char-checkpoint` (`leyline-char-checkpoint-v1`: n, prev, `who`; host-signed;
+    0 = arrival after customs, pointing at the away doc), `char-visit` (`leyline-char-visit-v1`: start = hash of
+    checkpoint 0, prev/n = last checkpoint, end `who`, `changes` under the tier; host-signed), `char-moved`
+    (`leyline-char-moved-v1`: player, mover, host signatures). The home save after a visit carries `visit` = the hash
+    of what it applied. Vectors: `p2p/characters-v1-vectors.json` (also covers `char-save`).
+  - Tiers: Story (achievements), Adventure (+ level/XP, finished quests, standing, skills, spells), Full (+ items, at
+    most 12 stacks a visit, known to the home world and usable at the level, the rest to the vault). Gold never.
+  - Away lock: the home row's account is set aside (`deleteInfos_Account`, account 0) and the index marks it away: no
+    home saves, no visit/move/bring. Visiting rows are made on the visitor's world-key friend login, their items
+    bound; deleted at the end (Go home, Send home, or the world stopping). Home reviews the record: only what the
+    checkpoints and the record's own start/end show, the tier, and its caps; a record hiding signed checkpoints is
+    refused whole. Lost connection: the last checkpoint held, items to the vault. A closed visit takes nothing more.
+  - Move: the old home's saves past the move are refused (`home_ok`); a save by the new world key follows the chain
+    when a `char-moved` links the keys (`moved_links`, also written by the local "Bring" now (bring itself runs only on a real world, so this part is untested there), for saves
+    after a local re-home under Passport world keys).
+  - Tests: `host::visits::tests::*` (10: records, vectors, round trip, lost connection, cheating host, dupe attempt,
+    refused visit, move); `visits.browser.test.cjs` (7).
+  - **Not run:** between two real PCs, against a real world database, or over the real friends' network.
+    A character whose home world is gone keeps what came home beside its saves; folding it into the next re-home is
+    not built.
+- **Not built:** the Passport's keys (today: the peer key and each world's
   realm key, behind the `Keys` trait), a transport beyond friendnet (behind the `FriendLink` trait), checking saves
   against witnesses held by others before a re-home, and a run against a real world database.
 

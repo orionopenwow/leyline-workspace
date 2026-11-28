@@ -2,8 +2,9 @@
 
 **Status, 27 Nov 2026:** keeping your character on a friend's world **works today**. Signed saves of the characters
 on your own PC, sealed backups on friends, fingerprints (witnesses) and moving a character between the worlds on your
-PC **work today** in the launcher's tests; they haven't been tried on a real world yet, so treat them as new. Moving a
-character onto a friend's world and visits are **coming**.
+PC **work today** in the launcher's tests; they haven't been tried on a real world yet, so treat them as new. Visits to
+a friend's world and moving a character onto a friend's world are **built and pass the launcher's tests** (two
+launchers in one test, made-up database rows); they still need a real test between two PCs, so they are new too.
 
 A world lives on someone's PC. PCs get turned off, sold and reinstalled. This page is about keeping your character
 when that happens.
@@ -61,16 +62,48 @@ On the **Characters** page, press **Bring to another world** under a character, 
   learned again for the new level and profession recipes stay behind.
 - **Both worlds must be stopped**, and the new world is backed up first. If anything goes wrong, nothing is written.
 
-## What is coming
+### Visits to a friend's world
 
-### Moving to a friend's world
+On the **Characters** page, press **Visit a friend's world** under a character. Your launcher asks your friends which
+of their worlds take visitors; pick one, read what its visits bring home, and press **Go**.
 
-Showing a friend's world your signed line of saves, so their world makes your character from it.
+- **Your friend decides what comes home.** Each world that takes visitors picks one of three:
+  - **Story**: only achievements come home.
+  - **Adventure**: levels, XP, finished quests, standing, skills and new spells come home.
+  - **Full**: all of that, and up to 12 items a visit, if your home world has them and your level can use them.
+- **Gold never comes home**, and nothing can be traded from one world to another: the things you bring are bound to
+  you on your friend's world.
+- **Your character waits at home, set aside**, while it visits: you can't play it there, back it up, bring it
+  elsewhere or send it on another visit until it is back. So there are never two of it.
+- **While you play there**, your friend's world signs a checkpoint every few minutes when something changed.
+- **Go home**: press it on the line that says where your character is. Your friend's world signs what happened and
+  sends it back, and the visiting character leaves their world. If their world stops, it does the same by itself.
+- **What came home**: you see each thing that came back. Untick what you don't want and press **Bring it home**. Your
+  own world keeps its own rules (its highest level, items it has). Anything your friend's world claims that the visit
+  itself doesn't show is refused.
+- **If your friend's world doesn't answer**, press **Bring home what was saved**: what its signed checkpoints prove
+  comes home, and items wait in your vault, because nobody can be sure they came back.
+- You must have joined your friend's world once (with their invite), so your character goes on your own login there.
 
-### Visits
+### Moving to a friend's world for good
 
-Play your character on a friend's world for a while, then go home. The visit is saved on its own, and your home
-save is untouched.
+Tick **Move there for good** in the same panel; only worlds that take newcomers are listed. Your friend's world checks
+your signed save, makes your character under its own rules (as **Bring to another world** does), and signs that it
+took it. Your old home keeps a note that it moved: it can't be played or saved there any more, and its saves go on
+from your friend's world.
+
+### Friends' characters on your worlds
+
+Under **Friends' characters on your worlds** on the **Characters** page, each of your worlds has **Accept visitors'
+characters**, what visitors take home (Story, Adventure or Full), and **Friends can move a character here for good**.
+The visitors on your world now are listed there, each with **Send home**. Your world must be running for a visit to
+start.
+
+## What still needs a real test
+
+Visits and moves have only run between two launchers inside one test, on made-up database rows. Until two people try
+them on two PCs, treat them as new: the messages go the way friends' messages do (the same network, a shared address,
+or connections by key), and a world's own database has never been written by them yet.
 
 ## What we keep
 
@@ -79,4 +112,6 @@ Nothing. Saves live on your PC, on the host's PC and, sealed, on the friends you
 ## Still being decided
 
 - Whether sealed backups on friends are on by default (today: on, 3 friends).
-- How a world says which characters it accepts from elsewhere.
+- How a world says which characters it accepts from elsewhere (today: the three tiers and the newcomers switch above).
+- Whether what came home to a character whose home world is gone (kept with its saves today) should be added when it
+  next moves to a world (not built).

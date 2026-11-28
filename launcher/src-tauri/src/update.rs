@@ -508,7 +508,7 @@ pub fn built_in_pubkey() -> String {
 
 // The tests use the launcher's own release addresses (Leyline Solo's differ only in those constants).
 #[cfg(all(test, not(feature = "solo")))]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::net::testserver::*;
 
@@ -647,16 +647,16 @@ mod tests {
 
     // A minisign key and signatures made for these tests only (hosting-side generator: python cryptography +
     // hashlib.blake2b, the minisign "ED" prehashed format the Tauri signer writes). Not the release key.
-    const TEST_PUB: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDA4MDcwNjA1MDQwMzAyMDEKUldRQkFnTUVCUVlIQ09wS2JHUGluRklLdnZWUWV4TXV4Zm1WUjNhdXZyNTdra0llNm1rVVJ0SXMK";
-    const TEST_SIG_GOOD: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQkFnTUVCUVlIQ0YwWnFtcjkraVNlbkpua0ZNbjBEaFplSk0vcVJXMmVJWHF5K0xIRlhTbjdWOTNjQWR1QXhldTJBT05tUHBIK3VnN3pXQUJKMlNLTVF6ajl6M2czcXdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzYxOTAwMDAwCWZpbGU6TGV5bGluZV8wLjkuMF94NjQtc2V0dXAuZXhlCjZOeTVKOXdxRFh0THBIS3lZWURxYXFzVkNyOGluUFUzajQ1eDF4cXBVREd5MmJwL1pqeW5BdnpOM3F0T2xDMzZvZllQR1lBbDZoMFpId0VQdkNjL0JBPT0K";
+    pub(crate) const TEST_PUB: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDA4MDcwNjA1MDQwMzAyMDEKUldRQkFnTUVCUVlIQ09wS2JHUGluRklLdnZWUWV4TXV4Zm1WUjNhdXZyNTdra0llNm1rVVJ0SXMK";
+    pub(crate) const TEST_SIG_GOOD: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQkFnTUVCUVlIQ0YwWnFtcjkraVNlbkpua0ZNbjBEaFplSk0vcVJXMmVJWHF5K0xIRlhTbjdWOTNjQWR1QXhldTJBT05tUHBIK3VnN3pXQUJKMlNLTVF6ajl6M2czcXdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzYxOTAwMDAwCWZpbGU6TGV5bGluZV8wLjkuMF94NjQtc2V0dXAuZXhlCjZOeTVKOXdxRFh0THBIS3lZWURxYXFzVkNyOGluUFUzajQ1eDF4cXBVREd5MmJwL1pqeW5BdnpOM3F0T2xDMzZvZllQR1lBbDZoMFpId0VQdkNjL0JBPT0K";
     /// The same bundle signed by another key that carries the right key id: a mirror trying to push its own build.
-    const TEST_SIG_BAD: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQkFnTUVCUVlIQ0wweTB1L0FERFh2NDdhUUhRQmRwU1JzZi9KTDlPL1czaFh6d0hobk41a1gyWlMxUVpUc3lKeUhKZ0NvcFgwUGZnM3dnY3RkaUlIWTdvMmJIaitaSVFBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzYxOTAwMDAwCWZpbGU6TGV5bGluZV8wLjkuMF94NjQtc2V0dXAuZXhlCmh5YmR5MXU1bmprcnFxUlJmblFmU284VStpUEN1MkJmNS9nbk1CTzQvRXRTUWJKeGc2RnJMTDhOdHEyNGxnd1RuVFJocGhMMFRmaGx3cW1iazFocER3PT0K";
+    pub(crate) const TEST_SIG_BAD: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQkFnTUVCUVlIQ0wweTB1L0FERFh2NDdhUUhRQmRwU1JzZi9KTDlPL1czaFh6d0hobk41a1gyWlMxUVpUc3lKeUhKZ0NvcFgwUGZnM3dnY3RkaUlIWTdvMmJIaitaSVFBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzYxOTAwMDAwCWZpbGU6TGV5bGluZV8wLjkuMF94NjQtc2V0dXAuZXhlCmh5YmR5MXU1bmprcnFxUlJmblFmU284VStpUEN1MkJmNS9nbk1CTzQvRXRTUWJKeGc2RnJMTDhOdHEyNGxnd1RuVFJocGhMMFRmaGx3cW1iazFocER3PT0K";
 
-    fn bundle() -> Vec<u8> {
+    pub(crate) fn bundle() -> Vec<u8> {
         b"LEYLINE TEST BUNDLE 0.9.0\n".repeat(40)
     }
 
-    fn mirror_manifest(prefix: &str, version: &str, sig: &str) -> Vec<u8> {
+    pub(crate) fn mirror_manifest(prefix: &str, version: &str, sig: &str) -> Vec<u8> {
         json!({"version": version, "notes": "", "pub_date": "2026-10-31T12:00:00Z", "platforms": {
             "windows-x86_64": {"signature": sig, "url": format!("{prefix}launcher-v{version}/Leyline_{version}_x64-setup.exe")},
             "linux-x86_64": {"signature": sig, "url": format!("{prefix}launcher-v{version}/Leyline_{version}_amd64.AppImage")}}})

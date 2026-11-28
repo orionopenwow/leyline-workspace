@@ -305,7 +305,9 @@
       const row = mk("label", "inline");
       const sel = mk("select", "");
       const local = Object.prototype.hasOwnProperty.call(v.local.overrides, name) ? v.local.overrides[name] : null;
-      for (const [val, text] of [["", `Follow the website (${v.site[name] ? "on" : "off"})`], ["on", "On on this PC"], ["off", "Off on this PC"]]) {
+      // sharing Leyline's own files has no website switch any more (p2p/flags.rs share_choice): unanswered = asked once
+      const first = name === "share_own_files" ? "Not answered yet (on with Be a node)" : `Follow the website (${v.site[name] ? "on" : "off"})`;
+      for (const [val, text] of [["", first], ["on", "On on this PC"], ["off", "Off on this PC"]]) {
         const o = mk("option", "", text); o.value = val; sel.append(o);
       }
       sel.value = local === null ? "" : (local ? "on" : "off");

@@ -36,8 +36,9 @@ their worlds.
 Your launcher keeps the hand-picked list from our site, and adds to it every signed realm it can find from:
 
 * **records it already holds** (from earlier visits, kept for as long as they are fresh);
-* **mirrors:** a copy of the signed record list on our site, in our public repo and (later) on Codeberg. Any one
-  that answers is enough. A mirror can leave records out but can't change one;
+* **mirrors:** a copy of the signed record list on our site, in our public repo and on Codeberg. Any one
+  that answers is enough. A mirror can leave records out but can't change one. (The Codeberg copy answers once the
+  owner has set up the Codeberg account; until then it is skipped.);
 * **friends and your home network:** launchers hand each other the records they hold, a few kilobytes every 15
   minutes at most;
 * **the public lookup network** (the Mainline DHT, which BitTorrent uses): a realm whose host lists it, or a
@@ -51,6 +52,20 @@ the site, so they mostly carry blocks and long-lived records, not live realms.
 **Blocks:** a council block counts only with two of three council signatures, a reason and an end date. The three
 council keys aren't named yet, so no council block can be made today. You can also hide a realm or relay just for
 yourself; that stays on your PC.
+
+### When a place is gone (tested on one PC)
+
+If our site, GitHub, the public lookup network or every relay is unreachable, the realm list, updates, friends and
+joins keep working from what is left: the other mirrors, other launchers, your home network and your friends. If
+someone hands on records they changed or forged, your launcher refuses them. This is checked by automated tests on
+one PC (`chaos` in the launcher's tests); it still needs a test between two real homes.
+
+### Help share Leyline's own files
+
+Your launcher can pass Leyline's own downloads (the launcher, the Host pack, addons, server source code) to other
+players, so they keep spreading with no server. It is on if you turned on **Be a node**; otherwise the Host page asks
+you once. It never shares game files, only files Leyline signs, each checked first, at most 256 KB/s unless you set
+your own cap in Settings › Advanced. You can change your answer there.
 
 ## How it worked until November 2026
 

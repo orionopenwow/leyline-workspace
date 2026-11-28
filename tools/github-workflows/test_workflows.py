@@ -47,6 +47,21 @@ class Workflows(unittest.TestCase):
                         self.assertRegex(text, re.escape(s["uses"]) + r" # (v\d+|stable)\n", f"{n}: name the tag in a comment")
             self.assertNotIn("\t", text, n)
 
+    def test_the_site_and_relays_off_gate(self):
+        """The launcher's CI runs the chaos tests (launcher/src-tauri/src/chaos.rs) as their own named step, before the
+        full core suite, on Linux and Windows, and the council vector in Python."""
+        text, doc = load("leyline-launcher.yml")
+        steps_ = doc["jobs"]["core-tests"]["steps"]
+        names = [s.get("name", "") for s in steps_]
+        gate = names.index("site and relays off (chaos tests)")
+        self.assertLess(gate, names.index("cargo test (core, no webview)"))
+        self.assertEqual(steps_[gate]["run"], "cargo test --locked --no-default-features --lib \"chaos::\"")
+        self.assertIn("python3 hosting/tests/test_mesh_council.py", text)
+        self.assertTrue((REPO / "launcher" / "src-tauri" / "src" / "chaos.rs").is_file())
+        # the export carries what that step runs into the Leyline repo
+        export = (REPO / "tools" / "leyline-repo" / "export.py").read_text(encoding="utf-8")
+        self.assertIn('"hosting/tests",', export)
+
     def test_codeberg_mirror(self):
         """The Codeberg mirror (docs/RESILIENCE.md): on push to main and by hand, only in orionopenwow/Leyline; with no
         CODEBERG_TOKEN every job stays green with a notice and touches nothing; with it, main and the tags go to the

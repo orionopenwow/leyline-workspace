@@ -173,6 +173,10 @@ pub fn link(name: &str) -> Option<&'static str> {
     LINKS.iter().find(|(n, _)| *n == name).map(|(_, u)| *u)
 }
 
+// Chaos tests, the CI gate "site and relays off": realm list, updates, friends and joins with one place gone (chaos.rs)
+#[cfg(all(test, not(feature = "solo")))]
+mod chaos;
+
 #[cfg(test)]
 mod platform_tests {
     #[test]

@@ -424,9 +424,9 @@ pub fn claim_for(app: &Path, root: &PeerIdentity, realm_id: &str) -> (PeerIdenti
     match wf::worlds(app).get(realm_id) {
         Some(j) if j.key != 2 => {
             let rot = State::load(app, root).rotation;
-            (PeerIdentity::from_seed(root.secret_seed()).expect("a seed"), wf::Passport { v2: false, rec: None, rot })
+            (PeerIdentity::from_seed(root.secret_seed()).expect("a seed"), wf::Passport { v2: false, rec: None, rot, reach: None })
         }
-        _ => (world_identity(root, realm_id), wf::Passport { v2: true, rec: player_login(app, realm_id), rot: None }),
+        _ => (world_identity(root, realm_id), wf::Passport { v2: true, rec: player_login(app, realm_id), rot: None, reach: None }),
     }
 }
 

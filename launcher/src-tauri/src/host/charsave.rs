@@ -880,29 +880,40 @@ pub fn half_save(app: &Path, kind: Kind, st: &CharState, friend_key: &str, keys:
 fn host_friend_saves(p: &eng::Paths) {
     use crate::host::worldshare as ws;
     let Some(h) = crate::p2p::friendnet::current() else { return };
-    let book = crate::host::worldfriends::load(&ws::dir(&p.root));
+    let share = ws::dir(&p.root);
+    let book = crate::host::worldfriends::load(&share);
     let Ok(rows) = eng::query(p, "acore_characters", &format!(
         "SELECT c.guid, a.username FROM characters c JOIN acore_auth.account a ON a.id = c.account WHERE a.username REGEXP '{}' AND c.deleteInfos_Name IS NULL",
         crate::host::worldfriends::FRIEND_REGEXP)) else { return };
     let q = |t: &str| eng::query(p, "acore_characters", t);
     let keys = LocalKeys { app: p.app.clone() };
     let link = HubLink(&h);
-    let reachable: Vec<String> = link.friends().into_iter().map(|f| f.0).collect();
     for line in rows.lines() {
         let f: Vec<&str> = line.trim().split('\t').collect();
         let (Some(g), Some(u)) = (f.first().and_then(|g| g.parse::<u64>().ok()), f.get(1)) else { continue };
-        // only a friend whose world login is their Friends key can be asked to countersign: a Passport world key
-        // (a v2 login) can't be reached by its key, by design, so that friend's save stays host-signed (pending)
         let Some(fr) = book.friends.iter().find(|x| x.user == *u && hex64(&x.key)) else { continue };
         let Ok(st) = read_char(&q, g) else { continue };
-        if let Ok(Some(rec)) = half_save(&p.app, p.kind, &st, &fr.key, &keys, now()) {
-            if !reachable.contains(&fr.key) {
-                continue;
-            }
-            let _ = send_parts(&link, &fr.key, "cosign", &rec["save"]["char"].as_str().unwrap_or("").to_string(),
-                rec["save"]["seq"].as_u64().unwrap_or(0), &identity::b32(&deflate(identity::canonical(&rec).as_bytes())));
-        }
+        let _ = ask_cosign(&p.app, p.kind, &share, &st, &fr.key, &keys, &link, now());
     }
+}
+
+/// The host's half save for one friend's character, and the ask to countersign it, sent to that friend's Friends
+/// key: the save's own player key when it is one (older logins), else the key the friend's reach record names
+/// (host/coop.rs: a Passport world key can't be reached by itself). Kept as `pending.json` when the friend can't be
+/// asked now. Who was asked, if anyone.
+#[allow(clippy::too_many_arguments)]
+pub fn ask_cosign(app: &Path, kind: Kind, share: &Path, st: &CharState, player_key: &str, keys: &dyn Keys, link: &dyn FriendLink, made: u64) -> Result<Option<String>, String> {
+    let Some(rec) = half_save(app, kind, st, player_key, keys, made)? else { return Ok(None) };
+    let realm = rec["save"]["world"].as_str().unwrap_or("").to_string();
+    let friends: Vec<String> = link.friends().into_iter().map(|f| f.0).collect();
+    let Some(to) = crate::host::coop::countersign_to(share, &realm, player_key, &friends) else { return Ok(None) };
+    send_parts(link, &to, "cosign", rec["save"]["char"].as_str().unwrap_or(""), rec["save"]["seq"].as_u64().unwrap_or(0), &identity::b32(&deflate(identity::canonical(&rec).as_bytes())))?;
+    Ok(Some(to))
+}
+
+/// Saves still waiting for their player's countersignature (`pending.json`): (char id, the player key).
+pub fn pending(app: &Path) -> Vec<(String, String)> {
+    load_index(app).chars.iter().filter_map(|e| read_json(&char_dir(app, &e.id).join("pending.json")).map(|r| (e.id.clone(), r["save"]["player"].as_str().unwrap_or("").to_string()))).collect()
 }
 
 // ------------------------------------------------------------------------------------------------ sealed backups
@@ -2127,6 +2138,49 @@ mod tests {
         assert_eq!(take_part(d.path(), "x", &p(1, "cd"), 1).unwrap(), None);
         assert_eq!(take_part(d.path(), "x", &p(0, "ab"), 1).unwrap(), Some("abcd".into()));
         assert_eq!(pick_holders(&[(key(1).public_hex(), "".into(), 1), (key(2).public_hex(), "".into(), 9)], &[key(1).public_hex()], 1)[0].0, key(1).public_hex(), "picked first");
+    }
+
+    #[test]
+    fn a_world_key_friend_is_asked_by_their_friends_key_and_their_signature_clears_pending() {
+        let (host, share, friend) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        with_key(friend.path(), 3);
+        let hk = TestKeys { player: 1, world: 10 };
+        let realm = identity::peer_id(&key(10 + Kind::Single as u8).public_key);
+        // the friend joined with their Passport world key: the host's book only knows that key
+        let wk = crate::passport::world_identity(&key(3), &realm);
+        let st = read_char(&fixture, 7).unwrap();
+        let link = FakeLink { friends: vec![(key(3).public_hex(), "Wren".into(), 5)], sent: RefCell::new(Vec::new()) };
+        // no reach record yet: nobody to ask, the half save waits
+        assert_eq!(ask_cosign(host.path(), Kind::Single, share.path(), &st, &wk.public_hex(), &hk, &link, 50).unwrap(), None);
+        assert_eq!(pending(host.path()).len(), 1);
+        assert!(link.sent.borrow().is_empty());
+        // the reach record from their claim: asked by their Friends key
+        crate::host::coop::keep_reach(share.path(), &realm, &wk.public_hex(), &crate::host::coop::make_reach(&key(3), &realm)).unwrap();
+        let st2 = CharState { level: 71, ..st.clone() };
+        assert_eq!(ask_cosign(host.path(), Kind::Single, share.path(), &st2, &wk.public_hex(), &hk, &link, 60).unwrap(), Some(key(3).public_hex()));
+        assert!(link.sent.borrow().iter().all(|(to, b)| *to == key(3).public_hex() && b["op"] == "cosign"));
+        // the friend's launcher signs with the world key and answers; the host checks that signature and clears pending
+        let answers = FakeLink { friends: vec![], sent: RefCell::new(Vec::new()) };
+        for (_, b) in link.sent.borrow().iter() {
+            on_message(friend.path(), &key(3), &key(1).public_hex(), b, &answers, 61).unwrap();
+        }
+        let reply = answers.sent.borrow().iter().find(|(_, b)| b["op"] == "cosigned").cloned().unwrap();
+        // a signature by another key is refused and the save keeps waiting
+        let mut forged = reply.1.clone();
+        let half: Value = read_json(&char_dir(host.path(), &pending(host.path())[0].0).join("pending.json")).unwrap();
+        forged["sig"] = json!(key(3).sign_doc(CTX_SAVE, &half["save"]));
+        assert!(cosigned(host.path(), &key(3).public_hex(), &forged).is_err(), "the root's signature isn't the world key's");
+        assert_eq!(pending(host.path()).len(), 1);
+        on_message(host.path(), &key(1), &key(3).public_hex(), &reply.1, &link, 62).unwrap();
+        assert!(pending(host.path()).is_empty(), "pending cleared");
+        let id = reply.1["char"].as_str().unwrap();
+        let both = newest(host.path(), id).unwrap();
+        check_record(&both).unwrap();
+        assert_eq!(both["save"]["player"].as_str(), Some(wk.public_hex().as_str()));
+        assert_eq!(newest(friend.path(), id).unwrap(), both, "both keep the same twice-signed save");
+        // no longer a friend: not asked
+        let gone = FakeLink { friends: vec![], sent: RefCell::new(Vec::new()) };
+        assert_eq!(ask_cosign(host.path(), Kind::Single, share.path(), &CharState { level: 72, ..st }, &wk.public_hex(), &hk, &gone, 70).unwrap(), None);
     }
 
     #[test]

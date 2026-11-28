@@ -1,0 +1,415 @@
+{
+ "about": "Made by `python3 -m door vectors make` (hosting/kit/tools/door/vectors.py). Seeds are 32 bytes of the byte shown; the player's world key is the Passport's for the realm's id; the sealed answer is identity.rs's box with the ephemeral X25519 secret shown.",
+ "answer": {
+  "plain": {
+   "account": "GVU5CV2EMWDEGQ2P",
+   "half": {
+    "doc": {
+     "account": "GVU5CV2EMWDEGQ2P",
+     "created": 1764300000,
+     "player": "81d9638cb988df5fa26ce96fc7d288bf811be1524362cc6858ae3ec3b6600b6b",
+     "realm": "3pbjqji4kezbw4tg",
+     "seq": 1,
+     "v": 1
+    },
+    "host": "fd1724385aa0c75b64fb78cd602fa1d991fdebf76b13c58ed702eac835e9f618",
+    "sig_host": "c12767ce4270891392c0d136a382ef5596e145f21aa514ef0e9ba379e82e37312e990956845c62db0dab34bcad18812d016db8d6777b3cbb6cd82cddd804f609"
+   },
+   "password": "Q7W8E9R0T1Y2U3I4",
+   "v": 1
+  },
+  "sealed_hex": "50a61409b1ddd0325e9b16b700e719e9772c07000b1bd7786e907c653d20495d1321ee5e7db9853b8612f91f1af29d901bb8171c5d2cba4d625698243a6d4abb2eca9d7abb285c82b99d09feeab123bec18d25e0d47ce732be62db2e4daf403e88096cb520656458ecda00ef41569fa7095805ab0963d3858c67a7d45d48c339e8230cb99e501701c56ea5131747f109028afa5c2db9c8d8239f15911939988e611bc75db27da1ca30a9d33064bb95adbb26ffa5c80bf132ab743df6ad5ad8bcc8214aadb281b77dea168c1fc61923b2335f7b9dfe28c3760ea1a2bdaea2b264ae08cd14e111b982eb589ac45d5233ef06b63f54eacfb127e6991ea665e2b9f754fe33e48e3bc39b61ed75f064397c2d240ba366561b11e39736d9c0f54157d5c09cde630481c9631a889d7c9d5cab8d7c446a642387f92e7641607683d14d905473db23ef40a0adf4b8a234bfa78c76cf2fb78ba65e021c4801acefa325dfacd8604ad8f863b9f8cbc7c8e83e70796efdcc7b9f8159511833e06efdb9c26f4a5f538e975c8080ff1c72468f3ee4b7e726c7ee3efe6810cf2dfefc4dd41f771ff9aadaa721f10b257388ec85a5348c72e0874aebcbda6d0b86562b32d207c49610955d289e9411c1972ca527f499b8d0b6a727f956b49b37161b45d28da4c9fd318f097d6ad1ac0b7fd2ce02b79ae3cf70793ab09591b7d419554d1bba42a0d8d925"
+ },
+ "char_save": {
+  "char_row": [
+   "Tamsin",
+   "4",
+   "11",
+   "1",
+   "42",
+   "1234",
+   "98765",
+   "3600",
+   "2",
+   "3",
+   "4",
+   "5",
+   "0",
+   "GABCDEFGHIJKLMNO"
+  ],
+  "guid": 77,
+  "list_rows": [
+   [
+    "i",
+    "19019",
+    "1",
+    "0",
+    "0",
+    "15",
+    "2564 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"
+   ],
+   [
+    "i",
+    "6948",
+    "1",
+    "0",
+    "0",
+    "23",
+    ""
+   ],
+   [
+    "i",
+    "2589",
+    "20",
+    "0",
+    "0",
+    "24",
+    ""
+   ],
+   [
+    "i",
+    "17",
+    "3",
+    "-5",
+    "0",
+    "50",
+    ""
+   ],
+   [
+    "i",
+    "4500",
+    "1",
+    "0",
+    "255",
+    "2",
+    ""
+   ],
+   [
+    "q",
+    "783",
+    "0",
+    "0",
+    "0",
+    "0",
+    ""
+   ],
+   [
+    "q",
+    "783",
+    "0",
+    "0",
+    "0",
+    "0",
+    ""
+   ],
+   [
+    "q",
+    "7",
+    "0",
+    "0",
+    "0",
+    "0",
+    ""
+   ],
+   [
+    "a",
+    "33",
+    "3",
+    "0",
+    "0",
+    "0",
+    ""
+   ],
+   [
+    "r",
+    "69",
+    "3100",
+    "17",
+    "0",
+    "0",
+    ""
+   ],
+   [
+    "r",
+    "47",
+    "-200",
+    "16",
+    "0",
+    "0",
+    ""
+   ],
+   [
+    "s",
+    "197",
+    "75",
+    "150",
+    "0",
+    "0",
+    ""
+   ],
+   [
+    "p",
+    "6603",
+    "0",
+    "0",
+    "0",
+    "0",
+    ""
+   ],
+   [
+    "p",
+    "133",
+    "0",
+    "0",
+    "0",
+    "0",
+    ""
+   ],
+   [
+    "h",
+    "6",
+    "1764000000",
+    "0",
+    "0",
+    "0",
+    ""
+   ],
+   [
+    "d",
+    "533",
+    "0",
+    "1764900000",
+    "0",
+    "0",
+    ""
+   ]
+  ],
+  "record": {
+   "host_sig": "cdce504afc4336a2c65ce194d6a8d6a40111fd1bfc83d84810e2d919961e89bf26a450c23cae0cd58504d2259e405157471d5e4eb703319eeba9b86cccac7100",
+   "kind": "char-save",
+   "player_sig": "",
+   "save": {
+    "char": "cuj3lumq2b44qei6",
+    "host": "fd1724385aa0c75b64fb78cd602fa1d991fdebf76b13c58ed702eac835e9f618",
+    "made": 1764300000,
+    "ns": "stock-335a",
+    "player": "81d9638cb988df5fa26ce96fc7d288bf811be1524362cc6858ae3ec3b6600b6b",
+    "prev": "",
+    "seq": 1,
+    "v": 1,
+    "who": {
+     "achievements": [
+      {
+       "date": 1764000000,
+       "id": "stock-335a:achievement:6"
+      }
+     ],
+     "class": "stock-335a:class:11",
+     "gender": "female",
+     "items": [
+      {
+       "at": "bags",
+       "id": "stock-335a:item:2589",
+       "n": 20
+      },
+      {
+       "at": "bags",
+       "id": "stock-335a:item:4500",
+       "n": 1
+      },
+      {
+       "at": "bags",
+       "id": "stock-335a:item:6948",
+       "n": 1
+      },
+      {
+       "at": "bank",
+       "id": "stock-335a:item:17",
+       "n": 3,
+       "suffix": -5
+      },
+      {
+       "at": "worn",
+       "ench": [
+        [
+         0,
+         "stock-335a:enchant:2564"
+        ]
+       ],
+       "id": "stock-335a:item:19019",
+       "n": 1
+      }
+     ],
+     "level": 42,
+     "looks": [
+      2,
+      3,
+      4,
+      5,
+      0
+     ],
+     "money": 98765,
+     "name": "Tamsin",
+     "played": 3600,
+     "quests": {
+      "active": [
+       "stock-335a:quest:33"
+      ],
+      "done": [
+       "stock-335a:quest:7",
+       "stock-335a:quest:783"
+      ]
+     },
+     "race": "stock-335a:race:4",
+     "raids": [
+      {
+       "difficulty": 0,
+       "map": "stock-335a:map:533",
+       "reset": 1764900000
+      }
+     ],
+     "rep": [
+      {
+       "flags": 16,
+       "id": "stock-335a:faction:47",
+       "standing": -200
+      },
+      {
+       "flags": 17,
+       "id": "stock-335a:faction:69",
+       "standing": 3100
+      }
+     ],
+     "skills": [
+      {
+       "id": "stock-335a:skill:197",
+       "max": 150,
+       "value": 75
+      }
+     ],
+     "spells": [
+      "stock-335a:spell:133",
+      "stock-335a:spell:6603"
+     ],
+     "xp": 1234
+    },
+    "world": "3pbjqji4kezbw4tg"
+   }
+  }
+ },
+ "format": "leyline-door-v1-vectors",
+ "join": {
+  "chal": "00112233445566778899aabbccddeeff",
+  "context": "leyline-door-join-v1",
+  "request": {
+   "join": {
+    "chal": "00112233445566778899aabbccddeeff",
+    "player": "81d9638cb988df5fa26ce96fc7d288bf811be1524362cc6858ae3ec3b6600b6b",
+    "realm": "3pbjqji4kezbw4tg",
+    "ts": 1764300000,
+    "v": 1
+   },
+   "sig": "aa2510aed0ee752cc12f541002fd3d142b12407a1c9549ff95f74191cf0dd7691f5e824ab487f6e6424582b854cc877afcafbffd63685d39a38b972518b83c02"
+  },
+  "saves_context": "leyline-door-saves-v1",
+  "saves_request": {
+   "join": {
+    "chal": "00112233445566778899aabbccddeeff",
+    "player": "81d9638cb988df5fa26ce96fc7d288bf811be1524362cc6858ae3ec3b6600b6b",
+    "realm": "3pbjqji4kezbw4tg",
+    "ts": 1764300000,
+    "v": 1
+   },
+   "sig": "ee370c691e3c2ded4f475be45486737b785ce432a932b3aacb4c5fa63e19abf3693e25f9c326fd2ab031cdb79d7a29ccbddb42532487122a75c4c92620defa02"
+  },
+  "tampered": {
+   "join": {
+    "chal": "ffffffffffffffffffffffffffffffff",
+    "player": "81d9638cb988df5fa26ce96fc7d288bf811be1524362cc6858ae3ec3b6600b6b",
+    "realm": "3pbjqji4kezbw4tg",
+    "ts": 1764300000,
+    "v": 1
+   },
+   "sig": "aa2510aed0ee752cc12f541002fd3d142b12407a1c9549ff95f74191cf0dd7691f5e824ab487f6e6424582b854cc877afcafbffd63685d39a38b972518b83c02"
+  },
+  "ts": 1764300000
+ },
+ "keys": {
+  "account": "GVU5CV2EMWDEGQ2P",
+  "eph_seed_byte": 5,
+  "realm_id": "3pbjqji4kezbw4tg",
+  "realm_public": "fd1724385aa0c75b64fb78cd602fa1d991fdebf76b13c58ed702eac835e9f618",
+  "realm_seed_byte": 9,
+  "root_seed_byte": 1,
+  "world_public": "81d9638cb988df5fa26ce96fc7d288bf811be1524362cc6858ae3ec3b6600b6b"
+ },
+ "login": {
+  "doc": {
+   "account": "GVU5CV2EMWDEGQ2P",
+   "created": 1764300000,
+   "player": "81d9638cb988df5fa26ce96fc7d288bf811be1524362cc6858ae3ec3b6600b6b",
+   "realm": "3pbjqji4kezbw4tg",
+   "seq": 1,
+   "v": 1
+  },
+  "host": "fd1724385aa0c75b64fb78cd602fa1d991fdebf76b13c58ed702eac835e9f618",
+  "sig_host": "c12767ce4270891392c0d136a382ef5596e145f21aa514ef0e9ba379e82e37312e990956845c62db0dab34bcad18812d016db8d6777b3cbb6cd82cddd804f609",
+  "sig_player": "d04e42a9d2af008455322cb1c1b0521216a3bd8d3360353ac8be8d68967fccf515a40dc9af09e6d8063809d598f0cb6befdc9417f6b3edf11243d07a10d5d609"
+ },
+ "pkarr": {
+  "packet_hex": "000084000000000700000000085f6c65796c696e653439776d3165716e34776464697333383578646773796d3762356765393534397a70636a686d64737a796d69636f70786a3661637900001000010000012c000403763d31c00c001000010000012c0008076b3d7265616c6dc00c001000010000012c000d0c743d31373634333030303030c00c001000010000012c001817613d706c61792e6578616d706c652e6f72673a38303837c00c001000010000012c004342683d63663437343635323534663261373134633330323164613735393236363236393566623331633731383366653635336435346635353433316332666339656365c00c001000010000012c000706663d70656572c00c001000010000012c002c2b663d68747470733a2f2f6578616d706c652e6f72672f6c65796c696e652f736e617073686f742e6a736f6e",
+  "seq": 1764300000000000,
+  "sig_hex": "2fbe985023ee9771399ebde438bb095cb54fc6524ba4756e3e715199f9d69fab2e766658888b161c1a782df9df1357900338fec1048fc25115147003b20ea803",
+  "texts": [
+   "v=1",
+   "k=realm",
+   "t=1764300000",
+   "a=play.example.org:8087",
+   "h=cf47465254f2a714c3021da7592662695fb31c7183fe653d54f55431c2fc9ece",
+   "f=peer",
+   "f=https://example.org/leyline/snapshot.json"
+  ]
+ },
+ "realm": {
+  "door": [
+   "play.example.org",
+   8087,
+   3724
+  ],
+  "now": 1764300030,
+  "record": {
+   "beat": {
+    "pubkey": "fd1724385aa0c75b64fb78cd602fa1d991fdebf76b13c58ed702eac835e9f618",
+    "realm_id": "3pbjqji4kezbw4tg",
+    "record": {
+     "build": 12340,
+     "core": "trinitycore",
+     "door": {
+      "auth_port": 3724,
+      "host": "play.example.org",
+      "port": 8087,
+      "v": 1
+     },
+     "name": "Door Realm",
+     "proto_max": 1,
+     "proto_min": 1,
+     "tags": [
+      "blizzlike"
+     ],
+     "type": "PvE"
+    },
+    "seq": 1764300000000,
+    "status": {
+     "bots": 40,
+     "online": true,
+     "players": 12
+    },
+    "ts": 1764300000,
+    "v": 1
+   },
+   "endpoints": [],
+   "kind": "realm",
+   "sig": "50594d656f99bb1d7fec303b5062791d1d992776c63cd804ce0328e26609bbc43befc3a85cf35e5289267c0c05570cdbd6ebca527f4737df6c42f119c1832e0c"
+  }
+ }
+}

@@ -25,6 +25,12 @@ Three kinds (each is one JSON object; "id" is derived, never trusted from the wi
           {"v": 1, "target": "r-<realm id>" | "n-<node id>", "reason", "ts", "expires", "staff": "<pubkey hex>"}
           * id = "b-" + target. Valid only when staff is one of the pinned staff keys. At most BLOCK_MAX_TTL.
             While it lasts the target's records are dropped everywhere and refused on arrival.
+          council block (the launcher's p2p/mesh.rs, the same rules; vector council-block-vector.json):
+          {"kind": "block", "block": {"v": 1, "council": 1, "target", "reason", "ts", "expires"},
+           "sigs": [{"key": "<hex>", "sig": "<hex>"}, ...]}   (CTX_COUNCIL; no "staff", no "sig")
+          * valid with COUNCIL_NEED signatures from distinct keys among the (at most COUNCIL_MAX) pinned council keys
+            (launcher/branding.json council_keys), at most 8 signatures listed; a reason (1-200 characters after
+            trimming) always; the same times as a staff block. Same id, same effect.
   info    {"kind": "info", "info": {...}, "sig": "<hex>"}   (CTX_INFO: the capability document, Commonhold v1 F3)
           {"v": 1, "pubkey", "role": "relay" | "host", "seq", "ts", "proto_min", "proto_max", "software", "version",
            "supported": ["mesh", "ws-bridge", ...], "limits": {"<name>": <int>, ...}, "admin": "<peer id>" | "",
@@ -56,6 +62,11 @@ CTX_ENDPOINT = "leyline-mesh-endpoint-v1"
 CTX_NODE = "leyline-mesh-node-v1"
 CTX_BLOCK = "leyline-mesh-block-v1"
 CTX_INFO = "leyline-mesh-info-v1"
+CTX_COUNCIL = "leyline-mesh-council-block-v1"
+# Council blocks (launcher p2p/mesh.rs COUNCIL_NEED / COUNCIL_MAX): two of the three pinned council keys.
+COUNCIL_NEED = 2
+COUNCIL_MAX = 3
+COUNCIL_MAX_SIGS = 8
 
 # The Commonhold protocol levels this code speaks (docs/COMMONHOLD-V1.md). Level 1 is everything in that document.
 PROTO = 1
@@ -87,6 +98,9 @@ REGIONS = ("na-east", "na-west", "sa", "eu", "africa", "me", "asia", "oce")
 # TODO(owner): the staff key(s) whose signed blocks the mesh honours (hex Ed25519 public keys). Empty = no
 # block record is valid anywhere (the seed relays' own RELAY_BLOCK_FILE keeps working as today).
 STAFF_KEYS: tuple[str, ...] = ()
+# The block council's public keys: launcher/branding.json `council_keys` (read when it is there, `council_keys()`).
+# TODO(owner): name the three keys there. Empty = no council block is valid anywhere.
+COUNCIL_KEYS: tuple[str, ...] = ()
 # TODO(owner): the seed relays' node public keys, once each seed has made its node key (RELAY_NODE_KEY).
 SEED_KEYS: tuple[str, ...] = ()
 
@@ -112,8 +126,26 @@ def size(rec) -> int:
 
 
 def sig_rank(rec) -> str:
-    """The tie-break for an equivocating key holder: the smaller sha256 of the signature wins, the same everywhere."""
+    """The tie-break for an equivocating key holder: the smaller sha256 of the signature wins, the same everywhere.
+    A council block has no "sig": its canonical "sigs" list stands in (as in p2p/mesh.rs)."""
+    if "sig" not in rec and "sigs" in rec:
+        return hashlib.sha256(keys.canonical(rec["sigs"])).hexdigest()
     return hashlib.sha256(str(rec.get("sig", "")).encode()).hexdigest()
+
+
+def council_keys() -> tuple[str, ...]:
+    """The pinned council keys: COUNCIL_KEYS, else launcher/branding.json's `council_keys` when this runs from the
+    repo (at most COUNCIL_MAX). Nothing found: none (no council block is valid)."""
+    if COUNCIL_KEYS:
+        return tuple(COUNCIL_KEYS[:COUNCIL_MAX])
+    import os
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "launcher", "branding.json")
+    try:
+        with open(p, encoding="utf-8") as f:
+            ks = json.load(f).get("council_keys") or []
+    except (OSError, ValueError):
+        return ()
+    return tuple(k for k in ks if isinstance(k, str) and HEX64.match(k))[:COUNCIL_MAX]
 
 
 # ------------------------------------------------------------------------------------------------ making records
@@ -138,6 +170,46 @@ def relay_record(node_secret: bytes, host: str, seq: int, ts: int, *, http: str 
             "caps": {k: int((caps or {}).get(k) or 0) for k in ("realms", "streams", "kbps")},
             "load": {k: int((load or {}).get(k) or 0) for k in ("realms", "streams")}}
     return {"kind": "relay", "node": node, "sig": keys.sign_doc(node_secret, node, CTX_NODE)}
+
+
+def council_block_record(secrets: list, target: str, reason: str, ts: int, expires: int) -> dict:
+    """A council block signed by each of `secrets` (council members sign the same document, offline, one by one)."""
+    b = {"v": 1, "council": 1, "target": target, "reason": reason, "ts": ts, "expires": expires}
+    return {"kind": "block", "block": b,
+            "sigs": [{"key": keys.public_key(s).hex(), "sig": keys.sign_doc(s, b, CTX_COUNCIL)} for s in secrets]}
+
+
+def _check_council_block(rec: dict, now: float, council) -> tuple[str, int]:
+    """The rules of p2p/mesh.rs check_council_block."""
+    b = rec["block"]
+    if b.get("council") != 1 or isinstance(b.get("council"), bool) or "staff" in b:
+        raise Bad("council block shape")
+    t = b.get("target")
+    if not (isinstance(t, str) and re.match(r"^[rn]-[a-z2-7]{16}$", t)):
+        raise Bad("block target")
+    reason = b.get("reason").strip() if isinstance(b.get("reason"), str) else ""
+    if not reason or len(reason) > 200:
+        raise Bad("a council block needs a reason")
+    if not (_int(b.get("ts")) and _int(b.get("expires"))):
+        raise Bad("block times")
+    if b["ts"] > now + SKEW or b["expires"] <= now or b["expires"] - b["ts"] > BLOCK_MAX_TTL:
+        raise Bad("block expired or too long")
+    sigs = rec.get("sigs")
+    if not isinstance(sigs, list) or len(sigs) > COUNCIL_MAX_SIGS:
+        raise Bad("council signatures")
+    pinned = tuple(council)[:COUNCIL_MAX]
+    good = set()
+    for s in sigs:
+        if not isinstance(s, dict):
+            continue
+        k, sig = s.get("key"), s.get("sig")
+        if not (isinstance(k, str) and HEX64.match(k) and isinstance(sig, str)):
+            continue
+        if k in pinned and keys.verify_doc(bytes.fromhex(k), b, CTX_COUNCIL, sig):
+            good.add(k)
+    if len(good) < COUNCIL_NEED:
+        raise Bad(f"{len(good)} of {COUNCIL_NEED} council signatures")
+    return "b-" + t, b["ts"]
 
 
 def block_record(staff_secret: bytes, target: str, reason: str, ts: int, expires: int) -> dict:
@@ -260,9 +332,10 @@ def signed_relays(beat: dict) -> set:
     return out
 
 
-def check(rec, now: float, staff_keys=None) -> tuple[str, int]:
+def check(rec, now: float, staff_keys=None, council=None) -> tuple[str, int]:
     """(id, version) of a valid record, or raises Bad. Endpoints that fail are dropped from `rec` in place
-    (a realm record stays valid with fewer endpoints)."""
+    (a realm record stays valid with fewer endpoints). Council blocks count with `council` (default:
+    council_keys())."""
     if not isinstance(rec, dict):
         raise Bad("not an object")
     if size(rec) > MAX_RECORD_BYTES:
@@ -317,6 +390,8 @@ def check(rec, now: float, staff_keys=None) -> tuple[str, int]:
     if kind == "block":
         b = rec.get("block")
         _version(b, "block")
+        if "council" in b:
+            return _check_council_block(rec, now, council_keys() if council is None else council)
         staff = tuple(STAFF_KEYS if staff_keys is None else staff_keys)
         if b.get("staff") not in staff:
             raise Bad("not a staff key")
@@ -384,8 +459,9 @@ class Store:
     """Every valid record this node knows, with the merge rules above. `changed` counts accepted changes, and
     `log` keeps (counter, id) so a peer can ask for what changed since a cursor."""
 
-    def __init__(self, staff_keys=None, max_records=MAX_RECORDS):
+    def __init__(self, staff_keys=None, max_records=MAX_RECORDS, council=None):
         self.staff_keys = tuple(STAFF_KEYS if staff_keys is None else staff_keys)
+        self.council = tuple(council_keys() if council is None else council)[:COUNCIL_MAX]
         self.max_records = max_records
         self.recs: dict[str, dict] = {}
         self.ver: dict[str, int] = {}
@@ -403,7 +479,7 @@ class Store:
         self.last_id = None
         try:
             rec = json.loads(json.dumps(rec))     # our own copy; check() may drop endpoints
-            rid, ver = check(rec, now, self.staff_keys)
+            rid, ver = check(rec, now, self.staff_keys, self.council)
             self.last_id = rid
         except Skip as e:
             self.stats["ignored"] += 1
@@ -421,7 +497,7 @@ class Store:
                 self.stats["stale"] += 1
                 return False, "older"
             if ver == cv:
-                if rec.get("sig") == cur.get("sig"):
+                if sig_rank(rec) == sig_rank(cur):
                     if rec["kind"] != "realm":
                         self.stats["stale"] += 1
                         return False, "same"

@@ -88,7 +88,9 @@ ALLOW = [
 ]
 # Single files written outside the managed folders, at their own path: (path in the target, source here). Only these
 # are written there; nothing else under .github is touched (the other workflows come from tools/github-builds).
-EXTRA = {".github/workflows/leyline-site.yml": "tools/github-workflows/leyline-site.yml"}
+EXTRA = {".github/workflows/leyline-site.yml": "tools/github-workflows/leyline-site.yml",
+         # the second home on Codeberg: the repo and the site, when the repo has a CODEBERG_TOKEN (docs/RESILIENCE.md)
+         ".github/workflows/codeberg-mirror.yml": "tools/github-workflows/codeberg-mirror.yml"}
 # The top folders the export owns in the target: it deletes stale files only below these.
 MANAGED = sorted({p.split("/", 1)[0] for p in ALLOW})
 GENERATED = ["README.md", "LICENSE", "THIRD-PARTY-NOTICES.md", ".gitignore"]

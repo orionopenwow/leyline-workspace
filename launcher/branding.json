@@ -28,9 +28,11 @@
   "release_log": {
     "_public_key": "Hex Ed25519 public key of the release-log key (docs/RESILIENCE.md, 'The release key'). Empty: the release log is not trusted yet and nothing reads it.",
     "public_key": "",
+    "_urls": "Where the signed log is fetched: the old site, GitHub's release-log release, and its Codeberg copy (tools/github-workflows/codeberg-mirror.yml). TODO(owner): the Codeberg copy answers once the Codeberg account and CODEBERG_TOKEN exist (docs/RESILIENCE.md).",
     "urls": [
       "https://play.openvanilla.app/wrath/leyline/chain.json",
-      "https://github.com/orionopenwow/Leyline/releases/download/release-log/chain.json"
+      "https://github.com/orionopenwow/Leyline/releases/download/release-log/chain.json",
+      "https://codeberg.org/orionopenwow/leyline/releases/download/release-log/chain.json"
     ]
   },
   "_relays": "The relay on its new name first, then its old one (docs/DOMAIN-MOVE.md: the old names answer forever).",

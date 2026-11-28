@@ -1060,6 +1060,25 @@ mod tests {
         json!({"kind": "block", "block": b, "sigs": sigs})
     }
 
+    /// The cross-language vector (hosting/tests/test_mesh_council.py writes and checks it with wunet/mesh.py):
+    /// every case valid or refused the same way here, the same id, the same tie-break rank.
+    #[test]
+    fn the_council_vector_is_read_the_same_way_here() {
+        let v: Value = serde_json::from_str(include_str!("council-block-vector.json")).unwrap();
+        let now = v["now"].as_u64().unwrap();
+        let council: Vec<String> = v["council"].as_array().unwrap().iter().map(|k| k.as_str().unwrap().to_string()).collect();
+        let cases = v["cases"].as_array().unwrap();
+        assert!(cases.len() >= 10 && cases.iter().filter(|c| c["valid"] == json!(true)).count() == 2);
+        for c in cases {
+            let got = check_with(&c["record"], now, &[], &council);
+            assert_eq!(got.is_ok(), c["valid"].as_bool().unwrap(), "{}: {:?}", c["name"], got.as_ref().err());
+            if let Ok((id, _, _)) = got {
+                assert_eq!(Some(id.as_str()), c["id"].as_str(), "{}", c["name"]);
+            }
+            assert_eq!(sig_rank(&c["record"]), c["rank"].as_str().unwrap(), "{}: the tie-break", c["name"]);
+        }
+    }
+
     #[test]
     fn council_blocks_need_two_of_the_three_pinned_keys() {
         let (c1, c2, c3, outsider) = (Key::new(31), Key::new(32), Key::new(33), Key::new(34));

@@ -34,3 +34,8 @@
 .node-check { display: block; margin: 6px 0; font-size: 13px; }
 .node-status { margin: 8px 0 0; font-size: 13px; min-height: 1em; }
 .node-status.bad { color: var(--t-bad); }
+/* "Help share Leyline's own files?", asked once under the card (shareoffer.js) */
+.share-offer { margin: 0 0 14px; padding: 12px 16px; border-radius: var(--t-radius-sm); background: var(--t-surface-2); border: 1px solid var(--t-border); }
+.share-offer h3 { margin: 0; font-size: 15px; }
+.share-offer .row { align-items: center; gap: 10px; }
+.share-offer p { margin: 6px 0; }

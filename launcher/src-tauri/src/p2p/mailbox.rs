@@ -289,6 +289,7 @@ pub use wire::{request, serve};
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(feature = "link")]
     use std::sync::Mutex;
 
     fn key(n: u8) -> PeerIdentity {

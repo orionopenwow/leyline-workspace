@@ -536,6 +536,13 @@ fn device_public(app: &Path) -> Option<[u8; 32]> {
     crate::passport::device_public_if_any(app)
 }
 
+/// Every cached realm packet still young enough: (the realm key, what it says). A door's pointer (`f=peer`, `a=` the
+/// door) is read from here by door.rs `to_ask`.
+pub fn cached_realms(app: &Path, now: u64) -> Vec<([u8; 32], Hints)> {
+    load_cache(app).iter().filter_map(|(k, e)| Some((crate::identity::unhex32(k)?, Hints::from_json(&e["hints"])?)))
+        .filter(|(_, h)| h.kind == "realm" && now.saturating_sub(h.ts) <= MAX_AGE).take(64).collect()
+}
+
 /// The https fetch pointers of every cached packet (extra record sources for the mesh: p2p/mesh.rs `gather_all`).
 pub fn cached_pointers(app: &Path, now: u64) -> Vec<String> {
     let mut out: Vec<String> = load_cache(app).values().filter_map(|e| Hints::from_json(&e["hints"]))

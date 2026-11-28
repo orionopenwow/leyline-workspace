@@ -21,3 +21,7 @@
 .wl-status:empty { display: none; }
 .rl-bdg.pw { border-color: var(--t-accent-2, var(--t-accent)); color: var(--t-accent-2, var(--t-accent)); }
 .wl-report { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 6px; font-size: 12.5px; }
+/* worldopts.js: Name this world (the switch reuses the wl- classes above) */
+.wo-box .link-s { justify-self: start; text-align: left; }
+.wo-name { display: flex; gap: 6px; align-items: center; }
+.wo-name-in { flex: 1; min-width: 0; max-width: 260px; }

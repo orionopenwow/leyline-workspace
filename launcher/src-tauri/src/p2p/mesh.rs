@@ -709,12 +709,27 @@ pub fn gather(sources: &[String], fetch: &(dyn Fn(&str) -> Result<Value, String>
     (gather_into(&mut m, &urls, fetch, now, staff) > 0).then_some(m)
 }
 
+/// Ask the doors [`crate::door::to_ask`] names (from DHT `pointers` and the door records `m` holds) and merge what
+/// they answer. 1 when at least one door answered, else 0 (counted with the record lists that answered).
+pub fn doors_into(m: &mut Merged, pointers: &[([u8; 32], super::dht::Hints)], now: u64, fetch: &(dyn Fn(&str) -> Result<Value, String> + Sync)) -> usize {
+    let held: Vec<Value> = m.recs.iter().filter(|(k, _)| k.starts_with("r-")).map(|(_, (_, r))| r).filter(|r| crate::door::from_record(r).is_some()).cloned().collect();
+    let asks = crate::door::to_ask(pointers, &held, now);
+    if asks.is_empty() {
+        return 0;
+    }
+    let got = crate::door::ask_doors(&asks, fetch);
+    let n = got.iter().filter(|r| m.offer(r, now, STAFF_KEYS)).count();
+    usize::from(n > 0 || !got.is_empty())
+}
+
 /// Everything this PC can learn with no server of ours: the records it holds (gossip store), then every source
 /// (`all_sources`). The store is updated with what verified (so friends get it too). None when nothing at all.
 pub fn gather_all(app_dir: &Path, seeds: &[&str], mirrors: &[String], fetch: &(dyn Fn(&str) -> Result<Value, String> + Sync), now: u64) -> Option<Merged> {
     let mut m = super::gossip::load_store(app_dir, now);
     let held = !m.recs.is_empty();
-    let answered = gather_into(&mut m, &all_sources(app_dir, seeds, mirrors, now), fetch, now, STAFF_KEYS);
+    let mut answered = gather_into(&mut m, &all_sources(app_dir, seeds, mirrors, now), fetch, now, STAFF_KEYS);
+    // doors found by their DHT pointer alone, or whose record went stale here, asked themselves (door.rs)
+    answered += doors_into(&mut m, &super::dht::cached_realms(app_dir, now), now, &crate::door::fetch_at);
     if answered == 0 && !held {
         return None;
     }

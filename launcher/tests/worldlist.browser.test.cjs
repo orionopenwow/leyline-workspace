@@ -43,6 +43,8 @@ const FAKE = (o) => {
         regions: ['na-east', 'na-west', 'sa', 'eu', 'africa', 'me', 'asia', 'oce'], all_tags: ['blizzlike', 'boosted', 'custom', 'pvp', 'rp', 'hangout', 'bots'] };
       case 'world_set_listed': if (o.listFails && args.listed) throw 'Listing a world needs this PC\'s connections on (Settings › Network).'; window.__wl.listed = args.listed; return args.listed;
       case 'world_listing_details': if (args.region !== null) window.__wl.region = args.region; if (args.tags) window.__wl.tags = args.tags; return null;
+      case 'world_friends_join': if (args.on !== null && args.on !== undefined) { if (o.fjFails) throw 'Could not save that. Try again.'; window.__wl.fj = args.on; } return window.__wl.fj !== false;
+      case 'world_set_name': window.__wl.name = args.name.trim().slice(0, 32); return window.__wl.name;
       case 'world_listing_record': return '{"kind":"realm","sig":"00","beat":{}}';
       case 'listed_world_join': return { address: '127.0.0.1:41000', name: "Your friend's world", way: 'key', tried: [], guest: { auto: true, account: 'GQ', password: '', why: '', message: 'ok' } };
       case 'listed_world_report': return args.council ? '{"kind":"report"}' : null;
@@ -222,6 +224,55 @@ test("a website's leyline://realm/<id> lights a listed world's card", async () =
   assert.match(await page.textContent('#rl-status'), /hosted by a player/i);
   assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('rl-pw-join')), true, 'Join focused, nothing joined');
   assert.equal((await called(page, 'listed_world_join')).length, 0);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('a running world: Friends can join without an invite (on by default, off, back on) and Name this world', async () => {
+  const { page, ctx, errors } = await open({ running: true });
+  await page.click('.nav[data-page="worlds"]');
+  await page.click('#wd-t-single');
+  await page.waitForSelector('#wd-card[data-state="running"] #wo-box');
+  await page.waitForFunction(() => { const s = document.getElementById('wo-friends'); return s && !s.disabled; });
+  assert.equal(await page.isChecked('#wo-friends'), true, 'on by default for a world shared with friends');
+  assert.deepEqual((await called(page, 'world_friends_join'))[0], { kind: 'single', on: null });
+  assert.equal(await page.locator('#wd-card .btn.primary').count(), 1, 'still one main button (Play)');
+  await page.click('#wo-i');
+  assert.match(await page.textContent('#wo-more'), /Friends list/);
+  // off, then on again
+  await page.click('#wo-box .wl-row');
+  await page.waitForFunction(() => /Only friends you invite/.test(document.getElementById('wo-status').textContent));
+  assert.equal(await page.isChecked('#wo-friends'), false);
+  assert.deepEqual((await called(page, 'world_friends_join')).pop(), { kind: 'single', on: false });
+  await page.click('#wo-box .wl-row');
+  await page.waitForFunction(() => /Friends can join from your name/.test(document.getElementById('wo-status').textContent));
+  assert.deepEqual((await called(page, 'world_friends_join')).pop(), { kind: 'single', on: true });
+  // Name this world
+  assert.equal(await page.isVisible('#wo-name'), false);
+  await page.click('#wo-name-open');
+  await page.fill('#wo-name-in', '  Wren\'s keep ');
+  await page.click('#wo-name-save');
+  await page.waitForFunction(() => /now see/.test(document.getElementById('wo-status').textContent));
+  assert.deepEqual(await called(page, 'world_set_name'), [{ kind: 'single', name: "Wren's keep" }]);
+  assert.equal(await page.isVisible('#wo-name'), false, 'closed after saving');
+  // an empty name brings the usual one back
+  await page.click('#wo-name-open');
+  await page.fill('#wo-name-in', '');
+  await page.press('#wo-name-in', 'Enter');
+  await page.waitForFunction(() => /usual name is back/.test(document.getElementById('wo-status').textContent));
+  assert.ok(!BRAND.test(await page.textContent('#wd-card')));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('a failed Friends-can-join change says why and the switch goes back', async () => {
+  const { page, ctx, errors } = await open({ running: true, fjFails: true });
+  await page.click('.nav[data-page="worlds"]');
+  await page.click('#wd-t-single');
+  await page.waitForFunction(() => { const s = document.getElementById('wo-friends'); return s && !s.disabled; });
+  await page.click('#wo-box .wl-row');
+  await page.waitForFunction(() => /Try again/.test(document.getElementById('wo-status').textContent));
+  assert.equal(await page.isChecked('#wo-friends'), true);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

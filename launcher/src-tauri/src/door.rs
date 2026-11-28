@@ -250,7 +250,12 @@ pub fn agree(app: &Path, door: &Door) -> Result<Creds, String> {
 
 /// The door's own signed realm record (a launcher that found the door by a DHT pointer `a=` asks it).
 pub fn fetch_record(addr: &SocketAddr, now: u64) -> Result<Value, String> {
-    let mut l = Line::open(addr, TIMEOUT)?;
+    fetch_record_within(addr, now, TIMEOUT)
+}
+
+/// [`fetch_record`] within `timeout` (finding doors in the background: a door that doesn't answer soon is skipped).
+pub fn fetch_record_within(addr: &SocketAddr, now: u64, timeout: Duration) -> Result<Value, String> {
+    let mut l = Line::open(addr, timeout)?;
     l.say(&["RECORD"])?;
     let r = l.hear()?;
     if r.len() != 2 || r[0] != "REC" {
@@ -259,6 +264,81 @@ pub fn fetch_record(addr: &SocketAddr, now: u64) -> Result<Value, String> {
     let rec: Value = serde_json::from_slice(&un_b64url(&r[1]).ok_or("unreadable")?).map_err(|_| "unreadable".to_string())?;
     let (_, _, rec) = crate::p2p::mesh::check(&rec, now, &[])?;
     Ok(rec)
+}
+
+/// A door to ask for its own record: where (`host:port`), the realm key it must be signed by, and the record's
+/// sha256 when a DHT pointer named it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Ask {
+    pub addr: String,
+    pub key: String,
+    pub sha256: Option<String>,
+}
+
+/// At most this many doors asked in one round.
+pub const ASK_MAX: usize = 8;
+/// A held door record older than this is asked again at its door.
+pub const STALE_AFTER: u64 = 10 * 60;
+
+/// Which doors to ask, so a launcher finds a door realm with **no mirror and no gossip**: from a realm's DHT pointer
+/// alone (`f=peer` and the door at `a=host:port`, p2p/dht.rs; hosting/kit/tools/door `dht`), or from a door record it
+/// holds whose beat went stale (asked at `record.door` `host:port`). A pointer whose `h=` matches a fresh record held
+/// is skipped.
+pub fn to_ask(pointers: &[([u8; 32], crate::p2p::dht::Hints)], held: &[Value], now: u64) -> Vec<Ask> {
+    let mut out: Vec<Ask> = Vec::new();
+    let fresh = |r: &Value| now.saturating_sub(r["beat"]["ts"].as_u64().unwrap_or(0)) <= STALE_AFTER;
+    for (key, h) in pointers {
+        let key = identity::hex(key);
+        if !h.fetch.iter().any(|f| f == "peer") {
+            continue;
+        }
+        let have = held.iter().any(|r| r["beat"]["pubkey"].as_str() == Some(key.as_str()) && fresh(r)
+            && h.record_sha256.as_ref().map_or(true, |x| *x == crate::p2p::dht::record_hash(r)));
+        if have {
+            continue;
+        }
+        for a in h.addrs.iter().filter(|a| crate::p2p::dht::addr_ok(a)).take(2) {
+            out.push(Ask { addr: a.clone(), key: key.clone(), sha256: h.record_sha256.clone() });
+        }
+    }
+    for r in held.iter().filter(|r| !fresh(r)) {
+        if let Some(d) = from_record(r) {
+            if !out.iter().any(|a| a.key == d.key) {
+                out.push(Ask { addr: d.addr(), key: d.key, sha256: None });
+            }
+        }
+    }
+    out.truncate(ASK_MAX);
+    out
+}
+
+/// Ask each door at once (`fetch`: `host:port` to the door's record, checked by the mesh rules) and keep the records
+/// signed by the key that was expected (and, when a pointer named one, with its hash), one per realm.
+pub fn ask_doors(asks: &[Ask], fetch: &(dyn Fn(&str) -> Result<Value, String> + Sync)) -> Vec<Value> {
+    let got: Vec<Option<Value>> = std::thread::scope(|sc| {
+        let hs: Vec<_> = asks.iter().map(|a| sc.spawn(move || fetch(&a.addr).ok())).collect();
+        hs.into_iter().map(|h| h.join().ok().flatten()).collect()
+    });
+    let mut out: Vec<Value> = Vec::new();
+    for (a, r) in asks.iter().zip(got) {
+        let Some(r) = r else { continue };
+        let key_ok = r["beat"]["pubkey"].as_str().is_some_and(|k| k.eq_ignore_ascii_case(&a.key));
+        let hash_ok = a.sha256.as_ref().map_or(true, |x| *x == crate::p2p::dht::record_hash(&r));
+        if key_ok && hash_ok && from_record(&r).is_some() && !out.iter().any(|o| o["beat"]["pubkey"] == r["beat"]["pubkey"]) {
+            out.push(r);
+        }
+    }
+    out
+}
+
+/// The real fetch for [`ask_doors`]: the address resolved (a public one only: `host_ok`), then `LLD1 RECORD`.
+pub fn fetch_at(addr: &str) -> Result<Value, String> {
+    let (host, _) = addr.rsplit_once(':').ok_or("address")?;
+    if !host_ok(host.trim_start_matches('[').trim_end_matches(']')) {
+        return Err("not a public address".into());
+    }
+    let sa = addr.to_socket_addrs().map_err(|_| "unknown host".to_string())?.next().ok_or("unknown host")?;
+    fetch_record_within(&sa, crate::p2p::mesh::now_secs(), Duration::from_secs(4))
 }
 
 /// This player's characters on the door's realm, as saves signed by the realm key (the player countersigns with
@@ -468,6 +548,73 @@ mod tests {
 
     /// The real Python door (hosting/kit/tools/door) with accounts in memory, joined by this launcher's code: the
     /// whole protocol across the two languages. Skipped where python3 or its `cryptography` package is missing.
+    /// A door realm record signed by `realm` at `ts`, its door at `host:port`.
+    fn door_record(realm: &PeerIdentity, host: &str, port: u16, ts: u64) -> Value {
+        let beat = json!({"v": 1, "pubkey": realm.public_hex(), "realm_id": realm.peer_id, "seq": ts * 1000, "ts": ts,
+            "record": {"name": "Door realm", "door": {"v": 1, "host": host, "port": port, "auth_port": 3724}},
+            "status": {"online": true, "players": 2, "bots": 0}});
+        json!({"kind": "realm", "sig": realm.sign_doc("wu-listing-heartbeat-v1", &beat), "beat": beat, "endpoints": []})
+    }
+
+    /// A door that answers `LLD1 RECORD` with `rec`, `n` times.
+    fn record_door(rec: Value, n: usize) -> SocketAddr {
+        let ls = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = ls.local_addr().unwrap();
+        std::thread::spawn(move || {
+            for _ in 0..n {
+                let Ok((s, _)) = ls.accept() else { return };
+                let mut l = Line { r: BufReader::new(s.try_clone().unwrap()), w: s };
+                let mut line = String::new();
+                l.r.read_line(&mut line).unwrap();
+                assert_eq!(line.trim(), "LLD1 RECORD");
+                l.say(&["REC", &b64url(identity::canonical(&rec).as_bytes())]).unwrap();
+            }
+        });
+        addr
+    }
+
+    #[test]
+    fn a_door_is_found_from_its_dht_pointer_alone_and_a_stale_record_is_asked_again() {
+        use crate::p2p::{dht::Hints, mesh};
+        let now = mesh::now_secs();
+        let realm = id(41);
+        let rec = door_record(&realm, "play.example.org", 8087, now);
+        let local = record_door(rec.clone(), 2);
+        // the DHT pointer the door puts up: f=peer, a= the door, h= its record
+        let ptr = Hints { kind: "realm".into(), ts: now, endpoints: vec![], addrs: vec!["play.example.org:8087".into()],
+                          record_sha256: Some(crate::p2p::dht::record_hash(&rec)), fetch: vec!["peer".into()] };
+        let asks = to_ask(&[(realm.public_key, ptr.clone())], &[], now);
+        assert_eq!(asks, vec![Ask { addr: "play.example.org:8087".into(), key: realm.public_hex(), sha256: ptr.record_sha256.clone() }]);
+        // no mirror, no gossip: the record comes from the door itself and lands in the realm list, live, as a door
+        let fetch = |a: &str| if a == "play.example.org:8087" { fetch_record(&local, mesh::now_secs()) } else { Err("no".into()) };
+        let mut m = mesh::Merged::new();
+        assert_eq!(mesh::doors_into(&mut m, &[(realm.public_key, ptr.clone())], now, &fetch), 1);
+        let (_, held) = m.recs.get(&format!("r-{}", realm.peer_id)).expect("the door's realm is known");
+        assert_eq!(from_record(held).unwrap().addr(), "play.example.org:8087");
+        let mut v = json!({"community": {}, "profile": {}});
+        patch_view(held, None, now, &mut v);
+        assert_eq!(v["state"], "live");
+        assert_eq!(v["connect"]["kind"], "door");
+        // once held and fresh, the pointer isn't asked again
+        assert!(to_ask(&[(realm.public_key, ptr.clone())], &[held.clone()], now).is_empty());
+        // a held record gone stale is asked again at its own door
+        let later = now + STALE_AFTER + 1;
+        assert_eq!(to_ask(&[], &[held.clone()], later), vec![Ask { addr: "play.example.org:8087".into(), key: realm.public_hex(), sha256: None }]);
+        // a door answering with another realm's record, or one not matching the pointer's hash, is not taken
+        let other = door_record(&id(42), "play.example.org", 8087, now);
+        let wrong = |_: &str| Ok(other.clone());
+        assert!(ask_doors(&to_ask(&[(realm.public_key, ptr.clone())], &[], now), &wrong).is_empty());
+        let newer = door_record(&realm, "play.example.org", 8087, now + 1);
+        let changed = |_: &str| Ok(newer.clone());
+        assert!(ask_doors(&to_ask(&[(realm.public_key, ptr.clone())], &[], now), &changed).is_empty(), "not the record the pointer named");
+        // a pointer that doesn't say f=peer isn't a door's
+        let https_only = Hints { fetch: vec!["https://mirror.example.org/mesh/snapshot.json".into()], ..ptr };
+        assert!(to_ask(&[(realm.public_key, https_only)], &[], now).is_empty());
+        // the real fetch never dials a private address a record or pointer names
+        assert!(fetch_at("192.168.1.5:8087").unwrap_err().contains("public"));
+        assert!(fetch_at("127.0.0.1:8087").unwrap_err().contains("public"));
+    }
+
     #[test]
     fn the_python_door_end_to_end() {
         let tools = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../hosting/kit/tools");

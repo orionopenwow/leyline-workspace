@@ -2429,6 +2429,8 @@ fn close_stopping(app: AppHandle, k: Option<crate::host::engine::Kind>) {
     use crate::host::engine as eng;
     CLOSE_ASKED.store(true, std::sync::atomic::Ordering::SeqCst);
     std::thread::spawn(move || {
+        // listed worlds leave the network's lists now (their closing records), whether or not the world stops
+        listing_close_all();
         if let Some(k) = k {
             let p = world_paths(k);
             eng::setup_log(&p, "Leyline is closing: saving and stopping the world");
@@ -3392,6 +3394,32 @@ fn listing_withdraw(k: crate::host::engine::Kind) {
 }
 
 static LISTING_LOOP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// What the listing loop has put (worldlist::Ticker), shared with `listing_close_all` on exit.
+static LISTING_TICKER: std::sync::Mutex<Option<crate::p2p::worldlist::Ticker>> = std::sync::Mutex::new(None);
+
+/// Leyline is exiting: each listed world it put on the network gets its signed closing record (best effort: at most
+/// a second and a half, then Leyline goes anyway and the record runs out on its own).
+fn listing_close_all() {
+    let acts = LISTING_TICKER.lock().map(|t| t.as_ref().map(|t| t.on_exit()).unwrap_or_default()).unwrap_or_default();
+    if acts.is_empty() {
+        return;
+    }
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        for a in acts {
+            if let crate::p2p::worldlist::Action::Withdraw(w) = &a {
+                if let Some(k) = crate::host::engine::Kind::from_word(w) {
+                    listing_withdraw(k);
+                }
+            }
+            if let Ok(mut t) = LISTING_TICKER.lock() {
+                t.get_or_insert_with(Default::default).done(&a, now_secs());
+            }
+        }
+        let _ = tx.send(());
+    });
+    let _ = rx.recv_timeout(Duration::from_millis(1500));
+}
 
 /// The listed worlds' heartbeats, kept fresh while they run (`worldlist::Ticker`: every `REFRESH`), withdrawn when
 /// they stop or are unlisted. One thread, started when a world is listed or at launch when one was.
@@ -3401,12 +3429,12 @@ fn listing_loop_start() {
         return;
     }
     std::thread::spawn(|| {
-        let mut tk = crate::p2p::worldlist::Ticker::default();
         loop {
             let s = crate::p2p::worldlist::load(&settings::app_dir());
             let listed: Vec<String> = s.worlds.iter().filter(|(_, w)| w.listed).map(|(k, _)| k.clone()).collect();
             let running = |w: &str| crate::host::engine::Kind::from_word(w).is_some_and(|k| crate::host::engine::status(&world_paths(k)).running);
-            for a in tk.tick(now_secs(), &listed, &running) {
+            let acts = LISTING_TICKER.lock().map(|mut t| t.get_or_insert_with(Default::default).tick(now_secs(), &listed, &running)).unwrap_or_default();
+            for a in acts {
                 let ok = match &a {
                     crate::p2p::worldlist::Action::Publish(w) => crate::host::engine::Kind::from_word(w)
                         .is_some_and(|k| s.worlds.get(w).is_some_and(|wl| listing_publish(k, wl).is_ok())),
@@ -3418,7 +3446,9 @@ fn listing_loop_start() {
                     }
                 };
                 if ok {
-                    tk.done(&a, now_secs());
+                    if let Ok(mut t) = LISTING_TICKER.lock() {
+                        t.get_or_insert_with(Default::default).done(&a, now_secs());
+                    }
                 }
             }
             std::thread::sleep(Duration::from_secs(30));
@@ -5905,6 +5935,7 @@ pub fn run() {
                     // a world is running: it is saved and stopped first, or the page asks (friends are in it)
                     api.prevent_close();
                 } else if window.label() == "main" {
+                    listing_close_all();   // listed worlds' closing records (best effort)
                     // Leyline closes: friends see "offline" now instead of ten minutes later (at most a second's wait;
                     // a slow relay mailbox is left to time out on its own)
                     if let Some(h) = crate::p2p::friendnet::current() {

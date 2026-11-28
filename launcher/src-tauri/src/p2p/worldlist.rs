@@ -295,6 +295,13 @@ impl Ticker {
         out
     }
 
+    /// Leyline is exiting: every world whose heartbeat was put is withdrawn (its signed closing record), so it
+    /// leaves other players' Realms pages now, not when its last heartbeat runs out. Best effort (app.rs
+    /// `listing_close_all` waits a moment, no longer).
+    pub fn on_exit(&self) -> Vec<Action> {
+        self.put.keys().cloned().map(Action::Withdraw).collect()
+    }
+
     pub fn done(&mut self, a: &Action, now: u64) {
         match a {
             Action::Publish(k) => {
@@ -571,6 +578,13 @@ mod tests {
         // unlisted while running: withdrawn
         tk.done(&Action::Publish("vanilla".into()), 600);
         assert_eq!(tk.tick(700, &listed, &down), vec![Action::Withdraw("vanilla".into())]);
+        // Leyline exits: every world put is withdrawn, the others say nothing
+        let mut tk = Ticker::default();
+        assert!(tk.on_exit().is_empty(), "nothing put: nothing sent on exit");
+        tk.done(&Action::Publish("single".into()), 800);
+        assert_eq!(tk.on_exit(), vec![Action::Withdraw("single".into())]);
+        tk.done(&Action::Withdraw("single".into()), 900);
+        assert!(tk.on_exit().is_empty());
         assert_eq!(next_seq(5000, 4000), 5001);
         assert_eq!(next_seq(5000, 9000), 9000);
     }

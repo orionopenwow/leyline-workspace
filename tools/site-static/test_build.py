@@ -232,6 +232,45 @@ class Site(unittest.TestCase):
         brand = json.loads((REPO / "launcher" / "branding.json").read_text(encoding="utf-8"))
         self.assertIn(B.ORIGIN + "/mesh/snapshot.json", brand["mesh_mirrors"])
 
+    def test_listed_worlds_reach_the_snapshot_and_the_realms_page(self):
+        keys = B._wunet_keys()
+        secret = bytes([7] * 32)
+        pub = keys.public_key(secret).hex()
+        rid = keys.realm_id(bytes.fromhex(pub))
+
+        def world(seq, name, closing=False):
+            rec = {"name": name, "template": "single", "ruleset": "Your own world · levelling ×2", "tags": ["pvp"], "region": "eu",
+                   "hosted_by": "player"}
+            if not closing:
+                rec["join"] = {"by": "key", "peer": "ab" * 32, "device": "cd" * 32, "code": "A" * 26}
+            beat = {"v": 1, "realm_id": rid, "pubkey": pub, "seq": seq, "ts": 1764300000 + seq, "record": rec,
+                    "status": {"online": not closing, "closing": closing, "players": 2}}
+            return {"kind": "realm", "sig": keys.sign_doc(secret, beat, "wu-listing-heartbeat-v1"), "beat": beat, "endpoints": []}
+
+        with tempfile.TemporaryDirectory() as d:
+            snap, listed = Path(d) / "snapshot.json", Path(d) / "mesh-records.json"
+            old, new = world(1, "Old <name>"), world(2, "Wren's <world>")
+            listed.write_text(json.dumps({"v": 1, "records": [old, new, new]}))
+            doc = B.mesh_snapshot_doc(snap, listed)
+            self.assertEqual(doc["records"], [old, new], "every signed record once, in the snapshot the launcher reads")
+            ws = B.listed_worlds(doc)
+            self.assertEqual([w["name"] for w in ws], ["Wren's <world>"], "the newest heartbeat per world")
+            page = B.realms_body([], ws)
+            self.assertIn(f'href="leyline://realm/{rid}"', page)
+            self.assertIn("Join in Leyline", page)
+            self.assertIn("Hosted by a player", page)
+            self.assertIn("Wren&#x27;s &lt;world&gt;", page, "the host's words, escaped")
+            self.assertNotIn("<world>", page)
+            # a closing record (the host unlisted it): off the page
+            self.assertEqual(B.listed_worlds({"records": [world(3, "Gone", closing=True)]}), [])
+            # a forged copy stops the build
+            listed.write_text(json.dumps({"v": 1, "records": [{**new, "beat": {**new["beat"], "seq": 9}}]}))
+            with self.assertRaises(B.Refused):
+                B.mesh_snapshot_doc(snap, listed)
+        self.assertEqual(B.realms_body([], []).count("Worlds players host"), 0, "no section when none is listed")
+        page = self.files[B.out_file("/wrath/leyline/realms")].read_text(encoding="utf-8")
+        self.assertIn("List this world", page, "the built Realms page says how a host lists a world")
+
     def test_realms_feed(self):
         doc = json.loads(self.files["wrath/realms.json"].read_bytes())
         self.assertIsInstance(doc["realms"], list)

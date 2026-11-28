@@ -3058,20 +3058,253 @@ fn world_invite_now(k: crate::host::engine::Kind) -> Result<DenInvite, String> {
     Ok(DenInvite { link, code, name: "your friend".into(), expires: now_secs() + wf::TICKET_DAYS * 86_400, tunnel, ways: vec![lan_way, key_way, own_way, relay_way] })
 }
 
-/// A world on the public list, from anywhere (p2p/dht.rs `publish_realm` under the world's realm key: this PC's
-/// connection key as its endpoint, no address; put again every 30 minutes while the launcher runs). `listed` false
-/// takes it off. Sharing the world ending takes it off too. Not kept across launches yet.
+// ---- List this world (p2p/worldlist.rs; docs/leyline/host-for-friends.md "List your world"): the world card's
+// switch, the heartbeat kept fresh while the world runs, and the Realms page's Join and Report for listed worlds.
+
+/// A world card's listing: on or off (kept per world), the player's region, the world's tags.
+#[derive(Serialize)]
+struct WorldListedView {
+    listed: bool,
+    region: String,
+    tags: Vec<String>,
+    regions: &'static [&'static str],
+    all_tags: &'static [&'static str],
+    running: bool,
+}
+
+#[tauri::command]
+async fn world_listed_get(kind: String) -> Result<WorldListedView, String> {
+    let k = world_kind(&kind)?;
+    blocking(move || {
+        let s = crate::p2p::worldlist::load(&settings::app_dir());
+        let w = s.worlds.get(k.word()).cloned().unwrap_or_default();
+        Ok(WorldListedView { listed: w.listed, region: s.region, tags: w.tags, regions: realms::REGIONS, all_tags: crate::p2p::worldlist::TAGS,
+            running: crate::host::engine::status(&world_paths(k)).running })
+    })
+    .await
+}
+
+/// List this world (or take it off): the choice is kept, and while the world runs its signed heartbeat is put on
+/// the network now and every few minutes (`listing_loop`). Off: a signed closing record, the DHT pointer withdrawn,
+/// the public code closed.
 #[tauri::command]
 async fn world_set_listed(kind: String, listed: bool) -> Result<bool, String> {
     let k = world_kind(&kind)?;
     blocking(move || {
-        use crate::host::{litenet, worldshare as ws};
-        let share = ws::dir(&world_paths(k).root);
-        std::fs::create_dir_all(&share).map_err(|e| e.to_string())?;
-        let seed = litenet::load_or_create_key(&litenet::key_path(&share))?;
-        let dev = if listed { crate::p2p::link::my_device_hex() } else { None };
-        crate::p2p::link::list_world(&settings::app_dir(), seed, listed, dev.as_deref())?;
+        let app = settings::app_dir();
+        if listed {
+            if !crate::host::engine::status(&world_paths(k)).running {
+                return Err(format!("Start {} first: a world is listed while it runs.", k.title()));
+            }
+            crate::p2p::link::my_keys_hex().ok_or("Listing a world needs this PC's connections on (Settings › Network).")?;
+        }
+        let w = crate::p2p::worldlist::set_listed(&app, k.word(), listed, now_secs())?;
+        if listed {
+            listing_publish(k, &w)?;
+        } else {
+            listing_withdraw(k);
+        }
+        listing_loop_start();
         Ok(listed)
+    })
+    .await
+}
+
+/// The player's region (one per PC) and a world's tags, for its listing.
+#[tauri::command]
+async fn world_listing_details(kind: String, region: Option<String>, tags: Option<Vec<String>>) -> Result<(), String> {
+    let k = world_kind(&kind)?;
+    blocking(move || {
+        let app = settings::app_dir();
+        crate::p2p::worldlist::set_details(&app, Some(k.word()), region.as_deref(), tags.as_deref())?;
+        let s = crate::p2p::worldlist::load(&app);
+        if let Some(w) = s.worlds.get(k.word()).filter(|w| w.listed) {
+            if crate::host::engine::status(&world_paths(k)).running {
+                listing_publish(k, w)?;
+            }
+        }
+        Ok(())
+    })
+    .await
+}
+
+/// The world's signed listing record as it is now (JSON), for the website's hand-kept record list
+/// (site/mesh-records.json; docs/leyline/hosting.md "List your world").
+#[tauri::command]
+async fn world_listing_record(kind: String) -> Result<String, String> {
+    let k = world_kind(&kind)?;
+    blocking(move || {
+        let s = crate::p2p::worldlist::load(&settings::app_dir());
+        let w = s.worlds.get(k.word()).filter(|w| w.listed).cloned().ok_or("List the world first.")?;
+        let (_, _, rec) = listing_record(k, &w, false)?;
+        Ok(rec.to_string())
+    })
+    .await
+}
+
+/// The world's realm key and id (made with its share folder, as an invite makes them).
+fn listing_key(k: crate::host::engine::Kind) -> Result<([u8; 32], String), String> {
+    use crate::host::{litenet, worldshare as ws};
+    let share = ws::dir(&world_paths(k).root);
+    std::fs::create_dir_all(&share).map_err(|e| e.to_string())?;
+    let seed = litenet::load_or_create_key(&litenet::key_path(&share))?;
+    Ok((seed, litenet::realm_id(&litenet::public_key(&seed)?)))
+}
+
+static LISTING_SEQ: Mutex<u64> = Mutex::new(0);
+
+/// A listed world's heartbeat now (or its closing record): (realm seed, device key, record).
+fn listing_record(k: crate::host::engine::Kind, w: &crate::p2p::worldlist::WorldListing, closing: bool) -> Result<([u8; 32], String, serde_json::Value), String> {
+    use crate::host::engine as eng;
+    let app = settings::app_dir();
+    let (seed, _) = listing_key(k)?;
+    let (peer, device) = if closing { (String::new(), String::new()) } else { crate::p2p::link::my_keys_hex().ok_or("Listing a world needs this PC's connections on (Settings › Network).")? };
+    let p = world_paths(k);
+    let (players, bots) = if closing { (0, 0) } else { listing_counts(&p) };
+    let name = crate::identity::peer_identity().ok()
+        .map(|me| crate::p2p::friends::Book::load(&app, &me, now_secs()).0.profile.name)
+        .filter(|n| !n.trim().is_empty())
+        .map(|n| format!("{n}'s world"))
+        .unwrap_or_else(|| k.realm_name().to_string());
+    let ruleset = if crate::host::spsettings::supports(k) {
+        let ws = crate::host::spsettings::current(&p, &eng::load_state(&p));
+        format!("{} · levelling ×{}", k.title(), ws.xp_rate)
+    } else {
+        k.title().to_string()
+    };
+    let s = crate::p2p::worldlist::load(&app);
+    let f = crate::p2p::worldlist::Facts {
+        name, template: k.word().into(), ruleset, players, bots, max_players: k.player_limit() as u64, version: env!("CARGO_PKG_VERSION").into(),
+        region: s.region, tags: w.tags.clone(), peer, device: device.clone(), code: w.code.clone(), since: w.since, build: 12340,
+    };
+    let seq = {
+        let mut g = LISTING_SEQ.lock().map_err(|_| "busy")?;
+        *g = crate::p2p::worldlist::next_seq(*g, now_secs() * 1000);
+        *g
+    };
+    Ok((seed, device, crate::p2p::worldlist::heartbeat(seed, seq, now_secs(), &f, closing)?))
+}
+
+/// Players and bots online on a world now (bots: the playerbots' RNDBOT accounts); zeros when it doesn't answer.
+fn listing_counts(p: &crate::host::engine::Paths) -> (u64, u64) {
+    let q = "SELECT SUM(a.username NOT LIKE 'RNDBOT%'), SUM(a.username LIKE 'RNDBOT%') FROM characters c \
+             JOIN acore_auth.account a ON a.id = c.account WHERE c.online <> 0";
+    let out = crate::host::engine::query(p, "acore_characters", q).unwrap_or_default();
+    let mut it = out.split_whitespace().map(|x| x.parse::<u64>().unwrap_or(0));
+    (it.next().unwrap_or(0), it.next().unwrap_or(0))
+}
+
+/// Open a listed world's door by key (the claims' front, the connection's offer, the public code) and put its
+/// heartbeat where it travels.
+fn listing_publish(k: crate::host::engine::Kind, w: &crate::p2p::worldlist::WorldListing) -> Result<(), String> {
+    use crate::host::{engine as eng, worldfriends as wf, worldshare as ws};
+    let (seed, rid) = listing_key(k)?;
+    let share = ws::dir(&world_paths(k).root);
+    let secret = ws::invite_secret(&share)?;
+    if !wf::front_running() {
+        let front = wf::front_start(eng::LOGIN_PORT, world_friends_of(k, &rid, &secret))?;
+        crate::p2p::link::offer_world(&rid, &secret, front, eng::WORLD_PORT)?;
+    }
+    crate::p2p::worldlist::set_public(&rid, Some(&w.code));
+    let (seed2, device, rec) = listing_record(k, w, false)?;
+    debug_assert_eq!(seed, seed2);
+    crate::p2p::worldlist::spread(&settings::app_dir(), seed, &rec, Some(&device), true);
+    Ok(())
+}
+
+/// Take a world off the list: its public code closed, a signed closing record, the DHT pointer withdrawn.
+fn listing_withdraw(k: crate::host::engine::Kind) {
+    // only a world that was listed from this PC: a world never listed says nothing on the network
+    if !crate::p2p::worldlist::load(&settings::app_dir()).worlds.contains_key(k.word()) {
+        return;
+    }
+    let Ok((seed, rid)) = listing_key(k) else { return };
+    crate::p2p::worldlist::set_public(&rid, None);
+    let w = crate::p2p::worldlist::WorldListing::default();
+    match listing_record(k, &w, true) {
+        Ok((_, _, rec)) => {
+            crate::p2p::worldlist::spread(&settings::app_dir(), seed, &rec, None, false);
+        }
+        Err(_) => {
+            if let Ok(key) = crate::p2p::dht::Key::from_seed(seed) {
+                let _ = crate::p2p::dht::publish_realm(&settings::app_dir(), key, false, vec![], vec![], None, vec![]);
+            }
+        }
+    }
+}
+
+static LISTING_LOOP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The listed worlds' heartbeats, kept fresh while they run (`worldlist::Ticker`: every `REFRESH`), withdrawn when
+/// they stop or are unlisted. One thread, started when a world is listed or at launch when one was.
+fn listing_loop_start() {
+    use std::sync::atomic::Ordering;
+    if LISTING_LOOP.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    std::thread::spawn(|| {
+        let mut tk = crate::p2p::worldlist::Ticker::default();
+        loop {
+            let s = crate::p2p::worldlist::load(&settings::app_dir());
+            let listed: Vec<String> = s.worlds.iter().filter(|(_, w)| w.listed).map(|(k, _)| k.clone()).collect();
+            let running = |w: &str| crate::host::engine::Kind::from_word(w).is_some_and(|k| crate::host::engine::status(&world_paths(k)).running);
+            for a in tk.tick(now_secs(), &listed, &running) {
+                let ok = match &a {
+                    crate::p2p::worldlist::Action::Publish(w) => crate::host::engine::Kind::from_word(w)
+                        .is_some_and(|k| s.worlds.get(w).is_some_and(|wl| listing_publish(k, wl).is_ok())),
+                    crate::p2p::worldlist::Action::Withdraw(w) => {
+                        if let Some(k) = crate::host::engine::Kind::from_word(w) {
+                            listing_withdraw(k);
+                        }
+                        true
+                    }
+                };
+                if ok {
+                    tk.done(&a, now_secs());
+                }
+            }
+            std::thread::sleep(Duration::from_secs(30));
+        }
+    });
+}
+
+/// Join a world a player listed (the Realms page's Join, `leyline://realm/<id>`): its record's keys and public code
+/// as an invite link, the usual join (by key, then the lasting-login claim). No invite needed.
+#[tauri::command]
+async fn listed_world_join(core: State<'_, Core>, client: String, realm_id: String) -> Result<Joined, String> {
+    if !realms::realm_id_ok(&realm_id) {
+        return Err("That isn't a world's id.".into());
+    }
+    let mut found = crate::p2p::worldlist::find(&realm_id);
+    if found.is_none() {
+        let dir = core.dir.clone();
+        found = blocking(move || {
+            let _ = realms::fetch_all(&dir);
+            Ok(crate::p2p::worldlist::find(&realm_id))
+        })
+        .await?;
+    }
+    let l = found.ok_or("That world isn't listed right now: its host may have stopped it. Try Refresh in a minute.")?;
+    join_invite(core, client, l.link).await
+}
+
+/// Report a listed world: hidden for this player at once (their own block list); with `council`, a report signed by
+/// this player's key is kept to send the council, and returned as text to copy.
+#[tauri::command]
+async fn listed_world_report(realm_id: String, reason: String, council: bool) -> Result<Option<String>, String> {
+    blocking(move || {
+        if !realms::realm_id_ok(&realm_id) {
+            return Err("That isn't a world's id.".into());
+        }
+        let app = settings::app_dir();
+        crate::p2p::mesh::set_local_block(&app, &format!("r-{realm_id}"), true)?;
+        if !council {
+            return Ok(None);
+        }
+        let me = crate::identity::peer_identity()?;
+        let rec = crate::p2p::worldlist::report_record(&me, &realm_id, &reason, now_secs())?;
+        crate::p2p::worldlist::keep_report(&app, &rec)?;
+        Ok(Some(rec.to_string()))
     })
     .await
 }
@@ -3089,9 +3322,7 @@ fn world_share_off(k: crate::host::engine::Kind) {
     if let Some(m) = &mine {
         crate::p2p::link::withdraw_world(m);
     }
-    if let Ok(seed) = litenet::load_or_create_key(&litenet::key_path(&share)) {
-        let _ = crate::p2p::link::list_world(&settings::app_dir(), seed, false, None); // off the public list too
-    }
+    listing_withdraw(k); // off the public list too (kept listed: back on at the next start, p2p/worldlist.rs)
     ws::lan_stop();
     wf::front_stop();
     if let Some(w) = world_friends_here(k) {
@@ -5336,6 +5567,9 @@ pub fn run() {
                 }
             }
             start_update_timer(app.handle().clone());
+            if crate::p2p::worldlist::load(&settings::app_dir()).worlds.values().any(|w| w.listed) {
+                listing_loop_start(); // a world listed before: its heartbeat again whenever it runs
+            }
             crate::host::charsave::start_timer(settings::app_dir()); // a character save every 30 minutes while a world runs
             crate::p2p::cmds::magnet_from_args(); // a shared magnet: link (only with the magnet_links flag on)
             crate::agents::commands::start(app.handle().clone()); // Agents: the heartbeat `Leyline mcp` looks for (agents.rs)
@@ -5545,7 +5779,12 @@ pub fn run() {
             world_choices,
             world_settings_get, // Single player's world settings before the first load and later (host/spsettings.rs)
             world_settings_set,
-            world_set_listed, // a world on the public list via the DHT (p2p/dht.rs publish_realm; no button yet)
+            world_set_listed, // List this world (p2p/worldlist.rs): the world card's switch, kept per world
+            world_listed_get,
+            world_listing_details,
+            world_listing_record,
+            listed_world_join, // the Realms page's listed worlds: Join by the host's key, Report
+            listed_world_report,
             world_mods_get, // Single player's "Mods in this world": the engine's own modules, off or on (host/worldmods.rs)
             world_mods_set,
             world_play,

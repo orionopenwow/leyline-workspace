@@ -1,0 +1,23 @@
+/* List this world (worldlist.js), in the theme's tokens (themes/themes.css): the world card's switch with its "i",
+   region and tags; the Realms page's "Hosted by a player" badge and the Report box. */
+.wl-box { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--t-border); }
+.wl-top { display: flex; align-items: center; gap: 8px; }
+.wl-row { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.wl-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.wl-sw { width: 34px; height: 18px; border-radius: 999px; background: var(--t-border-strong, var(--t-border)); position: relative; transition: background .15s; }
+.wl-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--t-text); transition: left .15s; }
+.wl-row input:checked + .wl-sw { background: var(--t-accent); }
+.wl-row input:checked + .wl-sw::after { left: 18px; }
+.wl-row input:focus-visible + .wl-sw { outline: 2px solid var(--t-accent); outline-offset: 2px; }
+.wl-row input:disabled + .wl-sw { opacity: .5; }
+.wl-label { font: 600 14px var(--t-font); color: var(--t-text); }
+.wl-i { width: 20px; height: 20px; padding: 0; border-radius: 50%; font: italic 700 12px Georgia, serif; cursor: pointer;
+  background: transparent; color: var(--t-muted); border: 1px solid var(--t-border-strong, var(--t-border)); }
+.wl-i:hover, .wl-i:focus-visible { color: var(--t-accent); border-color: var(--t-accent); }
+.wl-more { margin: 0; font-size: 12px; line-height: 1.5; color: var(--t-muted); }
+.wl-opts { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.wl-tags { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12.5px; color: var(--t-text-2, var(--t-text)); }
+.wl-opts .link-s { flex-basis: 100%; justify-self: start; text-align: left; }
+.wl-status:empty { display: none; }
+.rl-bdg.pw { border-color: var(--t-accent-2, var(--t-accent)); color: var(--t-accent-2, var(--t-accent)); }
+.wl-report { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 6px; font-size: 12.5px; }

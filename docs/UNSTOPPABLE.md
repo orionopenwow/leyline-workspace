@@ -201,6 +201,45 @@ world and Your Den first. The invite link opens the friend's launcher on Join. P
   page reads the invite from the fragment only (never sent to the site), opens `leyline://join/<invite>`, and offers
   Get Leyline. Playwright: 1 click from the invite to joining.
 
+**List this world (branch `feat-listing`, 28 Nov 2026), built and tested on one PC:**
+
+- **The switch** (`ui/worldlist.js` on the World running card; `world_set_listed`, `world_listed_get`,
+  `world_listing_details`): off by default, kept per world in `<app>/listed-worlds.json` with the world's public join
+  code, its tags and the player's region (`p2p/worldlist.rs` `Saved`).
+- **The record**: a mesh realm heartbeat (`kind: realm`, `wu-listing-heartbeat-v1`) signed by the world's realm key:
+  name, template and rules, players and bots, the launcher's version (data only), region, tags, `since`, and
+  `record.join = {by: "key", peer, device, code}`. No endpoint, no address. Put in this PC's record store (gossip to
+  friends and the same network) and as the realm key's DHT pointer (`dht::publish_realm`, the record's hash in it),
+  every 5 minutes while the world runs (`worldlist::Ticker`, one thread, `listing_loop_start`). Stop or unlist: a
+  signed closing record (higher `seq`, `status.closing`, no join block) replaces it, the DHT pointer is withdrawn, the
+  code closes and is made anew next time.
+- **The public code** opens the same two doors as an invite's secret, for that world only: the connection's knock
+  (`linknet.rs` precheck → `worldlist::public_knock_ok`) and the lasting-login claim (`worldfriends.rs`
+  `handle_full` → `admit_as(.., public)`), so a stranger's launcher makes the same lasting login an invite gives.
+- **The Realms page**: `mesh::view` marks a key-joined world live without a relay and carries its verified
+  heartbeat; `realms::fetch_all` fills `RealmList.listed` (`worldlist::from_doc`: expired, closing and blocked ones
+  out) in a fair order (players, time listed, freshness, measured round trip when known; no field for money or picks).
+  A card each in the Community tab ("Hosted by players"); **Join** (`listed_world_join`) builds an invite-shaped link
+  from the record and goes through `join_invite`; **Report** (`listed_world_report`) is the player's own block plus,
+  optionally, a `leyline-mesh-report-v1` record signed by their key, kept in `<app>/mesh-reports.json` to send the
+  council. `leyline://realm/<id>` lights a listed world's card.
+- **The site**: `site/mesh-records.json` (hand-kept: hosts send the record from **Copy the listing for the website**)
+  is checked and merged into `/mesh/snapshot.json`, and `/wrath/leyline/realms` shows "Worlds players host" with
+  **Join in Leyline** (`leyline://realm/<id>`). Realm records live 15 minutes, so the snapshot's copies only help a
+  launcher find a world; whether it is up comes from gossip and the DHT.
+- **Tests**: Rust `p2p::worldlist::tests` (10: record contents and signature, closing replaces the live record, the
+  refresh timer, the choice kept across a restart, the public code, the join link, fair order and expired records,
+  paid/featured fields changing nothing, the mesh list carrying listed worlds, signed reports) and
+  `host::worldfriends::tests::a_listed_worlds_public_code_makes_a_lasting_login_without_an_invite` (over a real
+  127.0.0.1 claim); Playwright `launcher/tests/worldlist.browser.test.cjs` (5: the switch, a failed listing, cards,
+  Join, Report, the deep link); site `test_build.py`
+  `test_listed_worlds_reach_the_snapshot_and_the_realms_page`.
+- **Not done / not proven:** a stranger joining from another PC and network by the key (the owner's two-PC test);
+  reach beyond friends, the same network and the website (records hop by gossip every 15 minutes and live 15, so a
+  listing reaches friends of friends at best until community nodes serve the list); a round trip measured to a
+  key-joined world (the field is there, nothing fills it yet); closing Leyline sends no closing record (the listing
+  runs out in 15 minutes).
+
 **Not done:** the Windows run (the copy of a real MySQL data folder, the first start on it, the low-priority reader);
 phase 0's numbers; far-away joins (phase 2); a Your Den template that starts in place (its tile opens the Your Den
 page); the world's name in the invite comes from the Friends profile name, not a per-world name.
@@ -250,7 +289,8 @@ Signed records from six sources, merged by the same rules (newest valid `seq`, e
 
 1. other launchers (gossip): **built** over the friends' channel (`p2p/gossip.rs`), the new transport next;
 2. the Mainline DHT, via pkarr packets keyed by the publisher's key: **built** (`p2p/dht.rs`, resolving on by
-   default; pointers under realm and Passport keys, never the device key). Publishing isn't wired to hosting yet;
+   default; pointers under realm and Passport keys, never the device key). A listed world publishes its pointer
+   while it runs (**List this world**, section 4);
 3. static mirrors: the site (`/mesh/snapshot.json`, **built**), the repo's raw file (**built**), a Codeberg copy
    (**built, waiting for the owner**: `tools/github-workflows/codeberg-mirror.yml` copies the repo, the release log
    and the site when the repo has `CODEBERG_TOKEN`; green and skipped without it; docs/RESILIENCE.md step 6). Never
@@ -291,6 +331,8 @@ All Ed25519 over `context + "\n" + canonical JSON` (sorted keys, no spaces), as 
 | `save` (hash-chained) | player and host | to build |
 | `witness` | witness launcher | to build |
 | `invite` (key and world, no address) | host | to build |
+| `wu-listing-heartbeat-v1` with `record.join` (a world listed from the launcher) | the world's realm key | built (`p2p/worldlist.rs`) |
+| `leyline-mesh-report-v1` (a player's report for the council) | the player's peer key | built, kept locally to send |
 
 The names of the new contexts are fixed when each phase starts; each gets test vectors beside
 `p2p/mesh-vector.json`.

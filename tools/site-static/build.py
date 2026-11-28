@@ -12,7 +12,8 @@ saves its read-only pages at the same URL paths, so launchers already installed 
 What it writes:
   * the feeds the launcher reads: flags.json (every server feature off; the mesh list, which needs no server, on),
     news.json, mods.json, catalog.json, all.json, modes.json, realms.json (from site/realms.json), status.json, the
-    boards index, and mesh/snapshot.json (the signed mesh records in the repo's mesh/snapshot.json, checked here);
+    boards index, and mesh/snapshot.json (the signed mesh records in the repo's mesh/snapshot.json and the hosts'
+    listed worlds in site/mesh-records.json, each signature checked here);
   * the pages: the front page, Start here, Realms, Download, Mods, Addons, Looks, each mod's page, Creators, News,
     the docs and their search, robots.txt, sitemap.xml, 404.html, CNAME;
   * the art those pages use, and the Looks pictures the launcher shows.
@@ -843,7 +844,27 @@ def start_body() -> str:
         '</div></div>')
 
 
-def realms_body(realms: list[dict]) -> str:
+def worlds_section(worlds: list[dict]) -> str:
+    """Worlds players listed from their launchers: a card each with "Join in Leyline" (leyline://realm/<id>, the
+    launcher's deeplink.rs), which finds the live record on the network; this page can't know if it is up now."""
+    if not worlds:
+        return ""
+    import datetime
+    cards = []
+    for w in worlds:
+        when = datetime.datetime.fromtimestamp(w["ts"], datetime.timezone.utc).strftime("%d %b %Y") if w["ts"] else ""
+        meta = " · ".join(x for x in (w["ruleset"], ", ".join(w["tags"]), w["region"]) if x)
+        cards.append(
+            f'<article class="st-realm st-world" id="w-{esc(w["rid"])}"><h3>{esc(w["name"])} <span class="ver">Hosted by a player</span></h3>'
+            + (f'<p class="st-meta">{esc(meta)}</p>' if meta else "")
+            + f'<p><a class="st-btn" href="leyline://realm/{esc(w["rid"])}">Join in Leyline</a>'
+            + (f' · <span class="st-meta">Last listed {esc(when)}</span>' if when else "") + '</p></article>')
+    return ('<section class="st-worlds"><h2>Worlds players host</h2><p class="st-lead">Listed by their hosts from Leyline. '
+            'They are online while their host runs them: Join in Leyline finds out, and joins with no invite.</p>'
+            + "".join(cards) + '</section>')
+
+
+def realms_body(realms: list[dict], worlds: list[dict] | None = None) -> str:
     rows = []
     for r in realms:
         addr = f'{r["host"]}:{r["port"]}' if r["port"] != 3724 else r["host"]
@@ -868,12 +889,13 @@ def realms_body(realms: list[dict]) -> str:
         '<div class="st-wrap"><section class="st-hero"><h1>Realms</h1>'
         '<p class="st-lead">Community servers run by other people. Each runs its own accounts and rules: make your '
         'account on its website, then pick it in the launcher and press Play.</p></section>'
-        + "".join(rows) +
+        + "".join(rows) + worlds_section(worlds or []) +
         '<div class="st-card"><h2>How this list works</h2><ul class="st-list">'
         '<li>Servers are added by hand, with their owner\'s OK. Leyline does not run, check or vouch for them.</li>'
         '<li>No live player numbers: the launcher checks each server itself when it shows the list.</li>'
         '<li>Your game files stay yours: Leyline only changes the realm list address in your own client.</li>'
         f'<li>Run a server? Ask on <a href="{DISCORD}" rel="noopener noreferrer">Discord</a> to be listed.</li>'
+        '<li>Hosting a world in Leyline? Turn on List this world on its card: players find it in their launcher.</li>'
         '</ul></div></div>')
 
 
@@ -1007,11 +1029,14 @@ def mesh_record_ok(rec, keys) -> str | None:
     return None
 
 
-def mesh_snapshot_doc(path: Path = MESH_SNAPSHOT) -> dict:
-    """/mesh/snapshot.json: the format p2p/mesh.rs reads ({"v": 1, "records": [...]}), signed records only, in the
-    file's order; empty but valid when there is no file or no record."""
+# Worlds hosts listed from their launchers ("List this world", launcher p2p/worldlist.rs): the owner pastes the signed
+# record a host sends (the world card's "Copy the listing for the website") into this file; nothing else writes it.
+MESH_RECORDS = SITE / "mesh-records.json"
+
+
+def _mesh_records(path: Path) -> list:
     if not path.is_file():
-        return {"v": 1, "records": []}
+        return []
     try:
         src = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
@@ -1019,14 +1044,49 @@ def mesh_snapshot_doc(path: Path = MESH_SNAPSHOT) -> dict:
     recs = src.get("records") if isinstance(src, dict) else None
     if not isinstance(recs, list):
         raise Refused(f"{path.name}: no \"records\" list")
-    if not recs:
-        return {"v": 1, "records": []}
-    keys = _wunet_keys()
-    for i, r in enumerate(recs):
-        why = mesh_record_ok(r, keys)
-        if why:
-            raise Refused(f"{path.name}: record {i}: {why}")
+    if recs:
+        keys = _wunet_keys()
+        for i, r in enumerate(recs):
+            why = mesh_record_ok(r, keys)
+            if why:
+                raise Refused(f"{path.name}: record {i}: {why}")
+    return recs
+
+
+def mesh_snapshot_doc(path: Path = MESH_SNAPSHOT, listed: Path | None = MESH_RECORDS) -> dict:
+    """/mesh/snapshot.json: the format p2p/mesh.rs reads ({"v": 1, "records": [...]}), signed records only: the repo's
+    mesh/snapshot.json, then the hand-kept site/mesh-records.json (each once), in file order; empty but valid when
+    there is no file or no record. Realm records live 15 minutes, so the launcher drops the old ones; they still show
+    on the static Realms page (`listed_worlds`)."""
+    recs = _mesh_records(path)
+    seen = {_canon(r) for r in recs}
+    for r in _mesh_records(listed) if listed is not None else []:
+        if _canon(r) not in seen:
+            seen.add(_canon(r))
+            recs.append(r)
     return {"v": 1, "records": recs}
+
+
+def listed_worlds(doc: dict) -> list[dict]:
+    """The worlds players listed (signed realm records joined by the host's key, not closing), newest heartbeat per
+    world, for the static Realms page. Their words are the host's: shown escaped, cut short."""
+    best: dict[str, dict] = {}
+    for r in doc.get("records") or []:
+        b = r.get("beat") if isinstance(r, dict) and r.get("kind") == "realm" else None
+        rec = b.get("record") if isinstance(b, dict) else None
+        if not isinstance(rec, dict) or not isinstance(rec.get("join"), dict) or rec["join"].get("by") != "key":
+            continue
+        st = b.get("status") if isinstance(b.get("status"), dict) else {}
+        if st.get("closing") is True or not re.fullmatch(r"[a-z2-7]{16}", str(b.get("realm_id", ""))):
+            continue
+        rid, seq = b["realm_id"], b.get("seq") if isinstance(b.get("seq"), int) else 0
+        if rid in best and best[rid]["seq"] >= seq:
+            continue
+        txt = lambda k, n: str(rec.get(k) or "")[:n].strip()
+        best[rid] = {"rid": rid, "seq": seq, "name": txt("name", 32) or rid, "ruleset": txt("ruleset", 40),
+                     "tags": [t for t in (rec.get("tags") or []) if isinstance(t, str)][:6], "region": txt("region", 16),
+                     "ts": b.get("ts") if isinstance(b.get("ts"), int) else 0}
+    return sorted(best.values(), key=lambda w: (-w["ts"], w["name"].lower(), w["rid"]))
 
 
 def status_doc(stamp: str) -> dict:
@@ -1152,7 +1212,7 @@ class Build:
         self.pages["/"] = front
         self.pages["/wrath/start"] = portal.frame("Start here · Leyline", start_body(), "/wrath/start", "start",
                                                   css=OWN_CSS, desc="Start here: get the launcher, add your game folder, pick a way to play.").decode("utf-8")
-        self.pages["/wrath/leyline/realms"] = portal.frame("Realms · Leyline", realms_body(realms), "/wrath/leyline/realms",
+        self.pages["/wrath/leyline/realms"] = portal.frame("Realms · Leyline", realms_body(realms, listed_worlds(mesh_snapshot_doc())), "/wrath/leyline/realms",
                                                            "realms", css=OWN_CSS,
                                                            desc="Community servers listed by Leyline.").decode("utf-8")
         self.pages["/404"] = portal.frame("Page not found · Leyline", not_found_body(), "/wrath/leyline/404", "",

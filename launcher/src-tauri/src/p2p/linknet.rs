@@ -641,7 +641,8 @@ impl Link {
             return Ok(None);
         }
         match self.offers.lock().unwrap().get(svc) {
-            Some(o) if link::same(&o.knock, knock) => Ok(Some(o.port)),
+            // an invite's knock, or a listed world's public code (p2p/worldlist.rs)
+            Some(o) if link::same(&o.knock, knock) || super::worldlist::public_knock_ok(svc, knock) => Ok(Some(o.port)),
             Some(_) => Err("that invite isn't good here".into()),
             None => Err("that world isn't shared right now".into()),
         }

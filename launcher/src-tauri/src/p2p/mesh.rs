@@ -533,7 +533,9 @@ pub fn view(rec: &Value, ep: Option<&Value>, now: u64) -> Value {
     let a = ep.map(|e| &e["att"]);
     let relay = a.and_then(|a| a["relay"].as_str()).or_else(|| beat["relay"].as_str()).unwrap_or("");
     let ts = beat["ts"].as_u64().unwrap_or(0);
-    let online = st["online"] == Value::Bool(true) && a.is_some() && now.saturating_sub(ts) <= 180 + 300;
+    // a world a player listed is joined by its host's key (p2p/worldlist.rs), with no relay endpoint
+    let keyed = super::worldlist::join_of(beat).is_some() && st["closing"] != Value::Bool(true);
+    let online = st["online"] == Value::Bool(true) && (a.is_some() || keyed) && now.saturating_sub(ts) <= 180 + 300;
     let n = |k: &str| st[k].as_u64().filter(|x| *x < 1_000_000);
     let text = |k: &str| r[k].as_str().unwrap_or("");
     let kind = Some(text("type")).filter(|t| TYPES.contains(t)).unwrap_or("PvE");
@@ -543,7 +545,7 @@ pub fn view(rec: &Value, ep: Option<&Value>, now: u64) -> Value {
     profile.insert("core".into(), json!(r["core"].as_str().unwrap_or("azerothcore")));
     profile.insert("address".into(), json!(relay));
     profile.insert("port".into(), a.map(|a| a["auth_port"].clone()).unwrap_or(Value::Null));
-    json!({
+    let mut v = json!({
         "schema": 1, "slug": format!("c-{rid}"), "name": text("name"), "official": false,
         "state": if online { "live" } else { "offline" },
         "tagline": text("tagline"), "summary": text("summary"), "type": kind,
@@ -563,7 +565,11 @@ pub fn view(rec: &Value, ep: Option<&Value>, now: u64) -> Value {
             "browser": a.is_some_and(|a| a["ws"] == Value::Bool(true)),
             "endpoints": rec["endpoints"].as_array().map(|x| x.len()).unwrap_or(0),
         },
-    })
+    });
+    if keyed {
+        v["beat"] = beat.clone();   // the verified heartbeat, for the Realms page's listed worlds (worldlist::from_doc)
+    }
+    v
 }
 
 /// The realms.json document for everything verified: each realm through its chosen relay. When that is a community
@@ -1044,7 +1050,7 @@ mod tests {
             let mut m = Merged::default();
             m.offer(&Key::new(7).realm(1, now, "Static One", "relay.static.example", vec![Key::new(8).ep(&Key::new(7).rid(), "relay.static.example", now, 40010, false)]), now, &[]);
             m
-        }, &HashMap::new(), false, &[], now)), network: Default::default(), from_cache: false, saved_at: None, error: None };
+        }, &HashMap::new(), false, &[], now)), network: Default::default(), from_cache: false, saved_at: None, error: None, listed: Vec::new() };
         assert_eq!(l.realms.len(), 1);
         crate::realms::with_mesh(&mut l, &doc);
         crate::realms::with_mesh(&mut l, &doc);

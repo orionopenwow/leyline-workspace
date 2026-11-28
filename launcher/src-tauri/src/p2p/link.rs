@@ -802,6 +802,19 @@ pub fn my_device_hex() -> Option<String> {
     }
 }
 
+/// This PC's peer key and connection (device) key, hex, starting the connections if they aren't running: what a
+/// listed world's heartbeat names to be joined by (p2p/worldlist.rs). None in a build without them.
+pub fn my_keys_hex() -> Option<(String, String)> {
+    #[cfg(all(feature = "link", desktop))]
+    {
+        super::linknet::ensure().ok().map(|l| (identity::hex(&l.public_key()), identity::hex(&l.device_key())))
+    }
+    #[cfg(not(all(feature = "link", desktop)))]
+    {
+        None
+    }
+}
+
 /// The DHT address lookup (`p2p/dht.rs` pointers) for the launcher's connections.
 pub fn dht_lookup() -> Option<std::sync::Arc<dyn Lookup>> {
     Some(std::sync::Arc::new(DhtLookup::live()))

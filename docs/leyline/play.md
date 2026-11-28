@@ -87,6 +87,22 @@ To join one:
 
 For a private realm, open the invite link on the same PC and internet connection you play from. The invite lasts 24 hours for that address.
 
+## Worlds players host
+
+Players can list the worlds they run in Leyline. They show on the Realms page (the **Community** tab) as cards marked
+**Hosted by a player**, with their rules and how many people play. The best-filled worlds come first, then the ones
+listed longest and the ones heard from most lately. Nobody can pay for a place, and Leyline doesn't pick favourites.
+
+- **Join**: no invite and no account to make. Your launcher reaches the host's PC by its key (never its address) and
+  makes your own login there. Your character is kept on that world for next time. You need your own game folder of
+  the world's version (3.3.5a).
+- **Report**: hides the world for you at once. Tick **Also tell the council** to copy a report signed by your key, to
+  send them; the council can block a world for everyone (two of its three keys must agree).
+- A world is there while its host runs it. A world that just stopped goes from the list within 15 minutes.
+- On the website's Realms page, **Join in Leyline** opens the same world in your launcher.
+
+**Built, not yet tried between two real PCs.**
+
 ## Share links
 
 Short links open a page with a preview card and a button into the game. After sign-in, the game takes you there.

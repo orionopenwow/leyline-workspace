@@ -48,6 +48,7 @@ pub mod sha1;
 pub mod share;
 pub mod torrent;
 pub mod transfer;
+pub mod worldlist;
 
 #[cfg(all(feature = "app", desktop))] // desktop only (mobile.rs)
 pub mod cmds;

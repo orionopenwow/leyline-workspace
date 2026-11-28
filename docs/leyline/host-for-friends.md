@@ -39,6 +39,41 @@ and one press of **Join** starts their game on your world. Their characters stay
 - Your name in the question is the name on your Friends profile. With no name set, it says "your friend's world".
 - A friend who already has Leyline open can use **Copy the Leyline link** instead (`leyline://join/…`).
 
+## List your world
+
+Let players you don't know find your world and join it, with no invite. **Built, not yet tried between two real
+PCs** (see below for what that means).
+
+1. Start your world (Host › a template › **Start**).
+2. On the **World running** card, turn on **List this world**. The **i** beside it says what it does.
+3. Optional: pick your region and a few tags (PvP, Roleplay, Bots…). They help players choose.
+
+While it is on and your world runs:
+
+- Your world shows on other players' **Realms** page as a card with your world's name, its rules, how many people play
+  and **Hosted by a player**. Their **Join** button needs no invite: their launcher reaches your PC by its key and makes
+  their own lasting login on your world, the same login an invite would give them. Their characters stay theirs on your
+  world next time.
+- Your PC's internet address is never in the listing. The listing carries your world's name, rules, player and bot
+  counts, Leyline's version, your region and tags, and your PC's connection key.
+- The listing is refreshed every five minutes while the world runs and runs out 15 minutes after the last refresh.
+- Your choice is kept: a world you listed is listed again by itself the next time you start it.
+
+Turn it off, stop the world or close Leyline and the world leaves the list. Turning it off or stopping the world
+sends a signed "closing" note, so it goes at once. Closing Leyline sends nothing, so the world goes when its
+listing runs out (15 minutes). The listing's join code stops working at once, and the next time you list the world it
+gets a new one. Players who joined while it was listed keep their login, the same as friends you invited.
+
+**Show it on the website too:** press **Copy the listing for the website** and send what it copies to the site's
+owner. It is one signed record. The site shows your world under "Worlds players host" with a **Join in Leyline**
+button.
+
+**What is tested:** the listing record and its signature, the refresh timer, the closing note, the choice kept after a
+restart, the join code letting a stranger make a lasting login (over a real connection on one PC), the card and the
+switch (browser tests). **Not yet tried:** a stranger on another PC and network joining by the key. Who sees your world
+today: friends and players on your network, plus anyone they pass it on to while it is fresh, and anyone who opens it
+from the website. Community nodes that hand the list on are coming.
+
 ## Pick your world
 
 | | Your Den (recommended for friends) | Full realm |

@@ -1,0 +1,5 @@
+{
+ "v": 1,
+ "_about": "Worlds hosts listed from Leyline (List this world, launcher p2p/worldlist.rs). A host copies the signed record from the world card (Copy the listing for the website) and sends it; the owner pastes it into records below. tools/site-static/build.py checks every signature, puts the records in /mesh/snapshot.json and shows the worlds on /wrath/leyline/realms with a Join in Leyline link. Realm records live 15 minutes on the network, so the launcher uses these only to find a world; whether it is up now comes from the network. Remove a record to take a world off the page.",
+ "records": []
+}

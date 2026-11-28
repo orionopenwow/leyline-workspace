@@ -2924,6 +2924,17 @@ async function showLinkedRealm(id) {
   show("realms", true);
   if (!realmsCache.length) { try { await loadRealms(false); } catch (_) {} }
   const r = realmsCache.find((x) => (id === "official" ? x.official : x.realm_id === id));
+  const pw = !r && window.LeylineWorldList ? window.LeylineWorldList.find(id) : null;
+  if (pw) {   // a world a player listed (the website's "Join in Leyline"): its card lit, Join focused; nothing joins yet
+    if (rlList && rlList.query()) rlList.setQuery("");
+    setRealmsTab("community");
+    rlLinked = "p:" + pw.realm_id;
+    renderRealms();
+    const c = document.querySelector(`#rl-list .rl-pw[data-realm-id="${pw.realm_id}"]`);
+    if (c) { c.classList.add("linked"); c.scrollIntoView({ block: "center" }); const b = c.querySelector(".rl-pw-join"); if (b) b.focus(); }
+    say("rl-status", `From the website: ${pw.name}, hosted by a player. Press Join to play there.`, "ok");
+    return;
+  }
   if (!r) { say("rl-status", "That realm isn't on the realm list right now: it may be offline. Try Refresh in a minute.", "warn"); return; }
   if (r.official || r.address) pickRealm(r);   // the play bar too, with a client of the version it needs
   $("rl-mine").checked = false;
@@ -3340,6 +3351,7 @@ async function loadRealms(quiet) {
   try {
     const l = await invoke("realms_list");
     realmsFresh = true;
+    if (window.LeylineWorldList) window.LeylineWorldList.setListed(l.listed || []);   // worlds players listed (worldlist.js)
     // the core's official record (slug "official", realms.rs official()) is the Hangout; community records never are.
     // Its card keeps the record's own type (PvE): the Official badge already says what HANGOUT.kind would.
     l.realms = l.realms.filter((r) => !hiddenRealm(r));
@@ -3490,6 +3502,8 @@ function realmListRows() {
   else out.push({ k: "l:solo", type: "local", L: LOCAL.solo, name: LOCAL.solo.name });
   // friends' worlds this PC joined (Join again needs no new link)
   for (const w of rlFriends.worlds) out.push({ k: "f:" + w.realm_id, type: "fw", w, name: w.name || "Your friend's world" });
+  // worlds players listed on the network (worldlist.js; p2p/worldlist.rs), in the core's fair order
+  if (window.LeylineWorldList) for (const p of window.LeylineWorldList.list()) out.push({ k: "p:" + p.realm_id, type: "pw", p, name: p.name });
   return out;
 }
 function onPhone() { return !!(window.LeylinePlatform && window.LeylinePlatform.mobile); }
@@ -3504,6 +3518,7 @@ function rowInTab(row, tab) {
   }
   if (tab === "mine") return row.type === "local" || row.type === "world";
   if (tab === "friends") return row.type === "fw";
+  if (tab === "community") return row.type === "pw";
   return false;
 }
 // what the search box looks at: the name, the line, the type, the rules, the region, the language, the version
@@ -3515,6 +3530,7 @@ function rowWords(row) {
   }
   if (row.type === "local") return [row.name, row.L.title, "on this pc", row.L === DEN ? "den" : "single player"];
   if (row.type === "world") return [row.name, WORLD_LINE[row.world], "on this pc", "single player"];
+  if (row.type === "pw") return window.LeylineWorldList ? window.LeylineWorldList.words(row.p) : [row.name];
   return [row.name, "friend", "friends' world"];
 }
 
@@ -3853,6 +3869,15 @@ async function joinFriendWorld(w, btn) {
   btn.disabled = false;
 }
 
+// what a listed world's card (worldlist.js) needs from the page
+const listedHooks = {
+  say: (t, k) => say("rl-status", t, k),
+  clients: () => state.settings.clients,
+  selected: () => state.settings.selected_client,
+  icon: (name) => realmIcon(name, false),
+  changed: () => renderRealms(),
+  linked: () => rlLinked,
+};
 function renderRealms() {
   if (!rlList) return;
   if (!rlOtherShown && !isOfficial()) { rlOtherShown = true; $("rl-other").open = true; }   // their own realm address: show where it is set
@@ -3880,7 +3905,8 @@ if (window.LeylineList) {
     nameOf: (row) => (row.r ? row.r.name : row.name),
     label: "Realms",
     noun: (n, total) => (n === total ? "" : `Showing ${n} of ${total}`),
-    render: (row, ctx) => (row.type === "realm" ? realmCard(row.r, ctx) : row.type === "fw" ? friendWorldCard(row, ctx) : localCard(row, ctx)),
+    render: (row, ctx) => (row.type === "realm" ? realmCard(row.r, ctx) : row.type === "fw" ? friendWorldCard(row, ctx)
+      : row.type === "pw" ? window.LeylineWorldList.card(row.p, ctx, listedHooks) : localCard(row, ctx)),
     search: { input: $("rl-q"), fields: rowWords, debounce: "auto" },
     tabs: { items: RL_TAB_DEFS.map((t) => Object.assign({}, t, t.id === "fav" ? { favourites: true } : { filter: (row) => rowInTab(row, t.id) })),
       value: LITE ? "all" : "official", el: $("rl-tabs"), idPrefix: "rl-tab-", panel: $("rl-pane"), storageKey: "leyline.realmsTab", buttonClass: "page-tab",
@@ -3892,8 +3918,8 @@ if (window.LeylineList) {
       } },
     sort: { options: RL_SORTS, none: "Suggested", el: $("rl-kbar"), label: "Sort" },
     rank: (row) => (rowLive(row) ? 0 : 1),   // offline last, whatever the sort (as in the game's own list)
-    group: { of: (row) => (row.type === "fw" ? "Friends' worlds" : row.type !== "realm" ? "On this PC" : row.r.state === "live" ? "Online" : "Offline"),
-      order: ["Online", "On this PC", "Friends' worlds", "Offline"] },
+    group: { of: (row) => (row.type === "fw" ? "Friends' worlds" : row.type === "pw" ? "Hosted by players" : row.type !== "realm" ? "On this PC" : row.r.state === "live" ? "Online" : "Offline"),
+      order: ["Online", "Hosted by players", "On this PC", "Friends' worlds", "Offline"] },
     favourites: { label: "Favourites" },
     primary: (row, node) => { const b = node.querySelector(".rl-play"); if (b && !b.disabled) b.click(); },
     match: realmRowMatches,

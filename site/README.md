@@ -1,13 +1,14 @@
 # The static site's own data
 
 Leyline's website (leylinelauncher.com) is a folder of plain files on GitHub Pages, built by
-`tools/site-static/build.py` (how it works: `docs/STATIC-SITE.md`). Two files in this folder are its curated data.
+`tools/site-static/build.py` (how it works: `docs/STATIC-SITE.md`). Three files in this folder are its curated data.
 Edit them, ship, and the site rebuilds by itself (the "leyline site" workflow on the public Leyline repo).
 
 | File | What it feeds |
 |---|---|
 | `realms.json` | the Realms page (`/wrath/leyline/realms`) and the launcher's realm list (`/wrath/realms.json`) |
 | `news.json` | the News page (`/wrath/leyline/news`) and the launcher's News (`/wrath/leyline/news.json`) |
+| `mesh-records.json` | worlds hosts listed from Leyline: "Worlds players host" on the Realms page and `/mesh/snapshot.json` |
 
 The build checks both files and stops with a plain message when an entry is wrong, so a typo never reaches the site.
 
@@ -72,3 +73,12 @@ Add a post at the top of the `posts` list in `news.json` (newest first, 20 at mo
 ```
 
 TODO(owner): the first post (for example, what changed when the server shut down), in your words.
+
+## Show a world a host listed
+
+A host who turned on **List this world** on a world's card can press **Copy the listing for the website** and send
+you what it copied (one signed record, JSON). Paste it into the `records` list in `mesh-records.json`. The build
+checks its signature (a changed record is refused) and shows the world under "Worlds players host" on the Realms
+page with a **Join in Leyline** button (`leyline://realm/<id>`). The page can't tell whether the world is up now: the
+launcher finds that out on the network when the player presses Join. To take a world off the page, delete its record.
+A newer record from the same world (a higher `seq`) replaces the older one on the page.

@@ -402,10 +402,17 @@ pub fn passport_rekey(b: &mut Book, realm_id: &str, o: &Opened, t: u64) -> bool 
 
 /// Whether `o` comes in at `t`, and as whom (the book changed to match; saved by the caller once the world agreed).
 pub fn admit(b: &mut Book, realm_id: &str, o: &Opened, t: u64) -> Result<Granted, String> {
+    admit_as(b, realm_id, o, t, false)
+}
+
+/// [`admit`]; `public`: the claim came with the world's public code while it is listed (p2p/worldlist.rs), which
+/// lets a new identity in the way a fresh invite ticket does.
+pub fn admit_as(b: &mut Book, realm_id: &str, o: &Opened, t: u64, public: bool) -> Result<Granted, String> {
     passport_rekey(b, realm_id, o, t);
     let thash = sha_hex(o.tpass.as_bytes());
     let ti = if o.ticket.is_empty() { None } else { b.tickets.iter().position(|k| k.user == o.ticket && k.hash == thash) };
-    let good = ti.is_some_and(|i| b.tickets[i].expires > t && (b.tickets[i].by.is_empty() || b.tickets[i].by == o.peer));
+    let ticket_good = ti.is_some_and(|i| b.tickets[i].expires > t && (b.tickets[i].by.is_empty() || b.tickets[i].by == o.peer));
+    let good = ticket_good || public;
     let g = if let Some(i) = b.friends.iter().position(|f| f.peer == o.peer) {
         let f = &mut b.friends[i];
         if !(good || f.trusted || f.enabled) {
@@ -442,7 +449,7 @@ pub fn admit(b: &mut Book, realm_id: &str, o: &Opened, t: u64) -> Result<Granted
             Granted { user, create: !back, adopted: back }
         }
     };
-    if let (Some(i), true) = (ti, good) {
+    if let (Some(i), true) = (ti, ticket_good) {
         b.tickets[i].by = o.peer.clone();
     }
     Ok(g)
@@ -568,11 +575,18 @@ pub fn keep_agreement(w: &World, rec: &serde_json::Value) -> Result<(), String> 
 
 /// [`handle`], and for a Passport claim (v2) the host's half of the login agreement to send with OK.
 pub fn handle_full(w: &World, chal: &str, sealed: &str) -> Result<(String, Option<serde_json::Value>), String> {
-    let o = open_claim(&w.realm_id, &w.secret, chal, sealed)?;
+    // the invite's secret, or the world's public code while it is listed (p2p/worldlist.rs)
+    let (o, public) = match open_claim(&w.realm_id, &w.secret, chal, sealed) {
+        Ok(o) => (o, false),
+        Err(e) => match crate::p2p::worldlist::public_code(&w.realm_id) {
+            Some(c) => (open_claim(&w.realm_id, &c, chal, sealed).map_err(|_| e)?, true),
+            None => return Err(e),
+        },
+    };
     let _g = BOOK_LOCK.lock().map_err(|_| "busy")?;
     let mut b = load(&w.share);
     fold(&mut b, &(w.with_chars)().unwrap_or_default(), now());
-    let g = admit(&mut b, &w.realm_id, &o, now())?;
+    let g = admit_as(&mut b, &w.realm_id, &o, now(), public)?;
     let lines = if g.create { create_lines(w.era, &g.user, &o.pass)? } else { vec![password_line(&g.user, &o.pass)?] };
     for (i, l) in lines.iter().enumerate() {
         if let Err(e) = run(w, l) {
@@ -1267,6 +1281,32 @@ mod tests {
         // a hook that fails: the claim is refused with its words
         w.login_for = Some(Arc::new(|_: &str, _: &str| Err("no fight picked".to_string())));
         assert_eq!(handle(&w, "ab", &make_claim(&a, RID, SECRET, "ab", None, "PASSWORD3456", &[]).unwrap()).unwrap_err(), "no fight picked");
+    }
+
+    #[test]
+    fn a_listed_worlds_public_code_makes_a_lasting_login_without_an_invite() {
+        let d = tempfile::tempdir().unwrap();
+        let log = Arc::new(Mutex::new(Vec::new()));
+        let rid = "qqqqqqqqqqqqqqqq";
+        let code = "PUBLICCODEPUBLICCODEPUBLIC";
+        let mut w = world(d.path(), log.clone());
+        w.realm_id = rid.into();
+        let front = spawn_front(1, w).unwrap();
+        let at = format!("127.0.0.1:{}", front.port);
+        let stranger = peer(60);
+        assert!(claim_at(&at, &stranger, rid, code, None, &[]).is_err(), "not listed: the code opens nothing");
+        crate::p2p::worldlist::set_public(rid, Some(code));
+        let (u, _) = claim_at(&at, &stranger, rid, code, None, &[]).expect("listed: in, with no ticket");
+        assert_eq!(u, name_for(rid, &stranger.peer_id), "the same lasting login an invite would make");
+        assert!(log.lock().unwrap().iter().any(|l| l.starts_with(&format!("account create {u}"))));
+        let (u2, _) = claim_at(&at, &stranger, rid, code, None, &[]).unwrap();
+        assert_eq!(u2, u, "again: the same login");
+        // unlisted: the code stops working; the invite's secret still does for a friend with a ticket
+        crate::p2p::worldlist::set_public(rid, None);
+        assert!(claim_at(&at, &peer(61), rid, code, None, &[]).is_err());
+        add_ticket(d.path(), "GTICKET888", "TPASS2345678", now()).unwrap();
+        assert!(claim_at(&at, &peer(62), rid, SECRET, Some(("GTICKET888", "TPASS2345678")), &[]).is_ok());
+        front.stop.store(true, Ordering::Relaxed);
     }
 
     #[test]

@@ -141,6 +141,17 @@ Without `leyline`, the host scripts (`Host a Wrath realm.bat`, `host-wrath-realm
 
 Keep `state/` and `.env`. They are the realm's identity: its key, invite and passwords. The realm id comes from the key, so a reinstall with the same `state/` keeps the same id, ports and listing.
 
+## List your world
+
+A world you host in the launcher (Host › a template › Start) can be listed with one switch: **List this world** on
+its card. Players then find it on their Realms page and join it by your PC's key, with no invite and no address.
+How it works, and what is and isn't tested yet, is in [Host for friends](host-for-friends.md#list-your-world).
+
+For the website's Realms page, press **Copy the listing for the website** and send the record to the site's owner,
+who pastes it into `site/mesh-records.json` (see `site/README.md`). The build checks its signature; the page shows the
+world with a **Join in Leyline** link (`leyline://realm/<id>`). The page can't tell whether the world is up now: the
+launcher finds that out on the network.
+
 ## The relay
 
 The relay sits between players and hosted realms.

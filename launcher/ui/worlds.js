@@ -77,6 +77,7 @@
       acts.append(btn("Play", "btn primary", () => play(t.id), "wd-play"), btn("Invite a friend", "btn", () => invite(t.id), "wd-invite"),
         btn("Stop", "btn small", () => stop(t.id), "wd-stop"));
       c.append(acts);
+      if (window.LeylineWorldList) c.append(window.LeylineWorldList.switchFor(t.id));   // List this world (worldlist.js)
       if (S.invite && S.invite.kind === t.id) c.append(inviteBox(S.invite));
     } else {
       c.append(mk("b", "wd-card-h", t.title));

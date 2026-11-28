@@ -6,6 +6,7 @@ RUN pip install --no-cache-dir "pymysql==1.1.1" "cryptography==43.0.3" \
  && adduser -D -H -u 10001 wu
 COPY wunet /app/wunet
 COPY wuhost /app/wuhost
+COPY door /app/door
 ENV PYTHONPATH=/app PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 CMD ["python", "-m", "wuhost.agent", "--state", "/state"]

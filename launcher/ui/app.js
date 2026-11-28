@@ -3962,6 +3962,16 @@ async function playRealm(r, btn) {
     const j = window.LeylineGameMods ? await window.LeylineGameMods.beforeJoin(r, c, (t, k) => say("rl-status", t, k)) : { go: true, leyline: false };
     if (!j.go) { say("rl-status", ""); btn.disabled = false; return; }
     if (window.LeylineAddons && !j.leyline) await window.LeylineAddons.beforePlay(c, { offer: !!r.official });   // up to date; offered on the official realm (addons.js)
+    if (r.door) {   // an existing server's Leyline door (door.rs): the login made there for this Passport, signed in by itself
+      say("rl-status", `Getting your login on ${r.name}…`);
+      const g = (await invoke("door_join", { client: c.id, realmId: r.realm_id, door: r.door.door, key: r.door.key, address: r.address })).guest || {};
+      started = true;
+      if (window.LeylineAddons) window.LeylineAddons.afterPlay();
+      holdPlay(null, true);
+      say("rl-status", g.auto ? `Started on ${r.name}. The game signs you in by itself.`
+        : `Started on ${r.name}. At the login screen type ${g.account} and ${g.password}: Leyline made this login for you there.`, "ok");
+      return holdPlay(btn, started);
+    }
     const msg = await invoke("play_realm", { client: c.id, slug: r.slug });
     started = true;
     if (window.LeylineAddons) window.LeylineAddons.afterPlay();

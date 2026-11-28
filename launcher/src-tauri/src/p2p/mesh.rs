@@ -515,7 +515,7 @@ pub fn choose<'a>(rec: &'a Value, relays: &HashMap<String, Value>, rtt: &HashMap
     best.map(|(_, e)| e)
 }
 
-fn score(live: bool, players: u64, bots: u64) -> f64 {
+pub fn score(live: bool, players: u64, bots: u64) -> f64 {
     if !live {
         return 0.0;
     }
@@ -543,7 +543,7 @@ pub fn view(rec: &Value, ep: Option<&Value>, now: u64) -> Value {
     profile.insert("core".into(), json!(r["core"].as_str().unwrap_or("azerothcore")));
     profile.insert("address".into(), json!(relay));
     profile.insert("port".into(), a.map(|a| a["auth_port"].clone()).unwrap_or(Value::Null));
-    json!({
+    let mut v = json!({
         "schema": 1, "slug": format!("c-{rid}"), "name": text("name"), "official": false,
         "state": if online { "live" } else { "offline" },
         "tagline": text("tagline"), "summary": text("summary"), "type": kind,
@@ -563,7 +563,10 @@ pub fn view(rec: &Value, ep: Option<&Value>, now: u64) -> Value {
             "browser": a.is_some_and(|a| a["ws"] == Value::Bool(true)),
             "endpoints": rec["endpoints"].as_array().map(|x| x.len()).unwrap_or(0),
         },
-    })
+    });
+    // a realm reached through its own door (an existing server's Leyline door, door.rs), not a relay
+    crate::door::patch_view(rec, ep, now, &mut v);
+    v
 }
 
 /// The realms.json document for everything verified: each realm through its chosen relay. When that is a community

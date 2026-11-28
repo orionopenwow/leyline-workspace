@@ -103,6 +103,9 @@ pub struct Realm {
     /// `loadouts::clean_shared`). Joining offers "Use this realm's loadout" (ui/loadouts.js); it is a new loadout in
     /// the player's game folder, so one click puts their own back.
     pub loadout: Option<crate::loadouts::Shared>,
+    /// An existing server's Leyline door (door.rs `from_listing`: `{door, key}`): Join makes the login agreement there
+    /// (`door_join`) and the launcher signs the game in.
+    pub door: Option<Value>,
 }
 
 /// A realm's suggested loadout from its listing, checked: None when it names nothing installable.
@@ -457,6 +460,7 @@ pub fn parse_community_in(v: &Value, all: bool) -> Vec<Realm> {
                 mods: parse_mods(r.get("mods")),
                 loadout: parse_loadout(r.get("loadout"), &s(r, "name", 32)),
                 mode: crate::host::modes::from_listing(r.get("mode")),
+                door: crate::door::from_listing(r),
                 realm_id: Some(rid),
             })
         })

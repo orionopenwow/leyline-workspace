@@ -694,12 +694,34 @@ pub fn relay_card(me: &PeerIdentity, streams: (u64, u64), kbps: u64, helper: Opt
     let n = json!({"v": 1, "pubkey": me.public_hex(), "host": host, "http": format!("http://{host}"), "seq": now * 1000, "ts": now,
         "region": "", "volunteer": true, "seed": false, "ws": false, "mesh": true,
         "caps": {"realms": 0, "streams": streams.1, "kbps": kbps}, "load": {"realms": 0, "streams": streams.0}, "link": link});
-    json!({"kind": "relay", "sig": me.sign_doc(CTX_NODE, &n), "node": n})
+    // signed day to day by this PC's Passport device key when it has one (identity.rs `sign_owned`), its
+    // root-signed device record beside it; root-signed cards (older launchers) still check
+    let (sig, dev) = me.sign_owned(CTX_NODE, &n);
+    let mut rec = json!({"kind": "relay", "sig": sig, "node": n});
+    if let Some(d) = dev {
+        rec["dev"] = d;
+    }
+    rec
 }
 
 /// A relay card's key and helper, when the record verifies (the mesh's own check) and carries a `link` part.
 pub fn check_relay_card(rec: &Value, now: u64) -> Option<([u8; 32], Option<String>)> {
-    let (_, _, rec) = super::mesh::check(rec, now, super::mesh::STAFF_KEYS).ok()?;
+    let rec = match rec.get("dev").filter(|d| !d.is_null()) {
+        // a device-signed card (passport.rs `verify_owned`): the mesh's own rules, with the owner's device signing
+        Some(dev) => {
+            let mut root_form = rec.clone();
+            root_form.as_object_mut()?.remove("dev");
+            let n = &root_form["node"];
+            let ts = n["ts"].as_u64()?;
+            if n["v"].as_u64() != Some(1) || ts > now + super::mesh::SKEW || now.saturating_sub(ts) > super::mesh::NODE_TTL
+                || serde_json::to_vec(rec).ok()?.len() > 6000
+                || !crate::passport::verify_owned(n["pubkey"].as_str()?, n, CTX_NODE, rec["sig"].as_str()?, Some(dev)) {
+                return None;
+            }
+            root_form
+        }
+        None => super::mesh::check(rec, now, super::mesh::STAFF_KEYS).ok()?.2,
+    };
     let n = &rec["node"];
     if n["link"]["v"].as_u64() != Some(1) || n["link"]["alpn"].as_str() != Some(std::str::from_utf8(ALPN).ok()?) {
         return None;
@@ -1049,6 +1071,30 @@ mod tests {
         t["node"]["caps"]["streams"] = json!(999);
         assert!(check_relay_card(&t, now).is_none(), "tampered");
         assert!(check_relay_card(&card, now + 3 * 3600).is_none(), "expired");
+    }
+
+    #[test]
+    fn a_relay_card_is_signed_by_the_device_key_and_old_root_signed_ones_still_check() {
+        let now = super::super::mesh::now_secs();
+        let root = PeerIdentity::from_seed([4; 32]).unwrap();
+        let d = PeerIdentity::from_seed([204; 32]).unwrap();
+        let rec = crate::passport::make_device(&root, &d.public_hex(), "Desk", now, now);
+        let me = PeerIdentity::from_seed([4; 32]).unwrap().with_device([204; 32], rec).unwrap();
+        let card = relay_card(&me, (1, 20), 256, Some("https://helper.example.net"), now);
+        assert!(card.get("dev").is_some(), "signed by the device");
+        assert!(!crate::identity::verify_doc(&root.public_hex(), &card["node"], CTX_NODE, card["sig"].as_str().unwrap()), "not by the root");
+        assert_eq!(check_relay_card(&card, now), Some((root.public_key, Some("https://helper.example.net".into()))));
+        let mut t = card.clone();
+        t["node"]["caps"]["streams"] = json!(999);
+        assert!(check_relay_card(&t, now).is_none(), "tampered");
+        assert!(check_relay_card(&card, now + 3 * 3600).is_none(), "expired");
+        // another Passport's device record doesn't vouch for this key
+        let other = PeerIdentity::from_seed([5; 32]).unwrap();
+        let mut forged = card.clone();
+        forged["dev"] = crate::passport::make_device(&other, &d.public_hex(), "Desk", now, now);
+        assert!(check_relay_card(&forged, now).is_none());
+        // the old way, root-signed, still checks
+        assert!(check_relay_card(&relay_card(&root, (1, 20), 0, None, now), now).is_some());
     }
 
     #[test]

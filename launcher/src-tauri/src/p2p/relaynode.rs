@@ -85,6 +85,9 @@ pub struct RelayNode {
     pub gate: Arc<Gate>,
     pub port: u16,
     mapper: Option<portmapper::Client>,
+    /// The blind mailbox this relay keeps (p2p/mailbox.rs), served over Leyline connections by p2p/linknet.rs
+    /// while the relay runs; a new one each start (nothing is written to disk).
+    pub mailbox: Arc<std::sync::Mutex<super::mailbox::Mailbox>>,
 }
 
 impl std::fmt::Debug for RelayNode {
@@ -120,7 +123,7 @@ impl RelayNode {
             }
             c
         });
-        Ok(RelayNode { server, gate, port, mapper })
+        Ok(RelayNode { server, gate, port, mapper, mailbox: Default::default() })
     }
 
     /// The address the router opened for the relay, if it did.

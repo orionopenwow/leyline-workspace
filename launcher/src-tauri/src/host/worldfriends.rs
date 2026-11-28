@@ -1393,7 +1393,13 @@ mod tests {
         // with an invite: the host keeps the reach record, so it knows whom to ask to countersign
         let root = peer(50);
         let wk = pp::world_identity(&root, &rid);
-        let p = Passport { v2: true, reach: Some(coop::make_reach(&root, &rid)), ..Default::default() };
+        // the reach record is signed by the friend's device key (identity.rs `sign_owned`) and still fits the line
+        let dk = peer(150);
+        let root_dev = peer(50).with_device([150u8; 32], pp::make_device(&root, &dk.public_hex(), "Desk", now(), now())).unwrap();
+        let reach = coop::make_reach(&root_dev, &rid);
+        assert!(reach.get("dev").is_some(), "device-signed");
+        let p = Passport { v2: true, reach: Some(reach), ..Default::default() };
+        assert!(make_claim_with(&wk, &rid, SECRET, "c".repeat(43).as_str(), Some(("GTICKET234", "TPASS2345678")), "P".repeat(20).as_str(), &[], &p).unwrap().len() < LINE_MAX - 512);
         claim_at_passport(&at, &wk, &rid, SECRET, Some(("GTICKET234", "TPASS2345678")), &[], &p).unwrap();
         assert_eq!(coop::reach_root(d.path(), &rid, &wk.public_hex()), Some(root.public_hex()));
         // without an invite: no friends list running here, so nobody is vouched for and a newcomer is refused

@@ -188,7 +188,13 @@ fn hex64(v: Option<&Value>) -> Option<String> {
 pub fn make_reach(root: &PeerIdentity, realm_id: &str) -> Value {
     let wk = crate::passport::world_identity(root, realm_id);
     let doc = json!({"v": 1, "realm": realm_id, "world": wk.public_hex(), "root": root.public_hex()});
-    json!({"doc": doc, "sig": root.sign_doc(CTX_REACH, &doc)})
+    // signed by this PC's Passport device key when it has one (identity.rs `sign_owned`); root-signed ones still check
+    let (sig, dev) = root.sign_owned(CTX_REACH, &doc);
+    let mut rec = json!({"doc": doc, "sig": sig});
+    if let Some(d) = dev {
+        rec["dev"] = d;
+    }
+    rec
 }
 
 /// A reach record for `realm_id` and the world key `world_pk`: the Friends key (hex) it names.
@@ -204,7 +210,7 @@ pub fn check_reach(rec: &Value, realm_id: &str, world_pk: &str) -> Result<String
     if root == world_pk.to_ascii_lowercase() {
         return Err("a world key isn't a Friends key".into());
     }
-    if !identity::verify_doc(&root, d, CTX_REACH, rec["sig"].as_str().unwrap_or("")) {
+    if !crate::passport::verify_owned(&root, d, CTX_REACH, rec["sig"].as_str().unwrap_or(""), rec.get("dev")) {
         return Err("the reach record's signature".into());
     }
     Ok(root)
@@ -452,6 +458,15 @@ mod tests {
         let mut y = r.clone();
         y["doc"]["extra"] = json!(1);
         assert!(check_reach(&y, &realm, &wk).is_err());
+        // signed by the friend's device key (passport.rs `verify_owned`), and not by another Passport's device
+        let dk = key(203);
+        let fd = key(3).with_device([203; 32], crate::passport::make_device(&f, &dk.public_hex(), "Desk", 1_700_000_000, 1_700_000_000)).unwrap();
+        let rd = make_reach(&fd, &realm);
+        assert!(rd.get("dev").is_some());
+        assert_eq!(check_reach(&rd, &realm, &wk).unwrap(), f.public_hex());
+        let mut forged = rd.clone();
+        forged["dev"] = crate::passport::make_device(&key(4), &dk.public_hex(), "Desk", 1_700_000_000, 1_700_000_000);
+        assert!(check_reach(&forged, &realm, &wk).is_err());
         // kept by the host, and whom to ask to countersign
         let d = tempfile::tempdir().unwrap();
         keep_reach(d.path(), &realm, &wk, &r).unwrap();

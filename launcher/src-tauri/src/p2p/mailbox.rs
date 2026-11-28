@@ -17,12 +17,11 @@
 //! and never who wrote it when a go-between carried it.
 //!
 //! Mounting: [`Mailbox::handle`] answers one JSON request from a proven key; [`serve`] / [`request`] carry one
-//! request and its answer over any byte stream (4-byte length, then JSON). p2p/linknet.rs mounts [`node`] as the
-//! `mailbox` service while Be a node carries for the community.
+//! request and its answer over any byte stream (4-byte length, then JSON). The Carry-players relay node
+//! (p2p/relaynode.rs `RelayNode::mailbox`) owns one; p2p/linknet.rs mounts it as the `mailbox` service while it runs.
 
 use serde_json::{json, Value};
 use std::collections::HashMap;
-use std::sync::{Mutex, OnceLock};
 
 use crate::identity::{self, PeerIdentity};
 
@@ -228,12 +227,6 @@ pub fn fetch_proof(me: &PeerIdentity, relay: &str, now: u64) -> Value {
     json!({"pub": me.public_hex(), "peer_id": me.peer_id, "relay": relay, "ts": now, "sig": me.sign_doc(CTX_FETCH, &doc)})
 }
 
-/// This launcher's own mailbox, while Be a node carries for the community (p2p/linknet.rs mounts it).
-pub fn node() -> &'static Mutex<Mailbox> {
-    static M: OnceLock<Mutex<Mailbox>> = OnceLock::new();
-    M.get_or_init(|| Mutex::new(Mailbox::default()))
-}
-
 /// Which relays to post to / read from: up to [`FAN_OUT`] of `community`, never `me` or the recipient.
 pub fn pick(community: &[[u8; 32]], me: &[u8; 32], to: &[u8; 32]) -> Vec<[u8; 32]> {
     community.iter().filter(|k| *k != me && *k != to).take(FAN_OUT).copied().collect()
@@ -244,6 +237,7 @@ pub fn pick(community: &[[u8; 32]], me: &[u8; 32], to: &[u8; 32]) -> Vec<[u8; 32
 #[cfg(feature = "link")]
 mod wire {
     use super::*;
+    use std::sync::Mutex;
     use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 
     pub async fn read_msg<R: AsyncRead + Unpin + ?Sized>(r: &mut R) -> Result<Value, String> {
@@ -295,6 +289,7 @@ pub use wire::{request, serve};
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Mutex;
 
     fn key(n: u8) -> PeerIdentity {
         PeerIdentity::from_seed([n; 32]).unwrap()

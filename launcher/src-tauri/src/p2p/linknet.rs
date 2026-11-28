@@ -203,6 +203,9 @@ pub struct Link {
     pub relays_in_use: Mutex<Vec<String>>,
     /// Be a node is running with its relay switch on (p2p/node.rs).
     pub node_relay: AtomicBool,
+    /// The blind mailbox this PC serves (p2p/mailbox.rs): the running Carry-players relay's own
+    /// (p2p/relaynode.rs `RelayNode::mailbox`), mounted by [`node_tick`] while it runs. None: no mailbox here.
+    mailbox: Mutex<Option<Arc<Mutex<super::mailbox::Mailbox>>>>,
     pub friend_budget: Mutex<Budget>,
     pub community_budget: Mutex<Budget>,
     pub held: Mutex<Held>,
@@ -290,6 +293,7 @@ impl Link {
             card_helpers: Mutex::new(Vec::new()),
             relays_in_use: Mutex::new(cfg_helpers_in_use(&helpers)),
             node_relay: AtomicBool::new(false),
+            mailbox: Mutex::new(None),
             held: Mutex::new(held),
             offers: Mutex::new(HashMap::new()),
             step_timeout: opts.step_timeout,
@@ -365,6 +369,11 @@ impl Link {
         b.cap = day_bytes;
         b.max_live = streams;
         self.node_relay.store(on, Ordering::Relaxed);
+    }
+
+    /// Serve `mb` as this PC's blind mailbox (the relay node's), or none.
+    pub fn mount_mailbox(&self, mb: Option<Arc<Mutex<super::mailbox::Mailbox>>>) {
+        *self.mailbox.lock().unwrap() = mb;
     }
 
     pub fn set_cfg(&self, s: LinkSettings) {
@@ -702,12 +711,13 @@ impl Link {
     async fn serve(self: Arc<Self>, from: [u8; 32], mut s: Stream) -> Result<(), String> {
         let h: Header = serde_json::from_value(tokio::time::timeout(self.step_timeout, read_json(&mut s)).await.map_err(|_| "slow".to_string())??).map_err(|_| "not understood".to_string())?;
         match h {
-            // the blind mailbox (p2p/mailbox.rs), while Be a node carries for the community
+            // the blind mailbox (p2p/mailbox.rs), kept by this PC's Carry-players relay while it runs
             Header::Svc { svc, .. } if svc == super::mailbox::SVC => {
-                let pre = if self.node_relay.load(Ordering::Relaxed) { Ok(()) } else { Err("this PC keeps no mailbox".to_string()) };
+                let mb = self.mailbox.lock().unwrap().clone().filter(|_| self.node_relay.load(Ordering::Relaxed));
+                let pre = mb.as_ref().map(|_| ()).ok_or_else(|| "this PC keeps no mailbox".to_string());
                 write_json(&mut s, &link::answer(&pre)).await?;
-                pre?;
-                tokio::time::timeout(self.step_timeout, super::mailbox::serve(super::mailbox::node(), from, &[], &mut s, now())).await.map_err(|_| "slow".to_string())?
+                let mb = mb.ok_or("this PC keeps no mailbox")?;
+                tokio::time::timeout(self.step_timeout, super::mailbox::serve(&mb, from, &[], &mut s, now())).await.map_err(|_| "slow".to_string())?
             }
             Header::Svc { svc, knock } => {
                 let pre = self.precheck(&svc, &knock);
@@ -940,6 +950,7 @@ pub fn node_tick(s: &super::node::NodeSettings, state: super::node::State, kille
     l.set_node_relay(on, super::node::day_bytes(s), s.max_peers);
     let Some(app) = l.app.clone() else { return (0, 0) };
     if !on {
+        l.mount_mailbox(None);
         stop_relay(Some(&app));
         return (0, 0);
     }
@@ -952,6 +963,8 @@ pub fn node_tick(s: &super::node::NodeSettings, state: super::node::State, kille
         }
     }
     let r = g.as_mut().expect("just started");
+    // the relay node keeps the blind mailbox too: a Carry-players relay serves both
+    l.mount_mailbox(Some(r.node.mailbox.clone()));
     r.node.set_caps(s.max_peers, today_bytes >= super::node::day_bytes(s));
     let (b, j) = (r.node.bytes(), r.node.gate.joins.load(Ordering::Relaxed));
     let delta = (b.saturating_sub(r.seen_bytes), j.saturating_sub(r.seen_joins));
@@ -1755,8 +1768,13 @@ mod tests {
         // b is offline and no friend can keep it; n's relay isn't running yet: refused
         assert!(a.hold(&kb, &env).await.is_err());
         assert!(a.mailbox_post(&kb, &env).await.unwrap_err().contains("keeps no mailbox"));
+        // Carry players on: the relay node runs and its mailbox is mounted (what node_tick does)
+        let relay = crate::p2p::relaynode::RelayNode::start("127.0.0.1".parse().unwrap(), 0, 4, false).await.unwrap();
         n.set_node_relay(true, 10 * 1024 * 1024, 4);
+        assert!(a.mailbox_post(&kb, &env).await.unwrap_err().contains("keeps no mailbox"), "no relay node, no mailbox");
+        n.mount_mailbox(Some(relay.mailbox.clone()));
         assert_eq!(a.mailbox_post(&kb, &env).await.unwrap(), 1);
+        assert_eq!(relay.mailbox.lock().unwrap().held().0, 1, "kept by the relay node");
         // something that isn't a sealed envelope is refused by the mailbox itself
         assert!(a.mailbox_post(&kb, &json!({"v": 1, "to": id(2).peer_id, "box": "x", "say": "hi"})).await.is_err());
         // a stranger asking gets nothing; b comes back and gets it, once, and only b can open it
@@ -1775,6 +1793,7 @@ mod tests {
         for l in [a, b, n, x] {
             l.ep.close().await;
         }
+        relay.stop().await;
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

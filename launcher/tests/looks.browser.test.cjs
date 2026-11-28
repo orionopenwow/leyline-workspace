@@ -200,7 +200,9 @@ test('Looks: looks-art.css is exactly the website\'s drawings (stream/looks.py M
   const here = path.join(__dirname, '..', 'ui', 'art', 'looks');
   const files = fs.readdirSync(siteArt).sort();
   assert.deepEqual(fs.readdirSync(here).sort(), files, 'copy stream/www-files/art/looks/ into launcher/ui/art/looks/');
-  for (const f of files) assert.ok(fs.readFileSync(path.join(siteArt, f)).equals(fs.readFileSync(path.join(here, f))), `${f}: the launcher's copy differs`);
+  // the same bytes, apart from each copy's own provenance record (fixtures/sameart.cjs)
+  const { sameArt } = require('./fixtures/sameart.cjs');
+  for (const f of files) assert.ok(sameArt(fs.readFileSync(path.join(siteArt, f)), fs.readFileSync(path.join(here, f))), `${f}: the launcher's copy differs`);
   assert.deepEqual(JSON.parse(js.match(/const PICS = (\[[^\]]+\])/)[1].replace(/\s+/g, ' ')), files, 'looks.js PICS lists the bundled pictures');
   const block = py.split('MOTIFS = {')[1].split('\n}\n')[0];
   for (const part of block.split(/\n    (?=")/).filter((x) => x.trim())) {

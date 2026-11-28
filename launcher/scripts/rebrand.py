@@ -128,8 +128,14 @@ def rebrand(root: str, new: dict, dry: bool = False) -> list[str]:
             t = t.replace(a, b)
         # the repo's name anywhere else (comments, messages), but not a longer name that starts the same
         t = re.sub(re.escape(old["repo"]) + r"(?![\w-])", new["repo"].replace("\\", r"\\"), t)
-        if p.endswith(os.path.join("p2p", "mesh.rs")):
+        # the seed relays: only when they change (main writes them with the `relay!` macro, addresses.rs)
+        if p.endswith(os.path.join("p2p", "mesh.rs")) and list(old.get("relays") or []) != list(new["relays"]):
             t = re.sub(r"pub const SEEDS: &\[&str\] = &\[[^\]]*\];", seeds_rs(new["relays"]), t, count=1)
+        # addresses.rs: the host names next to the `site!` / `relay!` macros follow the site and the first relay
+        if p.endswith("addresses.rs"):
+            for const, url in (("SITE_HOST", new["site"]), ("RELAY_HOST", new["relays"][0])):
+                host = url.split("://", 1)[1].split("/", 1)[0]
+                t = re.sub(rf'(pub const {const}: &str = )"[^"]*";', lambda m: m.group(1) + json.dumps(host) + ";", t, count=1)
         if p.endswith("style.css"):
             for var, key in (("--t-bg", "bg"), ("--t-text", "text"), ("--t-accent", "accent"), ("--t-accent-strong", "accent_strong")):
                 t = re.sub(rf"({re.escape(var)}:\s*)#[0-9a-fA-F]{{6}}", lambda m: m.group(1) + new["colours"][key], t, count=1)

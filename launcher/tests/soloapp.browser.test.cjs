@@ -340,7 +340,8 @@ test('the shared art is the launcher\'s own bytes (fonts, the crystal), and the 
   for (const [a, b] of [['art/fonts/inter-latin-400-normal.woff2', 'art/fonts/inter-latin-400-normal.woff2'],
     ['art/fonts/inter-latin-600-normal.woff2', 'art/fonts/inter-latin-600-normal.woff2'], ['art/fonts/Inter-OFL.txt', 'art/fonts/Inter-OFL.txt'],
     ['art/brand/leyline-crystal-128.png', 'art/leyline-crystal-128.png']]) {
-    assert.ok(fs.readFileSync(path.join(ui, a)).equals(fs.readFileSync(path.join(solo, b))), b);
+    // the same bytes, apart from each copy's own provenance record (fixtures/sameart.cjs)
+    assert.ok(require('./fixtures/sameart.cjs').sameArt(fs.readFileSync(path.join(ui, a)), fs.readFileSync(path.join(solo, b))), b);
   }
   for (const f of ['index.html', 'solo.js', 'solo.css']) assert.doesNotMatch(fs.readFileSync(path.join(solo, f), 'utf8'), /(src|href)=["']https?:|url\(["']?https?:/, f);
   const conf = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src-tauri', 'tauri.solo.conf.json'), 'utf8'));

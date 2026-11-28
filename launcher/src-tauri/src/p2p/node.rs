@@ -223,6 +223,12 @@ pub struct Stats {
     pub state: String,
     /// Looks in a row over the connections cap.
     pub peer_strikes: u32,
+    /// Bytes passed by this PC's relay for other players, all time (also counted in `shared_bytes`/`today_bytes`,
+    /// so Be a node's daily cap covers the relay too).
+    pub relayed_bytes: u64,
+    /// The week (unix days / 7) `joins_week` counts, and launchers that joined through this PC's relay that week.
+    pub week: u64,
+    pub joins_week: u64,
     /// The engine's counter at the last look (it starts again at 0 with Leyline, so it is not kept on disk).
     #[serde(skip)]
     pub engine_seen: u64,
@@ -246,6 +252,20 @@ impl Stats {
         self.engine_seen = engine_total;
         self.shared_bytes = self.shared_bytes.saturating_add(delta);
         self.today_bytes = self.today_bytes.saturating_add(delta);
+    }
+
+    /// What this PC's relay passed since the last look (p2p/linknet.rs `node_tick`): it counts toward the day's cap.
+    pub fn add_relayed(&mut self, bytes: u64, joins: u64, now: u64) {
+        self.roll(now);
+        let w = now / (7 * 86_400);
+        if w != self.week {
+            self.week = w;
+            self.joins_week = 0;
+        }
+        self.relayed_bytes = self.relayed_bytes.saturating_add(bytes);
+        self.shared_bytes = self.shared_bytes.saturating_add(bytes);
+        self.today_bytes = self.today_bytes.saturating_add(bytes);
+        self.joins_week = self.joins_week.saturating_add(joins);
     }
 
     /// Time running since the last look. A long gap (the PC slept, Leyline was closed) is not uptime.
@@ -463,7 +483,10 @@ pub fn tick(app_dir: &Path, env: &dyn Env) -> (State, Stats) {
     }
     // the relay for other players' sealed connections (p2p/linknet.rs), when this PC chose it
     #[cfg(all(feature = "link", desktop))]
-    super::linknet::node_tick(&s, state, env.killed());
+    {
+        let (bytes, joins) = super::linknet::node_tick(&s, state, env.killed(), st.today_bytes);
+        st.add_relayed(bytes, joins, now);
+    }
     st.add_uptime(state.sharing(), now);
     st.state = serde_json::to_value(state).ok().and_then(|v| v.as_str().map(String::from)).unwrap_or_default();
     save_stats(app_dir, &st);
@@ -788,6 +811,23 @@ mod tests {
         f.killed.set(true);
         f.later(TICK_SECS);
         assert_eq!(tick(d.path(), &f).0, State::Stopped);
+    }
+
+    #[test]
+    fn relayed_data_counts_toward_the_day_cap_and_joins_by_the_week() {
+        let s = NodeSettings { day_mb: 50, ..on() };
+        let mut st = Stats::default();
+        let t = 1_790_000_000 - 1_790_000_000 % (7 * 86_400);   // the start of a week
+        st.add_relayed(30 * 1024 * 1024, 2, t);
+        st.add_relayed(20 * 1024 * 1024, 1, t + 60);
+        assert_eq!((st.relayed_bytes, st.today_bytes, st.shared_bytes, st.joins_week), (50 << 20, 50 << 20, 50 << 20, 3));
+        let i = Inputs { offered: true, used_today: st.today_bytes, now: t + 60, ..Default::default() };
+        assert_eq!(decide(&NodeSettings { only_idle: false, ..s.clone() }, &i), State::DayCap, "the relay's data is in the day's cap");
+        // a new day starts the day's count again; a new week the joins
+        st.add_relayed(0, 1, t + 86_400);
+        assert_eq!((st.today_bytes, st.joins_week), (0, 4));
+        st.add_relayed(0, 1, t + 7 * 86_400);
+        assert_eq!(st.joins_week, 1);
     }
 
     #[test]

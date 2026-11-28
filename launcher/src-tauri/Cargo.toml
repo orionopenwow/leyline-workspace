@@ -23,7 +23,7 @@ torrent-engine = ["dep:librqbit", "dep:tokio"]
 # Launcher-to-launcher connections by key (p2p/link.rs, p2p/linknet.rs, docs/leyline/joining.md): QUIC with hole
 # punching and port mapping (iroh, MIT OR Apache-2.0), no public relays or lookups of its maker by default. In `app`;
 # the core's dial-order, relay-cap and sealing rules build and test without it.
-link = ["dep:iroh", "dep:iroh-mainline-address-lookup", "dep:tokio", "tokio/net", "tokio/io-util", "tokio/sync"]
+link = ["dep:iroh", "dep:iroh-mainline-address-lookup", "dep:iroh-relay", "dep:portmapper", "dep:tokio", "tokio/net", "tokio/io-util", "tokio/sync"]
 # Scripted Den recipes (agents/den.rs): Lua 5.1, compiled from C sources (mlua vendored). Off by default: without it
 # JSON template recipes work as always, and a .recipe.lua is listed but refused in plain words.
 lua-recipes = ["dep:mlua"]
@@ -87,6 +87,11 @@ tokio = { version = "1", features = ["rt-multi-thread", "time", "macros"], optio
 # iroh needs Rust 1.91 (hence rust-version above). The DHT lookup publishes only the hole-punch helper by default.
 iroh = { version = "=1.5.0", default-features = false, features = ["tls-ring", "portmapper"], optional = true }
 iroh-mainline-address-lookup = { version = "=0.6.1", optional = true }
+# Be a node › Carry players runs iroh's own relay server inside the launcher (p2p/relaynode.rs; MIT OR Apache-2.0):
+# plain HTTP on one TCP port, no TLS, no QUIC address discovery. portmapper (same licence, already under iroh) opens
+# that TCP port on the router, only with the player's OK.
+iroh-relay = { version = "=1.5.0", default-features = false, features = ["server"], optional = true }
+portmapper = { version = "=0.20.2", default-features = false, optional = true }
 
 [dev-dependencies]
 tempfile = "3"

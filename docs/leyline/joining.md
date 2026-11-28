@@ -46,13 +46,17 @@ keeping the first one that works:
    settings. Projects that do this report a direct connection most of the time: one says about 90% in use, and a
    study of 4.4 million tries found about 70%
    ([iroh](https://pinggy.io/blog/iroh_1_0_dial_keys_not_ips/), [the study](https://arxiv.org/html/2510.27500v1)).
-   Hole punching needs a helper both launchers can reach (a relay server a player runs, listed in a signed relay
-   card or typed in Settings › Network). Leyline runs none, so until players offer helpers this way is skipped.
+   Hole punching needs a helper both launchers can reach: a relay a player runs. Any player can make their PC one
+   with **Settings › Network › Be a node › Carry players** ([Run a relay](run-a-relay.md)); launchers find relays'
+   signed cards through friends, friends' lists, mirrors and the lookup network, and use the nearest two. Leyline
+   runs none, so with no player relay known this way is skipped. (Built and tested on one PC; not yet between two
+   homes.)
 4. **A friend you both know.** If a mutual friend's launcher is online and allows it, it passes the bytes along. It
    can't read them. This is Settings › Network, **Help friends connect**: on by default, only between two of your
    own friends, at most 1 GB a day and 4 connections at once unless you change it.
-5. **Community relays.** Run by players who choose to carry others (Settings › Network, "Carry sealed connections
-   for other players", only while Be a node is on and within its caps). They pass sealed bytes and can't read them.
+5. **Community relays.** Run by players who choose to carry others (Settings › Network, **Be a node › Carry
+   players**, only while Be a node is on and within its caps). They pass sealed bytes and can't read them. The same
+   switch runs the relay of way 3, so a connection that can't punch through goes through it.
 
 About one pair of friends in three can't connect straight across (the measurements above), so ways 4 and 5 matter.
 

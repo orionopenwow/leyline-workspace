@@ -74,11 +74,18 @@ pub struct LinkSettings {
     /// this PC's connection key (no address; p2p/dht.rs `publish_passport`). Off by default: friends find each
     /// other through presence and the same network without it.
     pub public_pointer: bool,
+    /// The player's region for this PC's relay card (p2p/relays.rs; one of `realms::REGIONS`, or empty). Their own
+    /// choice: never guessed from the address.
+    pub region: String,
+    /// A port the player opened by hand for this PC's relay (`host:port`), or empty: the relay then asks the router
+    /// (only with `router_port`) or serves this PC's own network only.
+    pub relay_address: String,
 }
 
 impl Default for LinkSettings {
     fn default() -> Self {
-        LinkSettings { on: true, help_friends: true, help_day_mb: 1024, help_streams: 4, router_port: false, community: true, helpers: Vec::new(), community_relay: false, public_pointer: false }
+        LinkSettings { on: true, help_friends: true, help_day_mb: 1024, help_streams: 4, router_port: false, community: true, helpers: Vec::new(), community_relay: false, public_pointer: false,
+                      region: String::new(), relay_address: String::new() }
     }
 }
 
@@ -97,6 +104,13 @@ pub fn clean(mut s: LinkSettings) -> LinkSettings {
     s.help_streams = s.help_streams.clamp(HELP_STREAMS.0, HELP_STREAMS.1);
     s.helpers.retain(|h| helper_ok(h));
     s.helpers.truncate(8);
+    if !super::relays::region_ok(&s.region) {
+        s.region.clear();
+    }
+    s.relay_address = s.relay_address.trim().to_ascii_lowercase();
+    if !s.relay_address.is_empty() && !super::dht::addr_ok(&s.relay_address) {
+        s.relay_address.clear();
+    }
     s
 }
 
@@ -689,6 +703,9 @@ pub fn check_relay_card(rec: &Value, now: u64) -> Option<([u8; 32], Option<Strin
     let n = &rec["node"];
     if n["link"]["v"].as_u64() != Some(1) || n["link"]["alpn"].as_str() != Some(std::str::from_utf8(ALPN).ok()?) {
         return None;
+    }
+    if n["link"]["carry"] == json!(false) {
+        return None;   // an iroh relay's own card (p2p/relays.rs): not a go-between by key
     }
     let pk = identity::unhex32(n["pubkey"].as_str()?)?;
     Some((pk, n["link"]["helper"].as_str().filter(|h| helper_ok(h)).map(String::from)))

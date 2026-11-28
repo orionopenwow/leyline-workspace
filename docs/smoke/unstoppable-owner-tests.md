@@ -183,6 +183,43 @@ The iroh-relay window's last 30 lines (it logs connection counts, not keys)
 
 ---
 
+## 6. Be a node on the owner's PC: a friend on another network joins through it
+
+**Proves:** Be a node › Carry players is a real relay (iroh's relay server inside the launcher), its card is found
+with no centre, and a friend who can't connect directly joins through it. No `iroh-relay` install, no `link.json`
+editing (test 5 above is the older, manual way).
+
+**Autopilot-friendly:** every step is a click or a read-off; nothing to type but the invite link.
+
+**You need:** the owner's PC **A** at home (router with UPnP/NAT-PMP, or one TCP port forwarded by hand), and two
+friends **B** and **D** on two other home networks (or D on a phone hotspot), friends with A.
+
+1. **A:** **Settings › Network**: turn on **Be a node › Carry players** (it turns on Be a node too) and **Allow my
+   router to open a port**. Set **Your region**. Within a minute the line under the switch should say
+   **Relaying for anyone now**. If it says **only for friends on its network**, forward TCP 3340 to A by hand and
+   type `<A's public address>:3340` under **Advanced › A port I opened by hand for my relay**.
+2. **A:** **Advanced › Copy my relay card**; paste it into the repo's `mesh/snapshot.json` `records` and ship the site
+   (optional, proves the mirror path).
+3. **B and D:** open Leyline, open **Friends** (so presence runs), wait 2 minutes, then **Settings › Network ›
+   Advanced**: check **Relays this launcher knows** lists A's relay as **a friend's** and **in use**.
+4. **B:** host **Your own world**, **Invite a friend**, send D the link. **D:** open it, **Join**, reach the
+   character screen.
+5. **D:** **Settings › Network › Advanced**: note the way shown for B. **A:** note **Carried N joins this week**.
+6. If the way in step 5 was direct (your routers allowed hole punching), repeat with D on a phone hotspot (many
+   mobile networks can't be punched through): the way should then go through the relay, and A's join count should go up.
+
+**Send back:**
+
+```
+A's line under Carry players: <text>      Port: <router opened it / by hand>
+B and D: A's relay listed as a friend's and in use: <yes/no>, <yes/no>
+Join (home): worked <yes/no>, way <...>, seconds <s>
+Join (hotspot): worked <yes/no>, way <...>, seconds <s>
+A: Carried N joins this week before and after: <n> -> <n>; Be a node's "today" MB: <mb>
+```
+
+---
+
 ## What the results change
 
 | Test | Passes | The lead then |
@@ -192,3 +229,4 @@ The iroh-relay window's last 30 lines (it logs connection counts, not keys)
 | 3 | friends and characters back on N | removes "Coming" from the recovery phrase, guardians and sealed backups |
 | 4 | character arrives with the rules | removes "Coming" from moving a character between worlds on one PC |
 | 5 | way 3 or 5 used | removes "Coming" from "a friend relays for you, then any community relay" |
+| 6 | D joins through A's relay | removes "Coming" from run-a-relay.md and "relays anyone can find" in UNSTOPPABLE.md |

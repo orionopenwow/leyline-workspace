@@ -76,7 +76,7 @@ pub fn z32(data: &[u8]) -> String {
 /// What one packet says. Every field is checked both ways ([`Hints::check`]).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Hints {
-    /// "realm" or "passport".
+    /// "realm", "passport" or "relay" (a relay's current address under the relay's own key, p2p/relays.rs).
     pub kind: String,
     /// When it was made (unix seconds).
     pub ts: u64,
@@ -112,7 +112,7 @@ fn fetch_ok(f: &str) -> bool {
 
 impl Hints {
     pub fn check(&self) -> Result<(), String> {
-        if !matches!(self.kind.as_str(), "realm" | "passport") {
+        if !matches!(self.kind.as_str(), "realm" | "passport" | "relay") {
             return Err("kind".into());
         }
         let hex64 = |e: &String| e.len() == 64 && e.bytes().all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c));
@@ -651,6 +651,19 @@ pub fn publish_realm(app: &Path, key: Key, listed: bool, endpoints: Vec<String>,
     }
     let record_sha256 = record.map(record_hash);
     set_job(app, key, Some(Hints { kind: "realm".into(), ts: 0, endpoints, addrs, record_sha256, fetch }))
+}
+
+/// A relay's pointer under the relay's own key (p2p/relays.rs `relay.key`: never the Passport root, never the device
+/// key), while it runs and is reachable from anywhere: its `host:port` and the hash of its current signed card.
+/// `addr` None: withdrawn.
+pub fn publish_relay(app: &Path, key: Key, addr: Option<String>, card: Option<&Value>) -> Result<(), String> {
+    let Some(a) = addr else { return set_job(app, key, None) };
+    let root = crate::identity::key_path(app);
+    if std::fs::read_to_string(&root).ok().and_then(|s| crate::identity::unhex32(s.trim())).and_then(|s| crate::identity::PeerIdentity::from_seed(s).ok())
+        .is_some_and(|r| r.public_key == key.public) {
+        return Err("Not under the Passport: its own pointer lives there.".into());
+    }
+    set_job(app, key, Some(Hints { kind: "relay".into(), ts: 0, endpoints: vec![], addrs: vec![a], record_sha256: card.map(record_hash), fetch: vec![] }))
 }
 
 /// sha256 (hex) of a mesh record's canonical JSON.

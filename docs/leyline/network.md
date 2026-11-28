@@ -21,8 +21,9 @@ their worlds.
 2. **You dial a key, not an address.** Your launcher finds a friend's PC by their [Passport](passport.md) key: the
    same network first, then straight across the internet, then hole punching, then a friend you both know, then
    community relays. See [Joining a world](joining.md).
-3. **Community relays are run by players.** Anyone can carry others' sealed traffic from their own PC. See
-   [Help carry the network](be-a-node.md).
+3. **Community relays are run by players.** Anyone can carry others' sealed traffic from their own PC with one
+   switch, and launchers find those relays' signed cards with no centre (friends, friends' lists, mirrors, the
+   lookup network). See [Run a relay](run-a-relay.md) and [Help carry the network](be-a-node.md).
 4. **Lists are signed records.** Realm lists, releases, profile cards and blocks are small signed records. Your
    launcher collects them from other launchers, from a public lookup network, from copies of our site and repo,
    from community relays, from your home network and from your friends. A record is kept only if its signature

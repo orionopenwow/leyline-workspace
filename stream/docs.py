@@ -51,6 +51,7 @@ PAGES = (
     ("host-for-friends", "Host for friends"),   # Play with friends in the launcher: one invite, Ready for friends?, fixes (ui/hostfriends.js)
     ("always-on", "Keep your realm up 24/7"),
     ("join-network", "Bring your server"),   # an existing server joins with Hero Key sign-in (setup.py join-network)
+    ("bring-your-server", "Open a door on your server"),   # an existing server joins with no relay: the Leyline door (hosting/kit/tools/door)
     ("be-a-node", "Help carry the network"),   # community nodes (hosting/relay/wurelay/nodes.py)
     ("launcher", "Launcher"),
     ("mobile", "On your phone"),   # the phone app and the browser on a phone (stream/mobile_page.py is the showcase, /wrath/mobile)
@@ -66,7 +67,7 @@ TITLES = dict(PAGES)
 GROUPS = (
     ("Start", ("index", "way-forward", "getting-started", "passport", "launcher", "hero-key", "mobile", "agents")),
     ("Play", ("play", "single-player", "solo", "friends", "guide-play-with-friends", "joining", "characters", "den", "den-invite", "commands", "wrath-unleashed")),
-    ("Host", ("host-a-realm", "host-for-friends", "hosting", "always-on", "join-network")),
+    ("Host", ("host-a-realm", "host-for-friends", "hosting", "always-on", "join-network", "bring-your-server")),
     ("Make mods", ("mods", "publishing", "themes")),
     ("Network", ("network", "be-a-node", "cross-server", "unite")),
 )

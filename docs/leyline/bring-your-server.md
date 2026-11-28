@@ -88,10 +88,8 @@ through the console, the same way you would by hand.
   every server, so two servers can't tell they have the same player.
 - No game files ever pass through the door.
 
-<details><summary>i: the protocol and records</summary>
+## For developers
 
 The door speaks one line each way over TCP (`LLD1 HELLO`, `CHAL`, `JOIN`, `OK`, `SIGN`, `KEPT`). The records are in
 the Commonhold v1 draft (`docs/COMMONHOLD-V1.md`, §10 and §12), with test vectors any other launcher can check
 itself against.
-
-</details>

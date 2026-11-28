@@ -38,7 +38,7 @@ names = [n for n, _ in d.PAGES]
 
 # ---------------------------------------------------------------- 1. the page list and the files
 check("the pages, in a fixed order", names == ["index", "way-forward", "network", "passport", "getting-started", "play", "single-player", "solo", "friends", "guide-play-with-friends", "joining", "characters", "wrath-unleashed", "commands", "mods", "publishing", "themes",
-                                              "hosting", "host-a-realm", "den-invite", "host-for-friends", "always-on", "join-network", "be-a-node", "launcher", "mobile", "den", "agents", "hero-key",
+                                              "hosting", "host-a-realm", "den-invite", "host-for-friends", "always-on", "join-network", "bring-your-server", "be-a-node", "launcher", "mobile", "den", "agents", "hero-key",
                                               "cross-server", "unite"], names)
 on_disk = sorted(f[:-3] for f in os.listdir(DOCS_DIR) if f.endswith(".md"))
 check("every page has its file in docs/leyline", all(n in on_disk for n in names), set(names) - set(on_disk))

@@ -95,7 +95,7 @@ listed longest and the ones heard from most lately. Nobody can pay for a place, 
 
 - **Join**: no invite and no account to make. Your launcher reaches the host's PC by its key (never its address) and
   makes your own login there. Your character is kept on that world for next time. You need your own game folder of
-  the world's version (3.3.5a).
+  the world's version ({{v:3.3.5a}}).
 - **Report**: hides the world for you at once. Tick **Also tell the council** to copy a report signed by your key, to
   send them; the council can block a world for everyone (two of its three keys must agree).
 - A world is there while its host runs it. A world that just stopped goes from the list within 15 minutes.

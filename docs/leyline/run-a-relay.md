@@ -5,9 +5,9 @@ connection in from outside, even with hole punching. A **relay** fixes that. Bot
 relay, and the relay passes their bytes along. Leyline runs no relays of its own, so relays are run by players. You
 can make your PC one with a single switch.
 
-**Status, 28 Nov 2026:** built and tested on one PC (two launchers and a relay inside one test, on 127.0.0.1). It
-has **not** been tested between two homes yet: that is the owner's test 6 in
-[the owner's tests](../smoke/unstoppable-owner-tests.md). Until it passes, treat this as **coming**.
+**Status, 28 Nov 2026:** built and tested on one PC (two launchers and a relay inside one test). It
+has **not** been tested between two homes yet: that is the owner's test 6 (`docs/smoke/unstoppable-owner-tests.md`
+in the repository). Until it passes, treat this as **coming**.
 
 ## Turn it on
 

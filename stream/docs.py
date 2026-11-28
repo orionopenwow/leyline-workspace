@@ -54,6 +54,7 @@ PAGES = (
     ("join-network", "Bring your server"),   # an existing server joins with Hero Key sign-in (setup.py join-network)
     ("bring-your-server", "Open a door on your server"),   # an existing server joins with no relay: the Leyline door (hosting/kit/tools/door)
     ("be-a-node", "Help carry the network"),   # community nodes (hosting/relay/wurelay/nodes.py)
+    ("run-a-relay", "Run a relay"),   # Be a node › Carry players: iroh's relay server inside the launcher (p2p/relaynode.rs)
     ("launcher", "Launcher"),
     ("mobile", "On your phone"),   # the phone app and the browser on a phone (stream/mobile_page.py is the showcase, /wrath/mobile)
     ("den", "Your Den"),   # Your Den: open it, build, invite (the Forge page's My Den section links it)
@@ -70,7 +71,7 @@ GROUPS = (
     ("Play", ("play", "single-player", "solo", "friends", "guide-play-with-friends", "joining", "characters", "den", "den-invite", "commands", "wrath-unleashed")),
     ("Host", ("host-a-realm", "host-for-friends", "hosting", "always-on", "join-network", "bring-your-server")),
     ("Make mods", ("mods", "publishing", "themes")),
-    ("Network", ("network", "be-a-node", "cross-server", "unite")),
+    ("Network", ("network", "be-a-node", "run-a-relay", "cross-server", "unite")),
 )
 GROUP_OF = {n: g for g, names in GROUPS for n in names}
 BASE = "/wrath/docs"

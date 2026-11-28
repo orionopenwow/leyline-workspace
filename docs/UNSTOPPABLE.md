@@ -1,7 +1,9 @@
 # Unstoppable Leyline: the plan after the server
 
-**Status (2026-11-27):** a plan, with phase 1 (the Passport), phase 2's connections (section 3) and part of phase 4
-(section 5) built and tested on one PC; their two-PC gate tests are still to do. Section 1 lists what is built. Written from the
+**Status (2026-11-28, branch `feat-swarm2`):** a plan, with phase 1 (the Passport), phase 2's connections and
+players' relays (section 3), worlds in three clicks and listing (section 4), phase 4's saves, visits and moves (section
+5), the resilience gate (section 6) and doors (section 6b) built and tested on one PC; every two-PC gate test is still
+to do. The swarm 2 merge is summed up in section 1b. Section 1 lists what is built. Written from the
 owner's grand plan of 27 Nov 2026, the day after the only server (Hetzner) was shut down ([SERVERLESS.md](SERVERLESS.md),
 [STATIC-SITE.md](STATIC-SITE.md)). Player pages: `docs/leyline/way-forward.md`, `passport.md`, `joining.md`,
 `characters.md`, `guide-play-with-friends.md`.
@@ -38,6 +40,30 @@ a status line at the top, and never name the game, its maker or a client version
 | One-click invite links (`leyline://join/lw1.…`, `https://leylinelauncher.com/j/#lw1.…`, signed by the peer key) | `host/invite.rs`, `deeplink.rs`, `ui/solo.js` `offerInvite`, `tools/site-static/build.py` `join_page` | built; joins through the same network today, far away needs phase 2 |
 | Doors: an existing server on the network with no change to its core (signed heartbeat with a `door` join method, Passport logins made through the server's own SOAP or remote console, sealed passwords, character saves signed by the realm key, DHT pointer), and the launcher's Join through a door | `hosting/kit/tools/door/`, `door.rs`, [leyline/bring-your-server.md](leyline/bring-your-server.md) | built (branch `feat-doors`); tested with fixture rows and fake consoles, and launcher to Python door end to end on one PC; never next to a live server |
 
+## 1b. Swarm 2 merge (`feat-swarm2`, 28 Nov 2026)
+
+Seven branches merged on main `e4b22e9`: resilience, relays, listing, coop, visits, privacy, doors. Every part is
+**built and tested on one PC** (in one process, 127.0.0.1, fixture rows, fake consoles or a memory DHT); nothing has
+been run between two PCs or two homes (docs/smoke/unstoppable-owner-tests.md).
+
+- **One claim path** (`host/worldfriends.rs` `admit_as(.., open)`): an invite ticket, a listed world's public code
+  (`worldlist::public_code`) or a Friends friend vouched by their reach record where the host allows it
+  (`coop::vouched`) all come in the same way; visitors' logins and device-key signing ride on it unchanged.
+- **The relay node keeps the blind mailbox** (`RelayNode::mailbox`, mounted by `linknet::node_tick` while Carry
+  players runs, emptied when it stops): one switch serves both (`p2p::linknet::tests::with_no_shared_friend_online_…`).
+- **Device-key signing everywhere a Passport signs day to day**: link relay cards in presence and coop reach records
+  now go through `identity::sign_owned` / `passport::verify_owned` too; root-signed ones still check
+  (`p2p::link::tests::a_relay_card_is_signed_by_the_device_key_and_old_root_signed_ones_still_check`,
+  `host::coop::tests::a_reach_record_ties_…`, `host::worldfriends::tests::a_reach_record_rides_in_the_claim_…` which
+  also checks the device-signed claim still fits the line). Presence (doors, relay cards), mesh gossip and visit
+  messages were already inside device-signed friend messages.
+- **Gaps closed:** the world card's "Friends can join without an invite" switch and "Name this world"
+  (`ui/worldopts.js`, `worldlist.browser.test.cjs` x2); a door found from its DHT pointer alone or asked again when
+  its record goes stale (`door::to_ask` / `ask_doors`, called by `mesh::gather_all`;
+  `door::tests::a_door_is_found_from_its_dht_pointer_alone_and_a_stale_record_is_asked_again`); listed worlds send
+  their closing record when Leyline exits (`worldlist::Ticker::on_exit`, `app.rs` `listing_close_all`, best effort;
+  `p2p::worldlist::tests::the_refresh_timer`). Skipped: CMaNGOS character export from doors.
+
 Everything below is to build.
 
 ## 2. The Passport (phase 1)
@@ -53,8 +79,10 @@ built differs from the plan below in these places:
   its own Ed25519 device key (`passport/device.key`) with a root-signed `leyline-passport-device-v1` record;
   `device_secret_seed` and `verify_device_for` are for endpoints bound to the device key. Day-to-day records (cards,
   friendship halves, revocations, messages, beacons) are signed by the device key with a nameless copy of its record
-  (`dev`, `dev_a`/`dev_b`; `identity::sign_owned`, `passport::verify_owned`); root-signed records stay valid. The root
-  still opens sealed messages, proves the mailbox, signs the DHT pointer and relay cards, and derives world keys, so
+  (`dev`, `dev_a`/`dev_b`; `identity::sign_owned`, `passport::verify_owned`); root-signed records stay valid. Since the swarm 2 merge, relay cards in presence and reach
+  records are device-signed too. The root
+  still opens sealed messages, proves the mailbox, signs the DHT pointer and derives world keys (a relay's iroh card
+  is signed by the relay's own key), so
   it stays on every device for now. A pre-device-key launcher can't check device signatures (ship together).
   Revocations reach only this player's own PCs (not friends) today. Revocation
   (`leyline-passport-device-revoke-v1`) beats records with a lower or equal seq. Device records are merged at pairing,
@@ -132,11 +160,12 @@ Works today (built, automated tests on one PC; nothing between two homes yet):
 - **Join by Passport, no invite**: a signed door in presence; refused for anyone not a Friends friend
   (`p2p::friends::tests::a_friends_presence_carries_the_door_…`, `host::coop::tests::friends_join_without_an_invite_…`,
   `friends.browser.test.cjs` "Join by Passport: …").
-- **Blind mailbox on community relays** (`p2p/mailbox.rs`, mounted as the `mailbox` service while Be a node carries
-  for the community; `p2p::mailbox::tests::*`, `p2p::linknet::tests::with_no_shared_friend_online_…`).
+- **Blind mailbox on community relays** (`p2p/mailbox.rs`, kept by the Carry-players relay node and mounted as the
+  `mailbox` service while it runs; `p2p::mailbox::tests::*`, `p2p::linknet::tests::with_no_shared_friend_online_…`).
+- **Host switches on the world card** (swarm 2 merge): "Friends can join without an invite" and "Name this world"
+  (`ui/worldopts.js`; `worldlist.browser.test.cjs` "a running world: Friends can join without an invite …").
 
-Not built: host buttons for "Friends can join without an invite" and the world's name (commands only); the Den
-has no door (its guest logins are one per invite).
+Not built: the Den has no door (its guest logins are one per invite).
 
 ### What is built (27 Nov 2026)
 
@@ -242,7 +271,7 @@ world and Your Den first. The invite link opens the friend's launcher on Join. P
   friends and the same network) and as the realm key's DHT pointer (`dht::publish_realm`, the record's hash in it),
   every 5 minutes while the world runs (`worldlist::Ticker`, one thread, `listing_loop_start`). Stop or unlist: a
   signed closing record (higher `seq`, `status.closing`, no join block) replaces it, the DHT pointer is withdrawn, the
-  code closes and is made anew next time.
+  code closes and is made anew next time. Leyline exiting sends the closing record too (best effort, swarm 2 merge).
 - **The public code** opens the same two doors as an invite's secret, for that world only: the connection's knock
   (`linknet.rs` precheck → `worldlist::public_knock_ok`) and the lasting-login claim (`worldfriends.rs`
   `handle_full` → `admit_as(.., public)`), so a stranger's launcher makes the same lasting login an invite gives.
@@ -390,12 +419,14 @@ copy with their own keys.
   page Play calls `door_join` (agreement, then the game signed in by the hybrid login, or the login shown to type).
 - **Spec:** COMMONHOLD-V1.md is now a v1 draft of every record the launcher uses, with the vector files listed; a
   second reader in Python passes the Passport vectors.
-- **Tested:** `hosting/tests/test_door.py` (27), `door::tests` (5, incl. the Python door's vectors and the real
+- **Found by its DHT pointer alone** (swarm 2 merge): `mesh::gather_all` asks doors named by a cached realm pointer
+  (`f=peer`, `a=` the door, `h=` its record) or whose held record went stale (`door::to_ask`, `ask_doors`,
+  `fetch_at`: public addresses only, 4 s each, 8 at most), keeping only records under the expected key and hash.
+- **Tested:** `hosting/tests/test_door.py` (27), `door::tests` (6 with the DHT-pointer test, incl. the Python door's vectors and the real
   Python door joined by the Rust client), `launcher/tests/door.browser.test.cjs` (2).
 - **Not tested / not built:** a run next to a live AzerothCore, TrinityCore or CMaNGOS server (the gate); the DHT
-  pointer on the real DHT; CMaNGOS character saves; re-homing a door save into another world (the save is made and
-  checked, the move isn't wired); a door realm found by DHT alone (the launcher reads `f=https` pointers, but asking a
-  door by `a=` with `LLD1 RECORD` (`door::fetch_record`) is not called by the mesh sources yet); another launcher
+  pointer on the real DHT; CMaNGOS character saves (skipped in the swarm 2 merge); re-homing a door save into another world (the save is made
+  and checked, the move isn't wired); another launcher
   reading our records (the Python door is the second implementation so far).
 
 ## 7. Record types

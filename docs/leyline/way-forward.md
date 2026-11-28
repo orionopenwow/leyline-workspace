@@ -31,9 +31,9 @@ The rules we hold to:
 | A friend keeps their character on your world | Yes | [Characters](characters.md) |
 | Your Passport: a 12-word recovery phrase, a key per device and per world, two friends as guardians | Yes | [Passport](passport.md) |
 | A world in three clicks, and a one-click invite link | Yes | [Host for friends](host-for-friends.md) |
-| A friend far away joins your world, launcher to launcher by key, or through a friend or a community relay | Built, and tested on one PC; the test between two homes is next. Hole punching through home routers: coming | [Joining a world](joining.md) |
+| A friend far away joins your world, launcher to launcher by key, or through a friend or a community relay | Built, and tested on one PC; the test between two homes is next. Any player can now run a relay (Be a node). Hole punching through home routers: built, waiting on that test | [Joining a world](joining.md) |
 | Signed character saves, sealed backups on 3 friends, and moving a character to another of your worlds | Yes | [Characters](characters.md) |
-| Taking a character to a friend's world, and visits | Coming | [Characters](characters.md) |
+| Visiting a friend's world with your character and bringing it home, or moving there for good | Built, and tested on one PC | [Characters](characters.md) |
 | Finding realms and friends through a public table and mirrors, with no centre | Yes, on by default | [The network](network.md) |
 | Community servers on the realm list | Yes, chosen by hand | [Play](play.md) |
 

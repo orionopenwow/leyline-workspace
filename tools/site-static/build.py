@@ -721,7 +721,7 @@ FORWARD = (
      "only passes encrypted bytes.",
      [("Signed friendships, kept on your PC", False),
       ("Same network first, then straight to their launcher by key", False),
-      ("Hole punching through home routers", True),
+      ("Through home routers by hole punching, with a player's relay to help", True),
       ("If not, a friend relays for you, then any community relay", False),
       ("One-click invite links to your world", False)],
      "/wrath/docs/joining", "joining.svg",
@@ -734,7 +734,7 @@ FORWARD = (
       ("Signed saves on your PC", False),
       ("Sealed backups on 3 friends' launchers", False),
       ("Move a character to another of your worlds", False),
-      ("Take a character to a friend's world", True),
+      ("Visit a friend's world, or move there for good", False),
       ("Gold never travels, and nothing is traded across worlds", False)],
      "/wrath/docs/characters", "characters.svg",
      "A sealed character crystal inside a shield, with locked copies on three friends' laptops and an arrow "

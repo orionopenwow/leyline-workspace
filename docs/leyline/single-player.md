@@ -102,8 +102,8 @@ Their character stays on your world, theirs to keep. If your friend reinstalls o
 characters by bringing back their saved key (**Settings**, **Your Leyline network key**). If they didn't save it,
 invite them again and use **Give their characters to…** on their old row in your friends list.
 
-Today their character lives only on your PC. Signed saves, backups on friends and moving a character to another
-world are coming: see [Characters that survive](characters.md).
+Their character is kept on your world for them, with signed saves and sealed backups on their friends' launchers.
+They can also bring it home or move it elsewhere: see [Characters that survive](characters.md).
 
 ## Your world: saving, stopping, offline
 

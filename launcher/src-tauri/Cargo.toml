@@ -67,6 +67,13 @@ mlua = { version = "0.10", default-features = false, features = ["lua51", "vendo
 # DHT (BEP 44 mutable items, pkarr-compatible packets). MIT. Only the synchronous client ("node"), no async runtime.
 mainline = { version = "8.0.1", default-features = false, features = ["node"] }
 
+# The Passport at rest (vault.rs, docs/leyline/privacy.md): a passphrase the player may set turns into the key that
+# locks peer.key, with Argon2id (RustCrypto, MIT OR Apache-2.0; no password-hash string format). The lock itself is
+# ChaCha20-Poly1305 from ring.
+argon2 = { version = "0.5", default-features = false, features = ["alloc"] }
+# The second-device QR code (pairqr.rs): Nayuki's QR Code generator, MIT, no dependencies.
+qrcodegen = "1.8"
+
 # The Den's ground (host/terrain.rs): our own MIT map tile code, also used by Den Lite (labs/den-lite).
 leyline-terrain = { path = "terrain" }
 

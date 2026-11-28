@@ -8,7 +8,10 @@
 //   * Back up: show my phrase, save a backup file, guardians (2 to 5 friends: add, remove, save), my old Hero Key;
 //   * Devices: the list, add a device by a 6-digit code (or a file when the PCs can't reach each other), remove one;
 //   * Recover: with the phrase, from my other PC, or with 2 guardians; and helping a friend who named you a guardian;
-//   * a warning when someone asks your guardians for your Passport, with Stop it.
+//   * a warning when someone asks your guardians for your Passport, with Stop it;
+//   * Privacy (docs/leyline/privacy.md): who sees each part of your card (Only me / Friends / Anyone), and an optional
+//     passphrase on this PC (vault.rs); a locked Passport asks for it first;
+//   * the new PC's pairing code with a QR code beside it (pairqr.rs; drawn here as SVG from the core's rows).
 // One main button per screen, plain words, the "i" bubble (info.js) explains. Text only (textContent); keys are never
 // on the page, only the phrase on its own screen.
 "use strict";
@@ -26,7 +29,27 @@
     "Your Passport is a key on your PC. Your friends and the worlds you play on know you by it. No website or server of ours is needed.",
     "Write down your recovery phrase: with it, any PC becomes you again. Guardians are 2 to 5 friends; any 2 of them can help you back in.",
     "Each world you join gets its own key made from your Passport, so two hosts can't follow you from world to world.",
+    "Privacy: pick who sees your name, picture, status and what you're playing. Leyline keeps nothing on any server of ours.",
   ] };
+  const LEVELS = [["me", "Only me"], ["friends", "Friends"], ["anyone", "Anyone"]];
+  const PARTS = [["name", "Name"], ["picture", "Picture"], ["status", "Status"], ["playing", "Playing now"]];
+  const SVG = "http://www.w3.org/2000/svg";
+  // a QR code from the core's rows of 0 and 1 (pairqr.rs grid), with a 4-module quiet zone; no HTML from the core
+  function qrSvg(q) {
+    const n = q.size, b = 4, svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("viewBox", `0 0 ${n + 2 * b} ${n + 2 * b}`);
+    svg.setAttribute("class", "lp-qr");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "QR code with the same code");
+    const bg = document.createElementNS(SVG, "rect");
+    bg.setAttribute("width", n + 2 * b); bg.setAttribute("height", n + 2 * b); bg.setAttribute("fill", "#fff");
+    let d = "";
+    q.rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === "1") d += `M${x + b} ${y + b}h1v1h-1z`; });
+    const path = document.createElementNS(SVG, "path");
+    path.setAttribute("d", d); path.setAttribute("fill", "#000");
+    svg.append(bg, path);
+    return svg;
+  }
 
   function mount(el) {
     if (!el || el.dataset.passportMounted) return el && el.__passport;
@@ -172,7 +195,8 @@
       const r = mk("div", "row lp-nav");
       r.append(btn("Back up", "btn primary", () => go("backup"), "lp-go-backup"),
         btn("Devices", "btn", () => go("devices"), "lp-go-devices"),
-        btn("Recover", "btn", () => go("recover"), "lp-go-recover"));
+        btn("Recover", "btn", () => go("recover"), "lp-go-recover"),
+        btn("Privacy", "btn", () => go("privacy"), "lp-go-privacy"));
       if ((st.guarding || []).length) r.append(btn("Help a friend", "btn", () => go("help"), "lp-go-help"));
       nodes.push(r);
       return nodes;
@@ -264,11 +288,11 @@
       const a = mk("div", "lp-card lp-pair");
       a.append(mk("h4", "", "Add a device"));
       if (sub.code !== undefined) {
-        a.append(mk("p", "lp-lede", `Found ${sub.name}. Type the 6-digit code it shows.`));
+        a.append(mk("p", "lp-lede", `Found ${sub.name}. Type the 6-digit code it shows (or paste the text of its QR code).`));
         const inp = mk("input", "lp-code-in");
         inp.id = "lp-code";
         inp.inputMode = "numeric";
-        inp.maxLength = 7;
+        inp.maxLength = 24;
         inp.placeholder = "123456";
         const r = mk("div", "row");
         r.append(inp, btn("Send my Passport", "btn primary", () => run(async () => { say(await call("passport_pair_confirm", { code: inp.value }), "ok"); delete sub.code; await load(); }, "It didn't go over. Start again on both PCs."), "lp-send"));
@@ -296,7 +320,7 @@
       pairTimer = setInterval(async () => {
         let s;
         try { s = await call("passport_pair_status"); } catch (_) { return; }
-        if (s.state === "show" && sub.show !== s.code) { sub.show = s.code; paint(); }
+        if (s.state === "show" && sub.show !== s.code) { sub.show = s.code; sub.qr = s.qr || null; paint(); }
         if (s.state === "done" || s.state === "failed" || s.state === "off") { stopPoll(); sub.waiting = false; say(s.message || "", s.state === "done" ? "ok" : "bad"); paint(); }
       }, 1000);
     }
@@ -321,6 +345,7 @@
       if (sub.waiting) {
         p.append(mk("p", "lp-lede", sub.show ? "Type this code on your other PC:" : "Waiting for your other PC. There: Passport, Devices, Find it."));
         if (sub.show) p.append(mk("p", "lp-bigcode", sub.show));
+        if (sub.show && sub.qr && sub.qr.rows) { p.append(qrSvg(sub.qr), mk("p", "lp-sub", "Or scan this with your other device: it carries the same code.")); }
         p.append(btn("Stop", "btn", () => { stopPoll(); sub.waiting = false; call("passport_pair_cancel").catch(() => {}); paint(); }));
       } else if (sub.file) {
         const six = mk("input", "lp-six");
@@ -392,15 +417,88 @@
       return [back(), c];
     }
 
+    // ---- locked (a passphrase on this PC): one box, one button
+    function lockedScreen() {
+      const c = mk("div", "lp-card lp-locked");
+      c.append(mk("h4", "", "Your Passport is locked"),
+        mk("p", "lp-lede", "You put a passphrase on your Passport on this PC. Type it to open it until Leyline closes. Forgot it? Recover with your recovery phrase."));
+      const pw = mk("input", "lp-pass");
+      pw.id = "lp-unlock";
+      pw.type = "password";
+      pw.autocomplete = "current-password";
+      pw.placeholder = "Your passphrase";
+      const r = mk("div", "row");
+      r.append(pw, btn("Open", "btn primary", () => run(async () => { await call("passport_unlock", { passphrase: pw.value }); pw.value = ""; say("Open.", "ok"); await load(); }, "That passphrase isn't right."), "lp-unlock-go"));
+      c.append(r, btn("Recover instead", "btn lp-link", () => go("recover"), "lp-locked-recover"));
+      return [c];
+    }
+
+    // ---- Privacy: who sees what, and a passphrase on this PC
+    function privacyScreen() {
+      const nodes = [back()];
+      const v = st.vis || {};
+      const c = mk("div", "lp-card lp-vis");
+      c.append(mk("h4", "", "Who sees what"),
+        mk("p", "lp-sub", "Friends see your card and when you're online. Only me: it never leaves this PC. Anyone: also people who aren't your friends, only while your public pointer is on (it's off unless you turned it on)."));
+      for (const [k, label] of PARTS) {
+        const sel = mk("select", "lp-vis-sel");
+        sel.id = `lp-vis-${k}`;
+        sel.setAttribute("aria-label", `Who sees your ${label.toLowerCase()}`);
+        for (const [lv, t] of LEVELS) sel.append(new Option(t, lv, false, (v[k] || "friends") === lv));
+        sel.addEventListener("change", () => run(async () => { await call("passport_visibility", { field: k, level: sel.value }); st.vis = { ...(st.vis || {}), [k]: sel.value }; say("Saved. Friends get it with your next update.", "ok"); }, "That wasn't saved. Try again."));
+        const lab = mk("label", "lp-field lp-vis-row");
+        lab.append(mk("span", "", label), sel);
+        c.append(lab);
+      }
+      nodes.push(c);
+      const lock = st.lock || {};
+      const p = mk("div", "lp-card lp-lock");
+      p.append(mk("h4", "", "A passphrase on this PC"));
+      const pw = mk("input", "lp-pass");
+      pw.type = "password";
+      pw.autocomplete = lock.passphrase ? "current-password" : "new-password";
+      if (!lock.passphrase) {
+        p.append(mk("p", "lp-sub", "Optional. With one, your Passport key is locked on this PC and Leyline asks for the passphrase once each time it starts. Without one (the default), anyone who uses this PC as you is you. If you forget it, your recovery phrase still works."));
+        pw.id = "lp-lock-new";
+        pw.placeholder = "A passphrase (8 characters or more)";
+        const pw2 = mk("input", "lp-pass");
+        pw2.id = "lp-lock-again";
+        pw2.type = "password";
+        pw2.autocomplete = "new-password";
+        pw2.placeholder = "The same again";
+        const r = mk("div", "row");
+        r.append(pw, pw2, btn("Set a passphrase", "btn primary", () => run(async () => {
+          if (pw.value !== pw2.value) throw "The two don't match. Type the same passphrase twice.";
+          say(await call("passport_lock", { passphrase: pw.value }), "ok"); pw.value = pw2.value = ""; await load();
+        }, "The passphrase wasn't set."), "lp-lock-go"));
+        p.append(r);
+      } else {
+        p.append(mk("p", "lp-sub", "On: your Passport key is locked on this PC."));
+        pw.id = "lp-lock-pass";
+        pw.placeholder = "Your passphrase";
+        const r = mk("div", "row");
+        r.append(pw, btn("Take it off", "btn", () => run(async () => { say(await call("passport_lock_off", { passphrase: pw.value }), "ok"); pw.value = ""; await load(); }, "That passphrase isn't right."), "lp-lock-off"));
+        if (lock.plain_copy) {
+          p.append(mk("p", "lp-sub lp-warn", "A plain copy of your old key file is still kept in Leyline's folder. Delete it once you're sure your passphrase works."));
+          r.append(btn("Delete the plain copy", "btn primary", () => run(async () => { say(await call("passport_plain_forget", { passphrase: pw.value }), "ok"); pw.value = ""; await load(); }, "That passphrase isn't right."), "lp-plain-forget"));
+        }
+        p.append(r);
+      }
+      nodes.push(p);
+      return nodes;
+    }
+
     function paint() {
       const nodes = [head()];
       if (!st) nodes.push(mk("p", "lp-sub", "Loading your Passport…"));
+      else if (st.locked && view !== "recover") nodes.push(...lockedScreen());
       else if (view === "words" && words) nodes.push(wordsScreen(true));
       else if (!st.setup_done && view === "home") nodes.push(setupScreen());
       else if (view === "backup") nodes.push(...backupScreen());
       else if (view === "devices") nodes.push(...devicesScreen());
       else if (view === "recover") nodes.push(...recoverScreen());
       else if (view === "help") nodes.push(...helpScreen());
+      else if (view === "privacy") nodes.push(...privacyScreen());
       else nodes.push(...homeScreen());
       nodes.push(status());
       el.replaceChildren(...nodes);

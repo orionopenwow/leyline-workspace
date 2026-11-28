@@ -37,3 +37,9 @@
 .lp-busy { cursor: progress; }
 html.phone .lp-field { flex-wrap: wrap; }
 html.phone .lp-words { grid-template-columns: repeat(2, 1fr); }
+/* Privacy (who sees what, a passphrase) and the pairing QR code (ui/passport.js privacyScreen, qrSvg) */
+.lp-qr { display: block; width: 168px; height: 168px; margin: 6px 0; border-radius: 6px; image-rendering: pixelated; }
+.lp-vis-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 360px; }
+.lp-vis-sel { min-width: 120px; }
+.lp-pass { flex: 1; min-width: 180px; }
+.lp-warn { color: var(--warn, #c98a1b); }

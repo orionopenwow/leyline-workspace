@@ -125,10 +125,23 @@ pub fn canonical(v: &Value) -> String {
 // ------------------------------------------------------------------------------------------------ the identity
 
 /// This launcher's identity: `(peer_id, public_key, sign)`. The private half stays inside.
+///
+/// It may carry this PC's Passport **device key** with its root-signed device record ([`PeerIdentity::with_device`],
+/// docs/leyline/privacy.md "Your Passport key stays put"): then day-to-day records ([`PeerIdentity::sign_owned`]:
+/// profile cards, friendship halves, messages, beacons) are signed by the device key and carry its record, and the
+/// root signs only what must be the root's (device add and remove, guardians, rotation, vetoes).
 pub struct PeerIdentity {
     pub peer_id: String,
     pub public_key: [u8; 32],
     seed: [u8; 32],
+    device: Option<std::sync::Arc<DeviceAttach>>,
+}
+
+/// This PC's device key and the root's record naming it (passport.rs `make_device`).
+struct DeviceAttach {
+    seed: [u8; 32],
+    public_hex: String,
+    record: Value,
 }
 
 impl std::fmt::Debug for PeerIdentity {
@@ -143,7 +156,52 @@ impl PeerIdentity {
         use ring::signature::KeyPair;
         let kp = ring::signature::Ed25519KeyPair::from_seed_unchecked(&seed).map_err(|_| "bad key".to_string())?;
         let public_key: [u8; 32] = kp.public_key().as_ref().try_into().map_err(|_| "bad key".to_string())?;
-        Ok(PeerIdentity { peer_id: peer_id(&public_key), public_key, seed })
+        Ok(PeerIdentity { peer_id: peer_id(&public_key), public_key, seed, device: None })
+    }
+
+    /// This identity with this PC's device key attached: `record` must be this root's device record naming the key
+    /// of `device_seed` (passport.rs `check_device`). From then on [`sign_owned`](Self::sign_owned) signs with the
+    /// device key.
+    pub fn with_device(mut self, device_seed: [u8; 32], record: Value) -> Result<Self, String> {
+        let dev = PeerIdentity::from_seed(device_seed)?;
+        let d = crate::passport::check_device(&record, Some(&self.public_hex()))?;
+        if d.device != dev.public_hex() {
+            return Err("that device record names another key".into());
+        }
+        self.device = Some(std::sync::Arc::new(DeviceAttach { seed: device_seed, public_hex: dev.public_hex(), record }));
+        Ok(self)
+    }
+
+    /// The device record attached (None: day-to-day records are root-signed, as before the device keys).
+    pub fn device_record(&self) -> Option<&Value> {
+        self.device.as_ref().map(|d| &d.record)
+    }
+
+    /// The device key attached, as 64 hex characters.
+    pub fn device_hex(&self) -> Option<&str> {
+        self.device.as_ref().map(|d| d.public_hex.as_str())
+    }
+
+    /// A day-to-day signature over `context + "\n" + canonical(doc)`: by the device key when one is attached (the
+    /// second value is then its root-signed device record, to send beside the signature), else by the root.
+    /// Checked with passport.rs `verify_owned`.
+    pub fn sign_owned(&self, context: &str, doc: &Value) -> (String, Option<Value>) {
+        match &self.device {
+            Some(d) => match PeerIdentity::from_seed(d.seed) {
+                Ok(k) => (k.sign_doc(context, doc), Some(d.record.clone())),
+                Err(_) => (self.sign_doc(context, doc), None),
+            },
+            None => (self.sign_doc(context, doc), None),
+        }
+    }
+
+    /// A raw signature by the day-to-day key (the device key when attached): for values only compared, never checked
+    /// against the root (friends.rs mailbox tags).
+    pub fn sign_daily(&self, msg: &[u8]) -> [u8; 64] {
+        match self.device.as_ref().and_then(|d| PeerIdentity::from_seed(d.seed).ok()) {
+            Some(k) => k.sign(msg),
+            None => self.sign(msg),
+        }
     }
 
     /// The public key as 64 hex characters (what records carry).
@@ -166,7 +224,7 @@ impl PeerIdentity {
 
     /// The same identity again (the connection side keeps its own copy: p2p/linknet.rs).
     pub fn duplicate(&self) -> PeerIdentity {
-        PeerIdentity { peer_id: self.peer_id.clone(), public_key: self.public_key, seed: self.seed }
+        PeerIdentity { peer_id: self.peer_id.clone(), public_key: self.public_key, seed: self.seed, device: self.device.clone() }
     }
 
     /// This identity's X25519 secret (from the Ed25519 seed: sha512, the first half; clamped when used).
@@ -213,6 +271,10 @@ pub fn load_or_create(app: &Path) -> Result<PeerIdentity, String> {
             let seed = unhex32(t.trim()).ok_or("Your Leyline network key (peer.key) doesn't look right. Move it away to make a new one (your friends will need to add you again).")?;
             PeerIdentity::from_seed(seed)
         }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound && crate::vault::has_locked(app) => {
+            // the player set a passphrase (vault.rs): the key is in peer.key.locked, open in memory once unlocked
+            PeerIdentity::from_seed(crate::vault::unlocked_seed(app).ok_or(crate::vault::LOCKED)?)
+        }
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
             // the Passport (crate::passport): a new key is made FROM a 12-word recovery phrase's 128 bits, so the
             // phrase alone brings the same key back; the phrase waits (owner-only) until the player has seen it once
@@ -242,8 +304,7 @@ pub const EXPORT_HEAD: &str = "# Leyline network key: whoever has this file is y
 
 /// The key file's text for Settings › Save my key (made first when this PC has none yet).
 pub fn export_text(app: &Path) -> Result<String, String> {
-    load_or_create(app)?;
-    let seed = unhex32(std::fs::read_to_string(key_path(app)).map_err(|e| e.to_string())?.trim()).ok_or("Your Leyline network key doesn't look right.")?;
+    let seed = load_or_create(app)?.secret_seed();
     Ok(format!("{EXPORT_HEAD}\n{}\n", hex(&seed)))
 }
 
@@ -272,6 +333,9 @@ pub fn import_seed(app: &Path, seed: [u8; 32]) -> Result<String, String> {
         }
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
         std::fs::copy(&path, app.join(format!("{KEY_FILE}.before-{now}"))).map_err(|e| format!("Your current key couldn't be kept aside, so nothing changed: {e}"))?;
+    } else if crate::vault::has_locked(app) {
+        // a locked key (vault.rs) is kept aside still locked; the new key starts with no passphrase
+        crate::vault::set_aside(app)?;
     }
     std::fs::create_dir_all(app).map_err(|e| e.to_string())?;
     write_key(&path, &seed)?;

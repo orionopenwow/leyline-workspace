@@ -1,6 +1,6 @@
 # The Passport
 
-**Status, 27 Nov 2026:** partly works today. The recovery phrase, devices, guardians, a key for each world and the
+**Status, 28 Nov 2026:** partly works today. The recovery phrase, devices, guardians, a key for each world and the
 login record are built and tested inside the launcher. The test on two real PCs ([the way forward](way-forward.md),
 phase 1's gate) is still to do, so treat it as new.
 
@@ -22,6 +22,9 @@ it, and your friends' worlds know you by it.
 - **A launcher from before the Passport** keeps the key it has, so your friends and your characters stay as they
   are. Its phrase is **24 words** (**Back up**, **Show my phrase**). They bring back the same key.
 - **Back up** also has **Save a backup file…**: the same key as a file. Keep it private.
+- **A passphrase on this PC (optional)**: **Privacy**, **A passphrase on this PC**. Your key file is then locked and
+  Leyline asks for the passphrase once each time it starts. Your old plain file is kept aside until you delete it.
+  See [Privacy](privacy.md).
 - **Recover**, **With your recovery phrase**: type the words and this PC is you again (the key it had is kept aside
   in Leyline's folder). Restart Leyline after.
 
@@ -34,8 +37,24 @@ it, and your friends' worlds know you by it.
   type). Nothing goes through a website. If the code doesn't match, nothing is sent.
 - **No network between them?** **Use a file**: the old PC saves a sealed file and shows 6 words. On the new PC, pick
   the file and type the 6 words.
+- **Or scan a QR code**: beside the 6 digits, the new PC shows a QR code with the same code and a short hint of
+  which PC it is. The PC with your Passport takes its text in the code box, and refuses it if the hint is another
+  PC's. (A phone that scans it is coming.)
 - **Remove** takes a device off your Passport. Every device holds your whole Passport today, so if a PC was lost,
   also think about guardians or a new phrase.
+
+### Device keys for every day
+
+Each device signs day to day with its own key: your card, your half of a friendship, messages to friends, your
+beacon at home. A short record signed by your Passport key says the device is yours, and friends check it. Your
+Passport key signs only device changes, guardians, moving to a new key and stopping a theft. Records signed the
+old way stay good. (Your friends hear about a removed device only from your own PCs today; telling them is coming.)
+
+### Who sees your card
+
+**Privacy**, **Who sees what**: your name, picture, status and what you're playing, each **Only me**, **Friends** or
+**Anyone**. Everything starts at **Friends**; when you're online is only ever told to friends. See
+[Privacy](privacy.md).
 
 ### A different key for each world
 
@@ -70,10 +89,10 @@ else; you can delete the file after.
 
 ## What is coming
 
-- **Scanning a QR code** instead of typing the 6 digits.
-- **Device keys for every day**: today each device holds the whole Passport. Next, devices sign day to day with
-  their own keys and the Passport key stays where it is safest.
-- **Your profile card**: who sees it (friends only, or anyone you play with).
+- **A phone that scans the QR code** (the PC shows it and takes its text today).
+- **Only the Passport key on one PC**: today each device still holds the whole Passport (it opens friends' sealed
+  messages); the device keys above are the first step.
+- **The "Anyone" card** for people who aren't your friends, while your public pointer is on.
 - **The game password**: your launcher makes a long random one and types it for you (it does this today).
 
 Joining a friend by your Passport alone, without an invite, is built: their name on the Friends list shows **Join**
@@ -86,7 +105,8 @@ already on your Friends list are told.
 ## What we keep
 
 Nothing. No keys, no emails, no internet addresses, no passwords. Your Passport, your devices and your recovery
-setup live on your PCs and with the friends you choose.
+setup live on your PCs and with the friends you choose. [Privacy](privacy.md) says what each record shows and to
+whom, and how to delete things.
 
 ## Still being decided
 

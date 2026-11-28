@@ -17,6 +17,15 @@
 //! * **LAN beacon** (`leyline-friend-beacon-v1`): `{pubkey, port, ts, name?}` signed, broadcast on the local
 //!   network only.
 //!
+//! **Who signs** (docs/leyline/privacy.md): every record above may be signed by the player's Passport root, as all
+//! were before device keys, or by this PC's device key with the root's device record beside the signature (`dev`;
+//! for a friendship `dev_a` / `dev_b`), checked with passport.rs `verify_owned`. A launcher with its device key
+//! attached (identity.rs `with_device`, friendnet.rs `hub`) signs this way; root-signed records stay valid.
+//!
+//! **Who sees what** ([`Vis`]): the card's name, picture and status, and what you're playing, each "me" (only me),
+//! "friends" or "anyone". Cards go to friends and to people you send a request to ([`make_card`]); the "anyone"
+//! card ([`public_card`]) is only for those who aren't friends, and only while the public pointer is on.
+//!
 //! The cache is `<app>/cache/friends.json` ([`Book`]). Loading it re-checks every record and drops anything forged,
 //! expired, oversized or over the caps.
 
@@ -24,7 +33,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
-use crate::identity::{self, canonical, verify_doc, PeerIdentity};
+use crate::identity::{self, canonical, PeerIdentity};
 
 pub const CTX_CARD: &str = "leyline-profile-v1";
 pub const CTX_FRIENDSHIP: &str = "leyline-friendship-v1";
@@ -36,11 +45,14 @@ pub const CACHE_FILE: &str = "friends.json";
 pub const SKEW: u64 = 300;
 pub const CARD_TTL: u64 = 30 * 86400;
 pub const CARD_MAX: usize = 2048;
-pub const MSG_MAX: usize = 8 * 1024;
+/// 8 KB before device keys; a device record (about 420 bytes) more now. Sealed and in base32 it still fits under
+/// [`ENVELOPE_MAX`].
+pub const MSG_MAX: usize = 9 * 1024;
 /// Under the relay's 16 KB body limit (hosting/relay/wurelay/httpd.py MAX_BODY).
 pub const ENVELOPE_MAX: usize = 15 * 1024;
 pub const MSG_TTL: u64 = 600;
-pub const BEACON_MAX: usize = 600;
+/// 600 bytes before device keys; room for the device record now.
+pub const BEACON_MAX: usize = 1200;
 pub const BEACON_TTL: u64 = 60;
 pub const MAX_FRIENDS: usize = 200;
 pub const MAX_REQUESTS_IN: usize = 50;
@@ -75,6 +87,18 @@ fn sha_hex(s: &str) -> String {
     crate::net::hex(&Sha256::digest(s.as_bytes()))
 }
 
+/// `rec[sig_key]` and, for a device signature, `rec[dev_key]` (identity.rs `sign_owned`).
+fn put_sig(rec: &mut Value, sig_key: &str, dev_key: &str, signed: (String, Option<Value>)) {
+    rec[sig_key] = json!(signed.0);
+    if let Some(d) = signed.1 {
+        rec[dev_key] = d;
+    }
+}
+
+fn owned(owner: &str, doc: &Value, ctx: &str, rec: &Value, sig_key: &str, dev_key: &str) -> bool {
+    crate::passport::verify_owned(owner, doc, ctx, rec.get(sig_key).and_then(Value::as_str).unwrap_or(""), rec.get(dev_key))
+}
+
 fn pid_of(pub_hex: &str) -> String {
     identity::peer_id(&identity::unhex(pub_hex).unwrap_or_default())
 }
@@ -100,12 +124,76 @@ pub struct Profile {
     pub worlds: Vec<CardWorld>,
     /// The card's version: one more on every change.
     pub seq: u64,
+    /// The Passport's picture (an avatar id, ui/avatars.js), shown as the card's `pic` when [`Vis::picture`] allows.
+    pub picture: String,
+    /// Who sees each part of the card.
+    pub vis: Vis,
 }
 
 impl Default for Profile {
     fn default() -> Self {
-        Profile { name: String::new(), status: String::new(), share_playing: true, lan: "friends".into(), mailbox: true, relay: crate::realms::RELAY.into(), worlds: vec![], seq: 0 }
+        Profile { name: String::new(), status: String::new(), share_playing: true, lan: "friends".into(), mailbox: true, relay: crate::realms::RELAY.into(), worlds: vec![], seq: 0, picture: String::new(), vis: Vis::default() }
     }
+}
+
+impl Profile {
+    /// Whether presence tells friends what I'm playing (the old switch and the Passport's "playing now" choice).
+    pub fn shares_playing(&self) -> bool {
+        self.share_playing && self.vis.playing != "me"
+    }
+}
+
+/// Who sees one part of the card: "me" (only me: it never leaves this PC), "friends", or "anyone" (also people who
+/// aren't friends, only while the public pointer is on).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Vis {
+    pub name: String,
+    pub picture: String,
+    pub status: String,
+    pub playing: String,
+}
+
+impl Default for Vis {
+    /// Friends only for everything: nothing about you goes to people who aren't your friends unless you say so.
+    fn default() -> Self {
+        Vis { name: "friends".into(), picture: "friends".into(), status: "friends".into(), playing: "friends".into() }
+    }
+}
+
+pub const VIS_LEVELS: &[&str] = &["me", "friends", "anyone"];
+
+impl Vis {
+    /// Unknown values become "friends".
+    pub fn checked(mut self) -> Vis {
+        for f in [&mut self.name, &mut self.picture, &mut self.status, &mut self.playing] {
+            if !VIS_LEVELS.contains(&f.as_str()) {
+                *f = "friends".into();
+            }
+        }
+        self
+    }
+}
+
+/// Who a card is made for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Audience {
+    /// Friends, and people I send a request to (I chose to ask them).
+    Friends,
+    /// Anyone (the public card, only while the public pointer is on).
+    Anyone,
+}
+
+fn shown(level: &str, to: Audience) -> bool {
+    match to {
+        Audience::Friends => level == "friends" || level == "anyone",
+        Audience::Anyone => level == "anyone",
+    }
+}
+
+/// An avatar id: a few lower-case letters, digits and dashes.
+fn pic_ok(p: &str) -> bool {
+    (1..=32).contains(&p.len()) && p.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
@@ -125,12 +213,31 @@ fn world_ok(w: &Value) -> bool {
         && w.as_object().is_some_and(|o| o.keys().all(|k| ["kind", "name", "invite_hint"].contains(&k.as_str())))
 }
 
-/// This player's card, signed.
+/// This player's card for friends (and people I ask), signed.
 pub fn make_card(me: &PeerIdentity, p: &Profile, now: u64) -> Value {
+    make_card_for(me, p, now, Audience::Friends)
+}
+
+/// The card for anyone who isn't a friend: only the parts marked "anyone", and only while the public pointer is on
+/// (`pointer_on`); None otherwise.
+pub fn public_card(me: &PeerIdentity, p: &Profile, now: u64, pointer_on: bool) -> Option<Value> {
+    pointer_on.then(|| make_card_for(me, p, now, Audience::Anyone))
+}
+
+/// The card one peer gets: friends get the friends' card; anyone else the public card, if any.
+pub fn card_for_peer(me: &PeerIdentity, p: &Profile, now: u64, is_friend: bool, pointer_on: bool) -> Option<Value> {
+    if is_friend { Some(make_card(me, p, now)) } else { public_card(me, p, now, pointer_on) }
+}
+
+/// This player's card for `to`, signed: each part only when its [`Vis`] allows (a hidden name is "Hero XXXX", a
+/// hidden status empty, a hidden picture or a hidden "playing" left out). Worlds and the mailbox are for friends.
+pub fn make_card_for(me: &PeerIdentity, p: &Profile, now: u64, to: Audience) -> Value {
+    let vis = p.vis.clone().checked();
     let name = match clip(&p.name, 32) {
-        n if n.is_empty() => format!("Hero {}", &me.peer_id[..4]),
+        n if n.is_empty() || !shown(&vis.name, to) => format!("Hero {}", &me.peer_id[..4]),
         n => n,
     };
+    let status = if shown(&vis.status, to) { clip(&p.status, 80) } else { String::new() };
     let worlds: Vec<Value> = p
         .worlds
         .iter()
@@ -144,13 +251,22 @@ pub fn make_card(me: &PeerIdentity, p: &Profile, now: u64) -> Value {
             o
         })
         .collect();
-    let mut card = json!({"v": 1, "pubkey": me.public_hex(), "peer_id": me.peer_id, "name": name, "status": clip(&p.status, 80),
+    let worlds = if to == Audience::Friends { worlds } else { Vec::new() };
+    let mut card = json!({"v": 1, "pubkey": me.public_hex(), "peer_id": me.peer_id, "name": name, "status": status,
         "worlds": worlds, "seq": p.seq, "ts": now, "exp": now + CARD_TTL});
-    if p.mailbox && crate::realms::relay_ok(&p.relay) {
+    if to == Audience::Friends && p.mailbox && crate::realms::relay_ok(&p.relay) {
         card["mailbox"] = json!(p.relay);
     }
-    let sig = me.sign_doc(CTX_CARD, &card);
-    json!({"card": card, "sig": sig})
+    if pic_ok(&p.picture) && shown(&vis.picture, to) {
+        card["pic"] = json!(p.picture);
+    }
+    if to == Audience::Anyone {
+        card["public"] = json!(true);
+    }
+    let mut rec = json!({"card": card});
+    let signed = me.sign_owned(CTX_CARD, &rec["card"]);
+    put_sig(&mut rec, "sig", "dev", signed);
+    rec
 }
 
 /// A checked card: (peer id, public key hex, seq).
@@ -176,13 +292,16 @@ pub fn check_card(rec: &Value, now: u64) -> Result<(String, String, u64), String
     if c.get("mailbox").is_some_and(|m| !m.as_str().is_some_and(crate::realms::relay_ok)) {
         return Err("card mailbox".into());
     }
+    if c.get("pic").is_some_and(|x| !x.as_str().is_some_and(pic_ok)) {
+        return Err("card picture".into());
+    }
     let seq = c.get("seq").and_then(Value::as_u64).ok_or("card seq")?;
     let ts = c.get("ts").and_then(Value::as_u64).ok_or("card ts")?;
     let exp = c.get("exp").and_then(Value::as_u64).ok_or("card exp")?;
     if ts > now + SKEW || exp <= now || exp < ts || exp - ts > CARD_TTL {
         return Err("card expired".into());
     }
-    if !verify_doc(pk, c, CTX_CARD, rec.get("sig").and_then(Value::as_str).unwrap_or("")) {
+    if !owned(pk, c, CTX_CARD, rec, "sig", "dev") {
         return Err("card signature".into());
     }
     Ok((pid, pk.to_string(), seq))
@@ -214,8 +333,7 @@ pub fn check_friendship(rec: &Value, me: &str, now: u64) -> Result<String, Strin
     if me != a && me != b {
         return Err("not my friendship".into());
     }
-    let s = |k: &str| rec.get(k).and_then(Value::as_str).unwrap_or("").to_string();
-    if !verify_doc(a, d, CTX_FRIENDSHIP, &s("sig_a")) || !verify_doc(b, d, CTX_FRIENDSHIP, &s("sig_b")) {
+    if !owned(a, d, CTX_FRIENDSHIP, rec, "sig_a", "dev_a") || !owned(b, d, CTX_FRIENDSHIP, rec, "sig_b", "dev_b") {
         return Err("friendship signature".into());
     }
     Ok(if me == a { b } else { a }.to_string())
@@ -224,8 +342,10 @@ pub fn check_friendship(rec: &Value, me: &str, now: u64) -> Result<String, Strin
 /// A revocation of friendship `fid`, by one of its two keys.
 pub fn make_revoke(me: &PeerIdentity, fid: &str, now: u64) -> Value {
     let doc = json!({"v": 1, "friendship": fid, "by": me.public_hex(), "ts": now});
-    let sig = me.sign_doc(CTX_REVOKE, &doc);
-    json!({"doc": doc, "sig": sig})
+    let mut rec = json!({"doc": doc});
+    let signed = me.sign_owned(CTX_REVOKE, &rec["doc"]);
+    put_sig(&mut rec, "sig", "dev", signed);
+    rec
 }
 
 /// Checked revocation: (friendship id, by).
@@ -234,7 +354,7 @@ pub fn check_revoke(rec: &Value) -> Result<(String, String), String> {
     let by = hex64(d.get("by")).ok_or("by")?;
     let fid = d.get("friendship").and_then(Value::as_str).filter(|f| f.len() == 32 && f.bytes().all(|b| b.is_ascii_hexdigit())).ok_or("friendship id")?;
     d.get("ts").and_then(Value::as_u64).ok_or("ts")?;
-    if !verify_doc(by, d, CTX_REVOKE, rec.get("sig").and_then(Value::as_str).unwrap_or("")) {
+    if !owned(by, d, CTX_REVOKE, rec, "sig", "dev") {
         return Err("revoke signature".into());
     }
     Ok((fid.to_string(), by.to_string()))
@@ -245,8 +365,9 @@ pub fn check_revoke(rec: &Value) -> Result<(String, String), String> {
 /// A signed message from `me` to the key `to` (hex).
 pub fn make_msg(me: &PeerIdentity, to: &str, kind: &str, body: Value, now: u64) -> Result<Value, String> {
     let msg = json!({"v": 1, "kind": kind, "from": me.public_hex(), "to": to, "ts": now, "nonce": identity::random_b32(12)?, "body": body});
-    let sig = me.sign_doc(CTX_MSG, &msg);
-    let rec = json!({"msg": msg, "sig": sig});
+    let mut rec = json!({"msg": msg});
+    let signed = me.sign_owned(CTX_MSG, &rec["msg"]);
+    put_sig(&mut rec, "sig", "dev", signed);
     if canonical(&rec).len() > MSG_MAX {
         return Err("That message is too big.".into());
     }
@@ -269,7 +390,7 @@ pub fn check_msg_sig(rec: &Value, me: &str) -> Result<(String, String), String> 
     if !m.get("body").is_some_and(Value::is_object) {
         return Err("body".into());
     }
-    if !verify_doc(from, m, CTX_MSG, rec.get("sig").and_then(Value::as_str).unwrap_or("")) {
+    if !owned(from, m, CTX_MSG, rec, "sig", "dev") {
         return Err("message signature".into());
     }
     Ok((from.to_string(), kind.to_string()))
@@ -305,7 +426,7 @@ pub fn envelope(to_pub: &[u8; 32], msg: &Value, tag: Option<&str>) -> Result<Val
 /// could compute a tag made from public keys alone, and post junk under it to wipe the real box. The recipient never
 /// needs to make a tag; only the relay compares them.
 pub fn tag_for(me: &PeerIdentity, to: &str, kind: &str) -> String {
-    let sig = me.sign(format!("leyline-friends-tag-v2\n{to}\n{kind}").as_bytes());
+    let sig = me.sign_daily(format!("leyline-friends-tag-v2\n{to}\n{kind}").as_bytes());
     sha_hex(&crate::identity::hex(&sig))[..32].to_string()
 }
 
@@ -329,8 +450,10 @@ pub fn make_beacon(me: &PeerIdentity, port: u16, name: Option<&str>, now: u64) -
     if let Some(n) = name.map(|n| clip(n, 32)).filter(|n| !n.is_empty()) {
         b["name"] = json!(n);
     }
-    let sig = me.sign_doc(CTX_BEACON, &b);
-    json!({"b": b, "sig": sig})
+    let mut rec = json!({"b": b});
+    let signed = me.sign_owned(CTX_BEACON, &rec["b"]);
+    put_sig(&mut rec, "sig", "dev", signed);
+    rec
 }
 
 /// A beacon heard on the local network: (public key hex, port, name).
@@ -339,6 +462,7 @@ pub fn check_beacon(bytes: &[u8], now: u64) -> Result<(String, u16, Option<Strin
         return Err("beacon too big".into());
     }
     let rec: Value = serde_json::from_slice(bytes).map_err(|_| "not a beacon")?;
+    let rec = &rec;
     let b = rec.get("b").filter(|b| b.get("v").and_then(Value::as_u64) == Some(1)).ok_or("not a beacon")?;
     let pk = hex64(b.get("pubkey")).ok_or("beacon key")?;
     let port = b.get("port").and_then(Value::as_u64).filter(|p| (1..=65535).contains(p)).ok_or("beacon port")? as u16;
@@ -349,7 +473,7 @@ pub fn check_beacon(bytes: &[u8], now: u64) -> Result<(String, u16, Option<Strin
     if b.get("name").is_some() && !text_ok(b.get("name"), 32, false) {
         return Err("beacon name".into());
     }
-    if !verify_doc(pk, b, CTX_BEACON, rec.get("sig").and_then(Value::as_str).unwrap_or("")) {
+    if !owned(pk, b, CTX_BEACON, rec, "sig", "dev") {
         return Err("beacon signature".into());
     }
     Ok((pk.to_string(), port, b.get("name").and_then(Value::as_str).map(String::from)))
@@ -429,6 +553,9 @@ pub struct Outgoing {
     pub to: String,
     pub doc: Value,
     pub sig: String,
+    /// My device record when `sig` is my device key's (passport.rs `verify_owned`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dev: Option<Value>,
     pub ts: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub relay: Option<String>,
@@ -554,7 +681,7 @@ impl Book {
         self.incoming.truncate(MAX_REQUESTS_IN);
         dropped += n - self.incoming.len();
         let n = self.outgoing.len();
-        self.outgoing.retain(|o| o.to.len() == 64 && o.to.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) && now.saturating_sub(o.ts) <= REQUEST_TTL && verify_doc(&mine, &o.doc, CTX_FRIENDSHIP, &o.sig) && !friends.contains(&o.to));
+        self.outgoing.retain(|o| o.to.len() == 64 && o.to.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) && now.saturating_sub(o.ts) <= REQUEST_TTL && crate::passport::verify_owned(&mine, &o.doc, CTX_FRIENDSHIP, &o.sig, o.dev.as_ref()) && !friends.contains(&o.to));
         self.outgoing.truncate(MAX_REQUESTS_OUT);
         dropped += n - self.outgoing.len();
         let vet = self.vetoes.clone();
@@ -566,6 +693,10 @@ impl Book {
         self.tokens.truncate(MAX_TOKENS);
         if !["off", "friends", "everyone"].contains(&self.profile.lan.as_str()) {
             self.profile.lan = "friends".into();
+        }
+        self.profile.vis = self.profile.vis.clone().checked();
+        if !pic_ok(&self.profile.picture) {
+            self.profile.picture.clear();
         }
         (self, dropped)
     }
@@ -645,13 +776,16 @@ impl Book {
             self.outgoing.remove(0);
         }
         let doc = friendship_doc(&mine, &theirs, now);
-        let sig = me.sign_doc(CTX_FRIENDSHIP, &doc);
+        let (sig, dev) = me.sign_owned(CTX_FRIENDSHIP, &doc);
         let card = make_card(me, &self.profile, now);
         let mut body = json!({"friendship": doc, "sig": sig, "card": card});
+        if let Some(d) = &dev {
+            body["dev"] = d.clone();
+        }
         if let Some(t) = token {
             body["token"] = json!(t);
         }
-        self.outgoing.push(Outgoing { to: theirs.clone(), doc, sig, ts: now, relay: relay.map(String::from), token: token.map(String::from), rotation: None });
+        self.outgoing.push(Outgoing { to: theirs.clone(), doc, sig, dev, ts: now, relay: relay.map(String::from), token: token.map(String::from), rotation: None });
         make_msg(me, &theirs, "request", body, now)
     }
 
@@ -659,6 +793,9 @@ impl Book {
     pub fn request_again(&self, me: &PeerIdentity, to: &str, now: u64) -> Option<Value> {
         let o = self.outgoing.iter().find(|o| o.to == to)?;
         let mut body = json!({"friendship": o.doc, "sig": o.sig, "card": make_card(me, &self.profile, now)});
+        if let Some(d) = &o.dev {
+            body["dev"] = d.clone();
+        }
         if let Some(t) = &o.token {
             body["token"] = json!(t);
         }
@@ -684,8 +821,8 @@ impl Book {
             self.outgoing.remove(0);
         }
         let doc = friendship_doc(&mine, to, now);
-        let sig = me.sign_doc(CTX_FRIENDSHIP, &doc);
-        self.outgoing.push(Outgoing { to: to.to_string(), doc, sig, ts: now, relay: None, token: None, rotation: Some(rotation.clone()) });
+        let (sig, dev) = me.sign_owned(CTX_FRIENDSHIP, &doc);
+        self.outgoing.push(Outgoing { to: to.to_string(), doc, sig, dev, ts: now, relay: None, token: None, rotation: Some(rotation.clone()) });
         self.request_again(me, to, now).ok_or("rotate".into())
     }
 
@@ -705,14 +842,10 @@ impl Book {
             return Err("friendship".into());
         }
         let mut f = json!({"doc": doc});
-        let (my_sig, their) = (me.sign_doc(CTX_FRIENDSHIP, &doc), body["sig"].as_str().unwrap_or("").to_string());
-        if doc["a"].as_str() == Some(mine.as_str()) {
-            f["sig_a"] = json!(my_sig);
-            f["sig_b"] = json!(their);
-        } else {
-            f["sig_a"] = json!(their);
-            f["sig_b"] = json!(my_sig);
-        }
+        let their = (body["sig"].as_str().unwrap_or("").to_string(), body.get("dev").filter(|d| !d.is_null()).cloned());
+        let (my_side, their_side) = if doc["a"].as_str() == Some(mine.as_str()) { ("a", "b") } else { ("b", "a") };
+        put_sig(&mut f, &format!("sig_{my_side}"), &format!("dev_{my_side}"), me.sign_owned(CTX_FRIENDSHIP, &doc));
+        put_sig(&mut f, &format!("sig_{their_side}"), &format!("dev_{their_side}"), their);
         check_friendship(&f, &mine, now)?;
         self.friends[i] = Friend { friendship: f.clone(), card: None, presence: None, invite: None, last_seen: now };
         self.rotations.retain(|m| m["msg"]["from"].as_str() != Some(from.as_str()));
@@ -740,15 +873,11 @@ impl Book {
         let i = self.incoming.iter().position(|m| m["msg"]["from"].as_str().map(pid_of).as_deref() == Some(peer_id)).ok_or("That request isn't here any more.")?;
         let m = self.incoming.remove(i);
         let (from, doc, sig_from, card) = request_parts(&m, &mine, now)?;
+        let dev_from = m["msg"]["body"].get("dev").filter(|d| !d.is_null()).cloned();
         let mut rec = json!({"doc": doc});
-        let my_sig = me.sign_doc(CTX_FRIENDSHIP, &doc);
-        if doc["a"].as_str() == Some(mine.as_str()) {
-            rec["sig_a"] = json!(my_sig);
-            rec["sig_b"] = json!(sig_from);
-        } else {
-            rec["sig_a"] = json!(sig_from);
-            rec["sig_b"] = json!(my_sig);
-        }
+        let (my_side, their_side) = if doc["a"].as_str() == Some(mine.as_str()) { ("a", "b") } else { ("b", "a") };
+        put_sig(&mut rec, &format!("sig_{my_side}"), &format!("dev_{my_side}"), me.sign_owned(CTX_FRIENDSHIP, &doc));
+        put_sig(&mut rec, &format!("sig_{their_side}"), &format!("dev_{their_side}"), (sig_from, dev_from));
         check_friendship(&rec, &mine, now)?;
         if self.friends.len() >= MAX_FRIENDS {
             return Err(format!("You have {MAX_FRIENDS} friends, the most Leyline keeps. Remove one first."));
@@ -963,6 +1092,7 @@ impl Book {
                     "peer_id": pid,
                     "name": card.and_then(|c| c["name"].as_str()).unwrap_or(""),
                     "status": card.and_then(|c| c["status"].as_str()).unwrap_or(""),
+                    "picture": card.and_then(|c| c["pic"].as_str()).unwrap_or(""),
                     "worlds": card.map(|c| c["worlds"].clone()).unwrap_or(json!([])),
                     "online": online,
                     "near": near.iter().any(|(k, _)| *k == other),
@@ -1009,7 +1139,7 @@ fn request_parts(m: &Value, mine: &str, now: u64) -> Result<(String, Value, Stri
     if doc != friendship_doc(&from, mine, doc["ts"].as_u64().unwrap_or(0)) || doc["ts"].as_u64().is_none() {
         return Err("friendship of someone else".into());
     }
-    if !verify_doc(&from, &doc, CTX_FRIENDSHIP, &sig) {
+    if !crate::passport::verify_owned(&from, &doc, CTX_FRIENDSHIP, &sig, b.get("dev")) {
         return Err("friendship signature".into());
     }
     if b.get("token").is_some_and(|t| !t.as_str().is_some_and(|t| t.len() == 8)) {
@@ -1091,6 +1221,119 @@ mod tests {
         let c2 = make_card(&a, &named("\u{7}"), NOW);
         assert!(check_card(&c2, NOW).is_ok());
         assert!(c2["card"]["name"].as_str().unwrap().starts_with("Hero "));
+    }
+
+    /// `n`'s root with a device key attached (seed 200 + n), its record signed by the root.
+    fn dev(n: u8) -> PeerIdentity {
+        let root = id(n);
+        let d = id(200u8.wrapping_add(n));
+        let rec = crate::passport::make_device(&root, &d.public_hex(), "Desk", NOW, NOW);
+        root.with_device([200u8.wrapping_add(n); 32], rec).unwrap()
+    }
+
+    #[test]
+    fn device_signed_records_verify_everywhere_and_old_root_signed_ones_stay_valid() {
+        let (a, b) = (dev(60), dev(61));
+        // the card: device-signed, its record beside it; the root's signature is not on it
+        let c = make_card(&a, &named("Ari"), NOW);
+        assert!(c.get("dev").is_some());
+        assert!(!crate::identity::verify_doc(&a.public_hex(), &c["card"], CTX_CARD, c["sig"].as_str().unwrap()), "not the root's signature");
+        assert_eq!(check_card(&c, NOW).unwrap().0, a.peer_id);
+        // a device record of another Passport doesn't carry this one's card
+        let mut other = c.clone();
+        other["dev"] = crate::passport::make_device(&id(62), &id(200u8.wrapping_add(60)).public_hex(), "Desk", NOW, NOW);
+        assert!(check_card(&other, NOW).is_err());
+        // a device signature with the record taken off: refused (it isn't the root's)
+        let mut bare = c.clone();
+        bare.as_object_mut().unwrap().remove("dev");
+        assert!(check_card(&bare, NOW).is_err());
+        // a record naming another device than the one that signed: refused
+        let mut wrong = c.clone();
+        wrong["dev"] = crate::passport::make_device(&id(60), &id(99).public_hex(), "Desk", NOW, NOW);
+        assert!(check_card(&wrong, NOW).is_err());
+        // friendship both ways, device-signed on both sides, then reloaded
+        let (mut ba, mut bb) = (Book::default(), Book::default());
+        befriend(&a, &mut ba, &b, &mut bb);
+        let f = &ba.friends[0].friendship;
+        assert!(f.get("dev_a").is_some() && f.get("dev_b").is_some());
+        assert!(check_friendship(f, &a.public_hex(), NOW).is_ok());
+        let (re, dropped) = ba.clone().checked(&a, NOW + 10);
+        assert_eq!((re.friends.len(), dropped), (1, 0));
+        // a device-signed friendship half with a forged record: refused
+        let mut forged = f.clone();
+        let side = if f["doc"]["a"].as_str() == Some(a.public_hex().as_str()) { "dev_a" } else { "dev_b" };
+        forged[side] = crate::passport::make_device(&id(62), &id(200u8.wrapping_add(60)).public_hex(), "Desk", NOW, NOW);
+        assert!(check_friendship(&forged, &a.public_hex(), NOW).is_err());
+        // presence, revoke, beacon: device-signed and checked
+        let m = make_msg(&b, &a.public_hex(), "presence", json!({"online": true}), NOW + 20).unwrap();
+        assert!(m.get("dev").is_some());
+        assert_eq!(ba.receive(&a, &m, Via::Lan, NOW + 20).unwrap(), Event::Presence(b.peer_id.clone()));
+        let bc = make_beacon(&a, 41191, None, NOW);
+        assert!(bc.get("dev").is_some());
+        assert!(serde_json::to_vec(&bc).unwrap().len() <= BEACON_MAX);
+        assert_eq!(check_beacon(&serde_json::to_vec(&bc).unwrap(), NOW).unwrap().0, a.public_hex());
+        let (_, rv) = bb.revoke(&b, &a.peer_id, NOW + 30).unwrap();
+        assert_eq!(ba.receive(&a, &rv, Via::Lan, NOW + 30).unwrap(), Event::Revoked(b.peer_id.clone()));
+        assert!(check_revoke(&rv["msg"]["body"]["revoke"]).is_ok());
+        // a revoked device's records are refused when the verifier knows the revocation
+        let r = crate::passport::make_device_revoke(&id(60), &id(200u8.wrapping_add(60)).public_hex(), NOW + 40, NOW + 40);
+        assert!(!crate::passport::verify_owned_with(&a.public_hex(), &c["card"], CTX_CARD, c["sig"].as_str().unwrap(), c.get("dev"), &[r]));
+        // a root-signed launcher (no device key) and a device-signed one are friends all the same
+        let (old, mut bo, mut bn) = (id(63), Book::default(), Book::default());
+        befriend(&old, &mut bo, &a, &mut bn);
+        assert_eq!(bo.friends.len(), 1);
+        assert!(bo.friends[0].friendship.get("dev_a").is_some() ^ bo.friends[0].friendship.get("dev_b").is_some());
+        // tags still differ per sender and kind
+        assert_ne!(tag_for(&a, "x", "presence"), tag_for(&id(60), "x", "presence"));
+    }
+
+    #[test]
+    fn who_sees_each_part_of_the_card() {
+        let a = id(70);
+        let mut p = named("Ari");
+        p.status = "around tonight".into();
+        p.picture = "wolf-3".into();
+        p.worlds = vec![CardWorld { kind: "single".into(), name: "My world".into(), invite_hint: None }];
+        // by default: friends see it all, anyone nothing, and no public card while the pointer is off
+        assert_eq!(p.vis, Vis::default());
+        let f = make_card(&a, &p, NOW);
+        assert_eq!((f["card"]["name"].as_str(), f["card"]["status"].as_str(), f["card"]["pic"].as_str()), (Some("Ari"), Some("around tonight"), Some("wolf-3")));
+        assert!(public_card(&a, &p, NOW, false).is_none(), "nothing for anyone while the pointer is off");
+        let pc = public_card(&a, &p, NOW, true).unwrap();
+        assert!(check_card(&pc, NOW).is_ok());
+        assert!(pc["card"]["name"].as_str().unwrap().starts_with("Hero "));
+        assert_eq!(pc["card"]["status"], "");
+        assert!(pc["card"].get("pic").is_none() && pc["card"].get("mailbox").is_none());
+        assert_eq!(pc["card"]["worlds"], json!([]));
+        // name for anyone, status only me
+        p.vis.name = "anyone".into();
+        p.vis.status = "me".into();
+        let pc = public_card(&a, &p, NOW, true).unwrap();
+        assert_eq!(pc["card"]["name"], "Ari");
+        let f = make_card(&a, &p, NOW);
+        assert_eq!(f["card"]["status"], "", "only me: never on any card");
+        assert!(!f.to_string().contains("around tonight"));
+        // picture only me
+        p.vis.picture = "me".into();
+        assert!(make_card(&a, &p, NOW)["card"].get("pic").is_none());
+        // card_for_peer: friends get theirs, strangers the public one only with the pointer
+        assert_eq!(card_for_peer(&a, &p, NOW, true, false).unwrap()["card"]["worlds"].as_array().unwrap().len(), 1);
+        assert!(card_for_peer(&a, &p, NOW, false, false).is_none());
+        assert!(card_for_peer(&a, &p, NOW, false, true).unwrap()["card"]["public"] == true);
+        // playing: "me" stops presence telling it
+        assert!(p.shares_playing());
+        p.vis.playing = "me".into();
+        assert!(!p.shares_playing());
+        // unknown levels and bad pictures are cleaned on load; a bad picture never makes a card
+        let mut b = Book::default();
+        b.profile.vis.name = "everyone!".into();
+        b.profile.picture = "<img>".into();
+        let (b, _) = b.checked(&a, NOW);
+        assert_eq!(b.profile.vis.name, "friends");
+        assert_eq!(b.profile.picture, "");
+        let mut bad = make_card(&a, &p, NOW);
+        bad["card"]["pic"] = json!("<img>");
+        assert!(check_card(&bad, NOW).is_err());
     }
 
     fn befriend(a: &PeerIdentity, ba: &mut Book, b: &PeerIdentity, bb: &mut Book) {

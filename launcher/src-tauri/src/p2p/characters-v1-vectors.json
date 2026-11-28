@@ -1,0 +1,625 @@
+{
+  "about": "Ed25519 over context + \"\\n\" + canonical JSON (sorted keys, no spaces, no floats). Seeds are 32 bytes of the byte shown. The player's key for a world = the Passport world key (passport-v1-vectors.json) of root seed byte 1. Hashes are sha256 hex of canonical(document). The away record names the save it leaves from (save = hash of its `save` document); checkpoint 0 points at the away document, each next one at the one before; the visit record names checkpoint 0 (start) and the last (prev). char-moved needs host_sig by the new world's key to be whole.",
+  "cases": [
+    {
+      "expect": "ok",
+      "kind": "char-save",
+      "name": "save",
+      "record": {
+        "host_sig": "6453cb94363ac954e672f08d6a68717fb2019a2d6d5c3de0de83db99a838c5ecce246d6b108476124100d8e5ad48447bb2ca74d70e2659670820840f7c655104",
+        "kind": "char-save",
+        "player_sig": "e723907911518b96f0823287a6a1e5d207ea5d6942688af3811a02e7336a1820b878920c6d13cdbba8bfaeeb8f941281329e801ffecc1d290779c5be220b7e0c",
+        "save": {
+          "char": "cv4c6hd2mdycw2op",
+          "host": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+          "made": 1764300000,
+          "ns": "stock-335a",
+          "player": "a21a4482df1c0bb8e149a1cc840a8a7660c87ebfe1246a4298eb4566e6af00b4",
+          "prev": "",
+          "seq": 1,
+          "v": 1,
+          "who": {
+            "achievements": [],
+            "class": "stock-335a:class:11",
+            "gender": "female",
+            "items": [
+              {
+                "at": "worn",
+                "id": "stock-335a:item:25",
+                "n": 1
+              }
+            ],
+            "level": 20,
+            "looks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "money": 0,
+            "name": "Tamsin",
+            "played": 36000,
+            "quests": {
+              "active": [
+                "stock-335a:quest:300"
+              ],
+              "done": [
+                "stock-335a:quest:7"
+              ]
+            },
+            "race": "stock-335a:race:4",
+            "raids": [],
+            "rep": [
+              {
+                "flags": 17,
+                "id": "stock-335a:faction:72",
+                "standing": 3000
+              }
+            ],
+            "skills": [
+              {
+                "id": "stock-335a:skill:43",
+                "max": 350,
+                "value": 350
+              },
+              {
+                "id": "stock-335a:skill:171",
+                "max": 375,
+                "value": 300
+              }
+            ],
+            "spells": [
+              "stock-335a:spell:133",
+              "stock-335a:spell:2054"
+            ],
+            "xp": 100
+          },
+          "world": "ni4ahvpqlgicuhdn"
+        }
+      }
+    },
+    {
+      "expect": "refused",
+      "kind": "char-away",
+      "name": "away-tampered-tier",
+      "record": {
+        "away": {
+          "char": "cv4c6hd2mdycw2op",
+          "home": "ni4ahvpqlgicuhdn",
+          "host": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "made": 1764300100,
+          "player": "a21a4482df1c0bb8e149a1cc840a8a7660c87ebfe1246a4298eb4566e6af00b4",
+          "save": "128baf86d6961e836206cd6db943eda0b212639a9e95d1feb11058eb4f7ccbdd",
+          "seq": 1,
+          "tier": "full",
+          "to": "wyxim75c6m5p4ywv",
+          "v": 1,
+          "visitor": "1ac058bc0f90f392dc27939cf14e62638f0bbd1ad5120e3c71aa852b4b14cc9f"
+        },
+        "kind": "char-away",
+        "player_sig": "081e869da332149123517bf2506c306acf156405320882be0b04db68f50467ae54ba6874aa58271035fb83d82c218aed2aefe68abf7ba0cc1217d769ffaef10f",
+        "visitor_sig": "e028e41c026c6f67ad199be14c2fa2724b53881750d1a3aba4383a6f6441c23171bfc6607c53be34a09ed0fb4f805577fb97676b5a63cf756938c70cfbf6f701"
+      }
+    },
+    {
+      "expect": "ok",
+      "kind": "char-away",
+      "name": "away",
+      "record": {
+        "away": {
+          "char": "cv4c6hd2mdycw2op",
+          "home": "ni4ahvpqlgicuhdn",
+          "host": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "made": 1764300100,
+          "player": "a21a4482df1c0bb8e149a1cc840a8a7660c87ebfe1246a4298eb4566e6af00b4",
+          "save": "128baf86d6961e836206cd6db943eda0b212639a9e95d1feb11058eb4f7ccbdd",
+          "seq": 1,
+          "tier": "adventure",
+          "to": "wyxim75c6m5p4ywv",
+          "v": 1,
+          "visitor": "1ac058bc0f90f392dc27939cf14e62638f0bbd1ad5120e3c71aa852b4b14cc9f"
+        },
+        "kind": "char-away",
+        "player_sig": "081e869da332149123517bf2506c306acf156405320882be0b04db68f50467ae54ba6874aa58271035fb83d82c218aed2aefe68abf7ba0cc1217d769ffaef10f",
+        "visitor_sig": "e028e41c026c6f67ad199be14c2fa2724b53881750d1a3aba4383a6f6441c23171bfc6607c53be34a09ed0fb4f805577fb97676b5a63cf756938c70cfbf6f701"
+      }
+    },
+    {
+      "expect": "ok",
+      "kind": "char-checkpoint",
+      "name": "checkpoint-0",
+      "record": {
+        "checkpoint": {
+          "away": "7c2451e65c76049ddea0f8264ee6428d3b47a5c6cf05662b2000ed8e6e0adec6",
+          "char": "cv4c6hd2mdycw2op",
+          "host": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "made": 1764300200,
+          "n": 0,
+          "prev": "7c2451e65c76049ddea0f8264ee6428d3b47a5c6cf05662b2000ed8e6e0adec6",
+          "v": 1,
+          "who": {
+            "achievements": [],
+            "class": "stock-335a:class:11",
+            "gender": "female",
+            "items": [
+              {
+                "at": "worn",
+                "id": "stock-335a:item:25",
+                "n": 1
+              }
+            ],
+            "level": 20,
+            "looks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "money": 0,
+            "name": "Tamsin",
+            "played": 36000,
+            "quests": {
+              "active": [
+                "stock-335a:quest:300"
+              ],
+              "done": [
+                "stock-335a:quest:7"
+              ]
+            },
+            "race": "stock-335a:race:4",
+            "raids": [],
+            "rep": [
+              {
+                "flags": 17,
+                "id": "stock-335a:faction:72",
+                "standing": 3000
+              }
+            ],
+            "skills": [
+              {
+                "id": "stock-335a:skill:43",
+                "max": 350,
+                "value": 350
+              },
+              {
+                "id": "stock-335a:skill:171",
+                "max": 375,
+                "value": 300
+              }
+            ],
+            "spells": [
+              "stock-335a:spell:133",
+              "stock-335a:spell:2054"
+            ],
+            "xp": 100
+          },
+          "world": "wyxim75c6m5p4ywv"
+        },
+        "host_sig": "9933949417d6f925896b539a789f719fb1e216176f3d133848bcf44c862a2cdbf0d6a22df30621541924822a2ec61a27125a6fc746ac6c1185f9cbaaae01070b",
+        "kind": "char-checkpoint"
+      }
+    },
+    {
+      "expect": "ok",
+      "kind": "char-checkpoint",
+      "name": "checkpoint-1",
+      "record": {
+        "checkpoint": {
+          "away": "7c2451e65c76049ddea0f8264ee6428d3b47a5c6cf05662b2000ed8e6e0adec6",
+          "char": "cv4c6hd2mdycw2op",
+          "host": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "made": 1764300600,
+          "n": 1,
+          "prev": "8d1ed7ab1b20b9b1cd61a89b19e62fa95aaf2e37e24930244ace6c7d58c63b63",
+          "v": 1,
+          "who": {
+            "achievements": [
+              {
+                "date": 1764300500,
+                "id": "stock-335a:achievement:6"
+              }
+            ],
+            "class": "stock-335a:class:11",
+            "gender": "female",
+            "items": [
+              {
+                "at": "worn",
+                "id": "stock-335a:item:25",
+                "n": 1
+              }
+            ],
+            "level": 21,
+            "looks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "money": 0,
+            "name": "Tamsin",
+            "played": 36000,
+            "quests": {
+              "active": [
+                "stock-335a:quest:300"
+              ],
+              "done": [
+                "stock-335a:quest:7",
+                "stock-335a:quest:8"
+              ]
+            },
+            "race": "stock-335a:race:4",
+            "raids": [],
+            "rep": [
+              {
+                "flags": 17,
+                "id": "stock-335a:faction:72",
+                "standing": 3000
+              }
+            ],
+            "skills": [
+              {
+                "id": "stock-335a:skill:43",
+                "max": 350,
+                "value": 350
+              },
+              {
+                "id": "stock-335a:skill:171",
+                "max": 375,
+                "value": 300
+              }
+            ],
+            "spells": [
+              "stock-335a:spell:133",
+              "stock-335a:spell:2054"
+            ],
+            "xp": 100
+          },
+          "world": "wyxim75c6m5p4ywv"
+        },
+        "host_sig": "46c326f773214d850428791fd8b20cc9dc4ab49f617efbc53e27c717aa77d36fd4e161811f7fb9752bdd0f3d1ab4ea875cfcfcfbc7a449cc6c63d6d0b5888d00",
+        "kind": "char-checkpoint"
+      }
+    },
+    {
+      "expect": "refused",
+      "kind": "char-checkpoint",
+      "name": "checkpoint-by-another-world",
+      "record": {
+        "checkpoint": {
+          "away": "7c2451e65c76049ddea0f8264ee6428d3b47a5c6cf05662b2000ed8e6e0adec6",
+          "char": "cv4c6hd2mdycw2op",
+          "host": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+          "made": 1764300200,
+          "n": 0,
+          "prev": "7c2451e65c76049ddea0f8264ee6428d3b47a5c6cf05662b2000ed8e6e0adec6",
+          "v": 1,
+          "who": {
+            "achievements": [],
+            "class": "stock-335a:class:11",
+            "gender": "female",
+            "items": [
+              {
+                "at": "worn",
+                "id": "stock-335a:item:25",
+                "n": 1
+              }
+            ],
+            "level": 20,
+            "looks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "money": 0,
+            "name": "Tamsin",
+            "played": 36000,
+            "quests": {
+              "active": [
+                "stock-335a:quest:300"
+              ],
+              "done": [
+                "stock-335a:quest:7"
+              ]
+            },
+            "race": "stock-335a:race:4",
+            "raids": [],
+            "rep": [
+              {
+                "flags": 17,
+                "id": "stock-335a:faction:72",
+                "standing": 3000
+              }
+            ],
+            "skills": [
+              {
+                "id": "stock-335a:skill:43",
+                "max": 350,
+                "value": 350
+              },
+              {
+                "id": "stock-335a:skill:171",
+                "max": 375,
+                "value": 300
+              }
+            ],
+            "spells": [
+              "stock-335a:spell:133",
+              "stock-335a:spell:2054"
+            ],
+            "xp": 100
+          },
+          "world": "yw4ub3j7mxbzdfs5"
+        },
+        "host_sig": "91b48e30578715d4c647fe9519c596503ebedadfc12e4b30d046b29310fe437d3fff42d0bdcff420d2076b55ed41cdc4a719c7e365b6c35605cf71a80bee390a",
+        "kind": "char-checkpoint"
+      }
+    },
+    {
+      "expect": "ok",
+      "kind": "char-visit",
+      "name": "visit",
+      "record": {
+        "host_sig": "8f098a8acad3e60159d591ced6f3d7c33852df699c3404aee197265990609e0ed2ccd6d0b5ce4a97de621716042473fc3314422500d51c7df857cdd3da5b3f07",
+        "kind": "char-visit",
+        "visit": {
+          "away": "7c2451e65c76049ddea0f8264ee6428d3b47a5c6cf05662b2000ed8e6e0adec6",
+          "changes": {
+            "achievements": [
+              {
+                "date": 1764300500,
+                "id": "stock-335a:achievement:6"
+              }
+            ],
+            "level": {
+              "from": 20,
+              "to": 21,
+              "xp": 100
+            },
+            "quests": [
+              "stock-335a:quest:8"
+            ]
+          },
+          "char": "cv4c6hd2mdycw2op",
+          "ended": "home",
+          "host": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "made": 1764300700,
+          "n": 1,
+          "prev": "ad52254a202391f149b3b0ee888c6bb439efe16cb1935ba13a20449fb700d52b",
+          "start": "8d1ed7ab1b20b9b1cd61a89b19e62fa95aaf2e37e24930244ace6c7d58c63b63",
+          "tier": "adventure",
+          "v": 1,
+          "who": {
+            "achievements": [
+              {
+                "date": 1764300500,
+                "id": "stock-335a:achievement:6"
+              }
+            ],
+            "class": "stock-335a:class:11",
+            "gender": "female",
+            "items": [
+              {
+                "at": "worn",
+                "id": "stock-335a:item:25",
+                "n": 1
+              }
+            ],
+            "level": 21,
+            "looks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "money": 0,
+            "name": "Tamsin",
+            "played": 36000,
+            "quests": {
+              "active": [
+                "stock-335a:quest:300"
+              ],
+              "done": [
+                "stock-335a:quest:7",
+                "stock-335a:quest:8"
+              ]
+            },
+            "race": "stock-335a:race:4",
+            "raids": [],
+            "rep": [
+              {
+                "flags": 17,
+                "id": "stock-335a:faction:72",
+                "standing": 3000
+              }
+            ],
+            "skills": [
+              {
+                "id": "stock-335a:skill:43",
+                "max": 350,
+                "value": 350
+              },
+              {
+                "id": "stock-335a:skill:171",
+                "max": 375,
+                "value": 300
+              }
+            ],
+            "spells": [
+              "stock-335a:spell:133",
+              "stock-335a:spell:2054"
+            ],
+            "xp": 100
+          },
+          "world": "wyxim75c6m5p4ywv"
+        }
+      }
+    },
+    {
+      "expect": "refused",
+      "kind": "char-visit",
+      "name": "visit-tampered",
+      "record": {
+        "host_sig": "8f098a8acad3e60159d591ced6f3d7c33852df699c3404aee197265990609e0ed2ccd6d0b5ce4a97de621716042473fc3314422500d51c7df857cdd3da5b3f07",
+        "kind": "char-visit",
+        "visit": {
+          "away": "7c2451e65c76049ddea0f8264ee6428d3b47a5c6cf05662b2000ed8e6e0adec6",
+          "changes": {
+            "achievements": [
+              {
+                "date": 1764300500,
+                "id": "stock-335a:achievement:6"
+              }
+            ],
+            "level": {
+              "from": 20,
+              "to": 60,
+              "xp": 100
+            },
+            "quests": [
+              "stock-335a:quest:8"
+            ]
+          },
+          "char": "cv4c6hd2mdycw2op",
+          "ended": "home",
+          "host": "ed4928c628d1c2c6eae90338905995612959273a5c63f93636c14614ac8737d1",
+          "made": 1764300700,
+          "n": 1,
+          "prev": "ad52254a202391f149b3b0ee888c6bb439efe16cb1935ba13a20449fb700d52b",
+          "start": "8d1ed7ab1b20b9b1cd61a89b19e62fa95aaf2e37e24930244ace6c7d58c63b63",
+          "tier": "adventure",
+          "v": 1,
+          "who": {
+            "achievements": [
+              {
+                "date": 1764300500,
+                "id": "stock-335a:achievement:6"
+              }
+            ],
+            "class": "stock-335a:class:11",
+            "gender": "female",
+            "items": [
+              {
+                "at": "worn",
+                "id": "stock-335a:item:25",
+                "n": 1
+              }
+            ],
+            "level": 21,
+            "looks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "money": 0,
+            "name": "Tamsin",
+            "played": 36000,
+            "quests": {
+              "active": [
+                "stock-335a:quest:300"
+              ],
+              "done": [
+                "stock-335a:quest:7",
+                "stock-335a:quest:8"
+              ]
+            },
+            "race": "stock-335a:race:4",
+            "raids": [],
+            "rep": [
+              {
+                "flags": 17,
+                "id": "stock-335a:faction:72",
+                "standing": 3000
+              }
+            ],
+            "skills": [
+              {
+                "id": "stock-335a:skill:43",
+                "max": 350,
+                "value": 350
+              },
+              {
+                "id": "stock-335a:skill:171",
+                "max": 375,
+                "value": 300
+              }
+            ],
+            "spells": [
+              "stock-335a:spell:133",
+              "stock-335a:spell:2054"
+            ],
+            "xp": 100
+          },
+          "world": "wyxim75c6m5p4ywv"
+        }
+      }
+    },
+    {
+      "expect": "ok",
+      "kind": "char-moved",
+      "name": "moved",
+      "record": {
+        "host_sig": "e2d2c40b1a441d50e2e3bbfe1b027495fe8df9846a8f6e3d1d91b7bef8ce1d91416a10e41552846f875c9f164c9237fba15b5c958b27ffa89b40b2f20c419603",
+        "kind": "char-moved",
+        "moved": {
+          "char": "cv4c6hd2mdycw2op",
+          "home": "ni4ahvpqlgicuhdn",
+          "host": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+          "made": 1764300800,
+          "mover": "bfc2d6eb5a71edf69f6c6b174436acc8b5a4fb59461bc14cc89dc97eb0148c32",
+          "player": "a21a4482df1c0bb8e149a1cc840a8a7660c87ebfe1246a4298eb4566e6af00b4",
+          "save": "128baf86d6961e836206cd6db943eda0b212639a9e95d1feb11058eb4f7ccbdd",
+          "seq": 1,
+          "to": "yw4ub3j7mxbzdfs5",
+          "v": 1
+        },
+        "mover_sig": "623ea5b3d890aaed591bf9c58766c4a26065af61223dde46cb07b36d572a1e4ef0fe2e6cf798fa37f10d4d41b87eea21ede8d0d5af7ef16c6c9448d54ee31804",
+        "player_sig": "c9a31212b145174842428a107d2ee8ecd8ec668e857c706011cf14bd10a66d1a6e722b7952c8a42a3fc3e98087b0a5370656472f1f5e05160e40dbfad332830d"
+      }
+    },
+    {
+      "expect": "refused",
+      "kind": "char-moved",
+      "name": "moved-without-the-new-world",
+      "record": {
+        "host_sig": "",
+        "kind": "char-moved",
+        "moved": {
+          "char": "cv4c6hd2mdycw2op",
+          "home": "ni4ahvpqlgicuhdn",
+          "host": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+          "made": 1764300800,
+          "mover": "bfc2d6eb5a71edf69f6c6b174436acc8b5a4fb59461bc14cc89dc97eb0148c32",
+          "player": "a21a4482df1c0bb8e149a1cc840a8a7660c87ebfe1246a4298eb4566e6af00b4",
+          "save": "128baf86d6961e836206cd6db943eda0b212639a9e95d1feb11058eb4f7ccbdd",
+          "seq": 1,
+          "to": "yw4ub3j7mxbzdfs5",
+          "v": 1
+        },
+        "mover_sig": "623ea5b3d890aaed591bf9c58766c4a26065af61223dde46cb07b36d572a1e4ef0fe2e6cf798fa37f10d4d41b87eea21ede8d0d5af7ef16c6c9448d54ee31804",
+        "player_sig": "c9a31212b145174842428a107d2ee8ecd8ec668e857c706011cf14bd10a66d1a6e722b7952c8a42a3fc3e98087b0a5370656472f1f5e05160e40dbfad332830d"
+      }
+    }
+  ],
+  "format": "leyline-characters-v1-vectors",
+  "keys": {
+    "contexts": {
+      "char-away": "leyline-char-away-v1",
+      "char-checkpoint": "leyline-char-checkpoint-v1",
+      "char-moved": "leyline-char-moved-v1",
+      "char-save": "leyline-char-save-v1",
+      "char-visit": "leyline-char-visit-v1"
+    },
+    "home_world_seed_byte": 2,
+    "new_world_seed_byte": 4,
+    "root_seed_byte": 1,
+    "visit_world_seed_byte": 3
+  }
+}

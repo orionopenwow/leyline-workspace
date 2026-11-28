@@ -2970,6 +2970,104 @@ async fn chars_backup_settings(holders: Option<usize>, keep: Option<bool>) -> Re
     blocking(move || crate::host::charsave::set_settings(&settings::app_dir(), holders, keep)).await
 }
 
+// ---- visits to a friend's world, and moving there for good (host/visits.rs; ui/characters.js)
+
+fn visits_hub() -> Result<std::sync::Arc<crate::p2p::friendnet::Hub>, String> {
+    crate::p2p::friendnet::current().ok_or_else(|| "Turn your friends list on first (Friends page).".to_string())
+}
+
+/// Who is away, friends' worlds that take visitors, visitors on this PC's world, and this PC's rules for visitors.
+#[tauri::command]
+async fn visits_view() -> Result<crate::host::visits::View, String> {
+    blocking(|| Ok(crate::host::visits::view(&settings::app_dir()))).await
+}
+
+/// Ask friends which of their worlds take visitors (answers arrive by themselves).
+#[tauri::command]
+async fn visits_ask() -> Result<String, String> {
+    blocking(|| {
+        let h = visits_hub()?;
+        let n = crate::host::visits::ask_offers(&crate::host::charsave::HubLink(&h));
+        Ok(if n == 0 { "No friend could be asked right now.".to_string() } else { format!("Asked {n} friends which worlds take visitors.") })
+    })
+    .await
+}
+
+/// "Go": take a character to a friend's world (`move_for_good`: move it there).
+#[tauri::command]
+async fn visit_go(id: String, friend: String, realm: String, move_for_good: Option<bool>) -> Result<String, String> {
+    blocking(move || {
+        let app = settings::app_dir();
+        let h = visits_hub()?;
+        let env = crate::host::visits::LocalEnv::new(&app);
+        let link = crate::host::charsave::HubLink(&h);
+        let t = crate::host::visits::now_secs();
+        if move_for_good == Some(true) {
+            crate::host::visits::move_go(&app, &link, &env, &id, &friend, &realm, t)
+        } else {
+            crate::host::visits::visit_go(&app, &link, &env, &id, &friend, &realm, t)
+        }
+    })
+    .await
+}
+
+/// "Go home".
+#[tauri::command]
+async fn visit_home(id: String) -> Result<String, String> {
+    blocking(move || {
+        let app = settings::app_dir();
+        let h = visits_hub()?;
+        crate::host::visits::go_home(&app, &crate::host::charsave::HubLink(&h), &crate::host::visits::LocalEnv::new(&app), &id)
+    })
+    .await
+}
+
+/// "What came home" (or what the checkpoints prove, while the friend's world doesn't answer).
+#[tauri::command]
+async fn visit_review(id: String) -> Result<crate::host::visits::Review, String> {
+    blocking(move || {
+        let app = settings::app_dir();
+        crate::host::visits::review_now(&app, &crate::host::visits::LocalEnv::new(&app), &id)
+    })
+    .await
+}
+
+/// Accept what came home (the lines picked).
+#[tauri::command]
+async fn visit_accept(id: String, picks: Vec<String>) -> Result<String, String> {
+    blocking(move || {
+        let app = settings::app_dir();
+        let hub = crate::p2p::friendnet::current();
+        let link = hub.as_ref().map(|h| crate::host::charsave::HubLink(h));
+        crate::host::visits::accept(&app, &crate::host::visits::LocalEnv::new(&app), link.as_ref().map(|l| l as &dyn crate::host::charsave::FriendLink), &id, &picks, crate::host::visits::now_secs())
+    })
+    .await
+}
+
+#[tauri::command]
+async fn visit_dismiss(id: String) -> Result<(), String> {
+    blocking(move || crate::host::visits::dismiss(&settings::app_dir(), &id)).await
+}
+
+/// A world's rules for visitors: "Accept visitors' characters", the tier, newcomers.
+#[tauri::command]
+async fn visits_rule(kind: String, visitors: bool, tier: String, newcomers: bool) -> Result<(), String> {
+    let k = world_kind(&kind)?;
+    let tier = crate::host::visits::Tier::from_word(&tier).ok_or("[other] That isn't a visit tier.")?;
+    blocking(move || crate::host::visits::set_rule(&settings::app_dir(), k, crate::host::visits::WorldRule { visitors, tier, newcomers })).await
+}
+
+/// "Send home" on the list of visitors.
+#[tauri::command]
+async fn visits_send_home(id: String) -> Result<String, String> {
+    blocking(move || {
+        let app = settings::app_dir();
+        let h = visits_hub()?;
+        crate::host::visits::send_home(&app, &crate::host::visits::LocalEnv::new(&app), &crate::host::charsave::HubLink(&h), &id, crate::host::visits::now_secs())
+    })
+    .await
+}
+
 /// Invite a friend into a single player world while it runs (host/worldshare.rs): its own key on the Leyline relay
 /// (private, the tunnel Your Den uses: one at a time on this PC), the same network through the launcher's own
 /// forwarder, and one friend's login (a player, made over the world's console) in the link.
@@ -5561,6 +5659,15 @@ pub fn run() {
             local_characters,
             online_characters,
             chars_saves,
+            visits_view,
+            visits_ask,
+            visit_go,
+            visit_home,
+            visit_review,
+            visit_accept,
+            visit_dismiss,
+            visits_rule,
+            visits_send_home,
             chars_backup_now,
             chars_bring_preview,
             chars_bring,

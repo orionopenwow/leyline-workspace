@@ -107,6 +107,14 @@ pub fn key_way(offered: &Result<(), String>) -> Way {
     }
 }
 
+/// Your Den with no relay: an old tunnel's address (`<dens>/den-lite.public`) taken out, so Den Lite's friends'
+/// realm list names its own port on 127.0.0.1, which the friend's forwarder rewrites (p2p/linknet.rs `guest_start`).
+pub fn forget_relay_address(den_dir: &Path) {
+    if !relay_configured() {
+        let _ = std::fs::remove_file(den_dir.join("den-lite.public"));
+    }
+}
+
 // ------------------------------------------------------------------------------------------------ the era in a link
 
 /// The link with the first era's mark (`classic`), or as it is.

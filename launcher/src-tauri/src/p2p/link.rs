@@ -306,7 +306,7 @@ pub enum Header {
 
 /// A service name: `friend` (one sealed friend message), or `world:<realm id>:login|world` (a shared world's port).
 pub fn svc_ok(s: &str) -> bool {
-    if s == "friend" {
+    if s == "friend" || s == super::mailbox::SVC {
         return true;
     }
     let mut p = s.split(':');
@@ -837,7 +837,8 @@ pub fn guest_join(link: &str, realm_id: &str, secret: &str) -> Option<Result<(St
             l.learn_device(host, d);
         }
         let (rid, secret) = (realm_id.to_string(), secret.to_string());
-        Some(super::linknet::block(async move { super::linknet::guest_start(&l, host, &rid, &secret, crate::host::worldshare::Layout::Wrath).await }))
+        let layout = crate::host::coop::layout_of_link(link);
+        Some(super::linknet::block(async move { super::linknet::guest_start(&l, host, &rid, &secret, layout).await }))
     }
     #[cfg(not(all(feature = "link", desktop)))]
     {

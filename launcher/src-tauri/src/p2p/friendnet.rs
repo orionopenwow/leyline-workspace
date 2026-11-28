@@ -324,6 +324,11 @@ impl Hub {
                     Ok(()) => return Ok("held"),
                     Err(e) => tried.push(format!("with a friend: {e}")),
                 }
+                // no friend you share online: the blind mailbox of community relays (p2p/mailbox.rs)
+                match super::linknet::block(l.mailbox_post(&pk, &env)) {
+                    Ok(_) => return Ok("mailbox"),
+                    Err(e) => tried.push(format!("community mailbox: {e}")),
+                }
             }
         }
         if let Some(r) = mailbox.or(relay.map(String::from)).filter(|r| crate::realms::relay_ok(r)) {

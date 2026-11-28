@@ -191,7 +191,7 @@ Under **More ways to host** on the Host page:
 
 - **Game modes**: host a mode, fork it (a copy that is yours to change), or play it solo.
 - **Other rulesets and older game versions**: pick a ruleset yourself, including realms for other game versions.
-- **Put a server I already run on Leyline**: see [Keep your realm up 24/7](always-on.md) and [Bring your server](join-network.md).
+- **Put a server I already run on Leyline**: open a [Leyline door](bring-your-server.md) beside it (no relay needed), or see [Keep your realm up 24/7](always-on.md) and [Bring your server](join-network.md).
 
 ## Backups and updates
 

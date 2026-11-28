@@ -515,7 +515,7 @@ pub fn choose<'a>(rec: &'a Value, relays: &HashMap<String, Value>, rtt: &HashMap
     best.map(|(_, e)| e)
 }
 
-fn score(live: bool, players: u64, bots: u64) -> f64 {
+pub fn score(live: bool, players: u64, bots: u64) -> f64 {
     if !live {
         return 0.0;
     }
@@ -569,6 +569,8 @@ pub fn view(rec: &Value, ep: Option<&Value>, now: u64) -> Value {
     if keyed {
         v["beat"] = beat.clone();   // the verified heartbeat, for the Realms page's listed worlds (worldlist::from_doc)
     }
+    // a realm reached through its own door (an existing server's Leyline door, door.rs), not a relay
+    crate::door::patch_view(rec, ep, now, &mut v);
     v
 }
 

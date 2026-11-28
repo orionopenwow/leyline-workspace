@@ -16,7 +16,7 @@ Using the Leyline launcher? Its Host page does all of this in four steps: see [H
 
 Want a realm that stays up for good (a Vanilla+ realm on a spare PC or a small server), or already run a server and want it on the realm list? See [Keep your realm up 24/7](always-on.md): one command either way.
 
-Already run an AzerothCore or TrinityCore server and want Hero Key sign-in on it? See [Bring your server](join-network.md). Want to help carry other players' connections from your PC? See [Help carry the network](be-a-node.md).
+Already run an AzerothCore, TrinityCore or CMaNGOS server? Open a [Leyline door](bring-your-server.md) beside it: players' launchers make their logins there, no relay needed. (Hero Key sign-in through a relay: [Bring your server](join-network.md).) Want to help carry other players' connections from your PC? See [Help carry the network](be-a-node.md).
 
 ## What you need
 

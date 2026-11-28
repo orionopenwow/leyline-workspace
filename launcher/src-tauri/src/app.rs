@@ -855,6 +855,32 @@ async fn join_invite(core: State<'_, Core>, client: String, link: String) -> Res
     Ok(Joined { address, name, guest: None, way: String::new(), tried: Vec::new() })
 }
 
+/// Join a realm through its Leyline door (door.rs, docs/leyline/bring-your-server.md): the login agreement with the
+/// door (this Passport's world key for the realm), then the game points at the realm and signs in with the login the
+/// door made. `door` and `key` are the Realms page's `realm.door`; `address` is `realm.address` (host:login port).
+#[tauri::command]
+async fn door_join(core: State<'_, Core>, client: String, realm_id: String, door: String, key: String, address: String) -> Result<Joined, String> {
+    let profile = core.client(&client)?;
+    let (host, port) = door.rsplit_once(':').ok_or("That realm's door doesn't look right.")?;
+    let auth = address.rsplit_once(':').filter(|(h, _)| *h == host).and_then(|(_, p)| p.parse::<u16>().ok()).ok_or("That realm's door and address don't match.")?;
+    let d = crate::door::Door { realm_id, key: key.to_ascii_lowercase(), host: host.to_string(), port: port.parse().map_err(|_| "That realm's door doesn't look right.")?, auth_port: auth };
+    if !crate::door::host_ok(&d.host) || !crate::identity::peer_id_ok(&d.realm_id) {
+        return Err("That realm's door doesn't look right.".into());
+    }
+    let app = settings::app_dir();
+    let d2 = d.clone();
+    let c = blocking(move || crate::door::agree(&app, &d2)).await?;
+    let _ = crate::herokey::set_login(&profile.path, &c.account, None);
+    let s = crate::hybrid::Session { user: c.account.clone(), pass: c.password.clone(), realm: None, enter: false, pick: None, make: None };
+    let (message, hybrid) = point_and_play_with(&core, &client, &d.realmlist(), true, Some(s), false)?;
+    let (auto, why) = match hybrid {
+        Ok(()) => (true, String::new()),
+        Err(e) => (false, e),
+    };
+    let guest = GuestJoin { auto, account: c.account, password: if auto { String::new() } else { c.password }, why, message };
+    Ok(Joined { address: d.realmlist(), name: String::new(), guest: Some(guest), way: "door".into(), tried: Vec::new() })
+}
+
 /// What Invite friends made: the link to send (one friend, 24 hours) and the tunnel as it is now.
 #[derive(Serialize)]
 struct DenInvite {
@@ -5910,6 +5936,7 @@ pub fn run() {
             friends_door_join, // Join by Passport, no invite (host/coop.rs)
             world_friends_join,
             world_set_name,
+            door_join,
             back_to_official,
             restore_realmlist,
             catalog_listing,

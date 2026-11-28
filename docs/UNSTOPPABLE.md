@@ -36,6 +36,7 @@ a status line at the top, and never name the game, its maker or a client version
 | Character saves (`leyline-char-save-v1`, host + player signed, hash-chained), sealed backups on friends, witnesses (`leyline-char-witness-v1`), re-home between local worlds | `host/charsave.rs`, ui/characters.js, [leyline/characters.md](leyline/characters.md) | built; tested against fixture rows, not yet on a live world |
 | Worlds in three clicks: Host › template › Start, the prepared database copied, Boss Rush's maps copied, background readiness, step timings | `host/quickworld.rs`, `host/engine.rs` (`Step::Copy`, `begin_prepare`), `ui/worlds.js` | built (branch `feat-worlds`); Windows proof and phase 0 numbers to come |
 | One-click invite links (`leyline://join/lw1.…`, `https://leylinelauncher.com/j/#lw1.…`, signed by the peer key) | `host/invite.rs`, `deeplink.rs`, `ui/solo.js` `offerInvite`, `tools/site-static/build.py` `join_page` | built; joins through the same network today, far away needs phase 2 |
+| Doors: an existing server on the network with no change to its core (signed heartbeat with a `door` join method, Passport logins made through the server's own SOAP or remote console, sealed passwords, character saves signed by the realm key, DHT pointer), and the launcher's Join through a door | `hosting/kit/tools/door/`, `door.rs`, [leyline/bring-your-server.md](leyline/bring-your-server.md) | built (branch `feat-doors`); tested with fixture rows and fake consoles, and launcher to Python door end to end on one PC; never next to a live server |
 
 Everything below is to build.
 
@@ -368,6 +369,35 @@ otherwise, capped, only the chain's files (`p2p::share::tests::sharing_is_on_wit
 `node.browser.test.cjs` "Help share …"). A **fork kit** ([FORKING.md](FORKING.md)) lets anyone start their own
 copy with their own keys.
 
+## 6b. Open doors (phase 6)
+
+**Built (branch `feat-doors`, 28 Nov 2026):**
+
+- **The door** (`hosting/kit/tools/door/`, Python 3, stdlib + `cryptography` + `pymysql`): `python3 -m door init |
+  check | beat | run`. Every minute a realm record signed by the realm key (wunet.keys), with `record.door = {v, host,
+  port, auth_port}`, players and bots from the core's database (the agent's RNDBOT rule), written to
+  `out/snapshot.json` (`{"v": 1, "records": [...]}`), served to launchers (`LLD1 RECORD`), optionally pushed to mesh
+  nodes and put on the Mainline DHT as a pkarr pointer (`a=` the door, `h=`, `f=peer`; a small stdlib BEP 44 client).
+- **Passport logins at a door:** `LLD1` line protocol: challenge, a request signed by the player's world key
+  (`leyline-door-join-v1`), the account (`G` + 15, worldfriends `name_for`) made or reset through the core's console
+  (`account create` / `account set password`, SOAP urn:AC / urn:TC / urn:MaNGOS, or the remote console) with a random
+  password, sealed to the world key (identity.rs's box), the `leyline-login-v1` agreement countersigned and kept on
+  both sides. Limits per address and per day; `signups: closed` takes known keys only; a door that lost its list takes
+  the player's copy back.
+- **Character saves** for re-homing (`LLD1 SAVES`): charsave.rs's queries, numbers and `who` document, signed by the
+  realm key as host (AzerothCore and TrinityCore; CMaNGOS not yet).
+- **Launcher** (`door.rs`): reads the door method, shows the realm live at `host:auth_port` (mesh `view`), Realms
+  page Play calls `door_join` (agreement, then the game signed in by the hybrid login, or the login shown to type).
+- **Spec:** COMMONHOLD-V1.md is now a v1 draft of every record the launcher uses, with the vector files listed; a
+  second reader in Python passes the Passport vectors.
+- **Tested:** `hosting/tests/test_door.py` (27), `door::tests` (5, incl. the Python door's vectors and the real
+  Python door joined by the Rust client), `launcher/tests/door.browser.test.cjs` (2).
+- **Not tested / not built:** a run next to a live AzerothCore, TrinityCore or CMaNGOS server (the gate); the DHT
+  pointer on the real DHT; CMaNGOS character saves; re-homing a door save into another world (the save is made and
+  checked, the move isn't wired); a door realm found by DHT alone (the launcher reads `f=https` pointers, but asking a
+  door by `a=` with `LLD1 RECORD` (`door::fetch_record`) is not called by the mesh sources yet); another launcher
+  reading our records (the Python door is the second implementation so far).
+
 ## 7. Record types
 
 All Ed25519 over `context + "\n" + canonical JSON` (sorted keys, no spaces), as today.
@@ -381,9 +411,11 @@ All Ed25519 over `context + "\n" + canonical JSON` (sorted keys, no spaces), as 
 | Release log entries (releases) | release key | built, off |
 | `leyline-passport-device-v1`, `-device-revoke-v1`, `-guardians-v1`, `-rotate-v1`, `-veto-v1`, `-herokey-v1` | root key / 2 guardians | built (`passport.rs`, vectors `p2p/passport-v1-vectors.json`) |
 | `leyline-login-v1` (world key, realm, account, seq) | player's world key and host's realm key | built |
-| `save` (hash-chained) | player and host | to build |
-| `witness` | witness launcher | to build |
-| `invite` (key and world, no address) | host | to build |
+| `leyline-char-save-v1` (hash-chained) | player and host (a door: the realm key) | built |
+| `leyline-char-witness-v1` | the player | built |
+| `leyline-world-invite-v1` (`lw1`, key and world, no address) | host | built |
+| `leyline-door-join-v1`, `leyline-door-saves-v1`; realm heartbeat `record.door` | player's world key; realm key | built (vectors `p2p/door-v1-vectors.json`) |
+| `leyline-char-away-v1`, `-checkpoint-v1`, `-visit-v1`, `-moved-v1` (visits and moves, chained to the saves) | world and player keys | built (draft, vectors `p2p/characters-v1-vectors.json`) |
 | `wu-listing-heartbeat-v1` with `record.join` (a world listed from the launcher) | the world's realm key | built (`p2p/worldlist.rs`) |
 | `leyline-mesh-report-v1` (a player's report for the council) | the player's peer key | built, kept locally to send |
 
@@ -400,7 +432,7 @@ The names of the new contexts are fixed when each phase starts; each gets test v
 | 3 | Three-click worlds | Host › template › Start under a minute on a played PC |
 | 4 | Characters that survive | Host PC wiped; character re-homed to another world from the chain and a friend's backup |
 | 5 | Network with no centre | Our site and relays off for a week; nothing breaks |
-| 6 | Open doors | AzerothCore, TrinityCore and CMaNGOS adapters; Commonhold spec v1; another launcher reads our records |
+| 6 | Open doors (built on one PC, section 6b) | AzerothCore, TrinityCore and CMaNGOS adapters; Commonhold spec v1; another launcher reads our records |
 | 7 | Final review pass (Claude Fable) | Every page, record and claim checked |
 
 ### Chaos tests (run before each gate from phase 2 on)

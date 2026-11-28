@@ -58,6 +58,7 @@ Our own realm is Wrath Unleashed, the official realm, which gets our client addi
 <!-- if not be_a_node -->
 | Be a node: your PC helps carry the network | Built, not open yet (the owner turns it on) | [Help carry the network](be-a-node.md) |
 <!-- end if -->
+| Run a relay: friends who can't connect directly join through your PC | Built, tested on one PC; coming until the owner's two-home test | [Run a relay](run-a-relay.md) |
 | `wu-mod test` on a local test realm | Planned | [Mod format](mods.md#what-is-planned) |
 | Signed mod packages | Planned | [Mod format](mods.md#what-is-planned) |
 | Hopping between realms from the in-game list | Planned | [Hosting](hosting.md#the-realm-list) |

@@ -125,8 +125,23 @@ Friend requests and messages go direct, or wait sealed with a shared friend or i
   or a community relay (Be a node plus "Carry sealed connections for other players", within Be a node's caps).
   A second seal end to end (`leyline-link-seal-v1`: X25519 with both peer keys signing the transcript, then
   ChaCha20-Poly1305 frames) means the go-between sees only sealed bytes and can't stand in for either side.
-- **Relay card:** a `leyline-mesh-node-v1` record with host `<peer id>.link.invalid` and a `link` part; passed to
-  friends in presence. Not yet on the DHT or the mesh sources.
+- **Relay card (go-between):** a `leyline-mesh-node-v1` record with host `<peer id>.link.invalid` and a `link` part;
+  passed to friends in presence.
+- **Be a node › Carry players is a real relay (28 Nov, `feat-relays`):** iroh's own relay server (`iroh-relay`
+  1.5.0, feature `server`, MIT OR Apache-2.0) runs inside the launcher (`p2p/relaynode.rs`): plain HTTP on TCP 3340
+  (or a free port), no TLS, no QUIC address discovery. Caps are Be a node's: players at once at the door, and the
+  relay's bytes count into Be a node's daily MB (it rests at the cap). The router opens the TCP port (n0
+  `portmapper` 0.20.2, MIT OR Apache-2.0) only with "Allow my router to open a port"; or the player types a port
+  opened by hand; else the card says `reach: lan` and the page says plainly it can relay only for friends on its
+  network. Its card (`p2p/relays.rs`) is signed by the relay's **own random key** (`relay.key`; never the
+  Passport, never the device key), with the URL, the player's region setting (never geo-IP), caps, load and an
+  expiry (30 min, the mesh's relay TTL). Discovery with no shared key (pkarr allows one signer per key, so there is
+  no DHT "index"): friends' presence, gossip (a public card goes in the gossip store), the mirrors'
+  `mesh/snapshot.json` (old cards kept 14 days as keys to look up), and the DHT under each relay's own key (kind
+  `relay`: its current `host:port`). Choice: cost = round trip (HTTP `/ping`) x (1 + 2 x load), x0.5 a friend's,
+  x0.8 same region; typed helpers first, then the best 2 in iroh's RelayMap, refreshed every minute as cards
+  arrive. Settings › Network: Carry players (switch + cap + "carried N joins this week"), router port, Publish my
+  Passport pointer, region, Advanced (ways per friend, relays known, a hand-opened port, Copy my relay card).
 - **Wired in:** Invite a friend (single player, the original world) puts `~~key=` and `~~dev=` in the link and
   offers the world's two ports behind a knock from the invite's secret; Join tries the key after the same network
   and the host's own address, before the old relay, with a forwarder on 127.0.0.1 and the realm list rewrite
@@ -138,9 +153,15 @@ Friend requests and messages go direct, or wait sealed with a shared friend or i
   a go-between standing in), two launchers by key, three with a friend passing 100 KB both ways, a community relay,
   a held message delivered when the friend is back, a guest game reaching a world through 127.0.0.1 with the realm
   list rewritten, a device key that isn't the friend's refused. All on 127.0.0.1 in one process.
-- **Not tested:** two PCs on different home networks (the phase 2 gate, for the owner), hole punching (needs a
-  helper relay server; none is run by Leyline and none is in the tests), port mapping, the DHT lookup, IPv6, the
-  Settings › Network page, Leyline Solo (first-era) invites (not wired), Den invites (still the old relay or the
+- **Tested (relays):** `cargo test --features link p2p::relays p2p::relaynode p2p::linknet p2p::node`: card
+  sign/verify/expiry, the relay key, discovery merge (friends, gossip, mirrors, DHT refresh), choice, the door's
+  caps, relayed bytes in the day's cap; `a_players_relay_brings_two_launchers_together_with_no_address_known` (two
+  launchers that know only each other's device key and relay URL connect through the embedded relay, which counts
+  both joins and carries bytes), `the_relay_turns_launchers_away_over_its_cap`; `network.browser.test.cjs` (every
+  switch). All on 127.0.0.1 in one process.
+- **Not tested:** two PCs on different home networks (the phase 2 gate, for the owner; test 6 is the relay one),
+  hole punching through a player's relay across real NATs, port mapping (TCP for the relay, UDP for the endpoint), the DHT lookup and relay packets on the real DHT, IPv6,
+  Leyline Solo (first-era) invites (not wired), Den invites (still the old relay or the
   host's own address).
 
 Invite links carry the host's Passport key and world id, never an address, and open the launcher on Join
@@ -290,7 +311,7 @@ The names of the new contexts are fixed when each phase starts; each gets test v
 
 | Decision | Options | Notes |
 |---|---|---|
-| Hole punching | decided 27 Nov 2026: iroh, configured with no relays of its maker | Helpers are community-run `iroh-relay` servers named in signed relay cards; who runs the first ones is open |
+| Hole punching | decided 27 Nov 2026: iroh, configured with no relays of its maker | Helpers are community-run iroh relays named in signed relay cards: since 28 Nov any launcher with Be a node › Carry players runs one; the owner's PC is meant to be the first (owner test 6) |
 | Passport naming | "Passport" or another word | Player-facing; also the record names |
 | Hero Key retirement | one-time import window, then read-only, then gone | Date to set |
 | Guardians | default count; asked at first run or later | 2 of N fixed |

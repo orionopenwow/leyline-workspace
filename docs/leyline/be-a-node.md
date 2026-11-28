@@ -41,6 +41,11 @@ The card says what it is doing and how much it has shared today and in all.
 It shows **Not open yet** until it opens for everyone at once. The Leyline team can stop every node at once; yours
 then stops within half an hour and starts again by itself when they turn it back on.
 
+## Carry players (a relay for friends who can't connect directly)
+
+**Settings › Network › Be a node › Carry players** makes this PC a relay any launcher can use while Be a node runs,
+within this card's caps (players at once, MB a day). See [Run a relay](run-a-relay.md).
+
 ## Advanced: carry players
 
 Leyline's relays pass players' game connections to the realms they play on. You can help carry that load from your own PC.

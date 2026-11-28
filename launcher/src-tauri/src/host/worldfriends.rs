@@ -203,6 +203,9 @@ pub struct Passport {
     pub v2: bool,
     pub rec: Option<serde_json::Value>,
     pub rot: Option<serde_json::Value>,
+    /// The friend's reach record for this world (host/coop.rs): their Friends key, so the host can ask them to
+    /// countersign saves and let them in without an invite. Only for a host on their Friends list.
+    pub reach: Option<serde_json::Value>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -215,6 +218,9 @@ pub fn make_claim_with(peer: &Peer, realm_id: &str, secret: &str, chal: &str, ti
     }
     if let Some(r) = &p.rot {
         doc["rot"] = r.clone();
+    }
+    if let Some(r) = &p.reach {
+        doc["reach"] = r.clone();
     }
     seal(&claim_key(secret, realm_id), doc.to_string().as_bytes())
 }
@@ -231,6 +237,7 @@ struct ClaimDoc {
     old: Vec<String>,
     rec: serde_json::Value,
     rot: serde_json::Value,
+    reach: serde_json::Value,
 }
 
 /// A claim the host could read and whose signature holds. Its Debug never shows a password.
@@ -246,6 +253,7 @@ pub struct Opened {
     pub v: u32,
     pub rec: Option<serde_json::Value>,
     pub rot: Option<serde_json::Value>,
+    pub reach: Option<serde_json::Value>,
 }
 
 impl std::fmt::Debug for Opened {
@@ -273,7 +281,8 @@ pub fn open_claim(realm_id: &str, secret: &str, chal: &str, sealed: &str) -> Res
     let old = c.old.into_iter().filter(|u| ticket_ok(u)).take(4).collect();
     let rec = Some(c.rec).filter(|r| !r.is_null());
     let rot = Some(c.rot).filter(|r| !r.is_null());
-    Ok(Opened { peer: peer_id(&pk), key: hex(&pk), pass: c.pass, ticket: c.ticket, tpass: c.tpass, old, v: c.v, rec, rot })
+    let reach = Some(c.reach).filter(|r| !r.is_null());
+    Ok(Opened { peer: peer_id(&pk), key: hex(&pk), pass: c.pass, ticket: c.ticket, tpass: c.tpass, old, v: c.v, rec, rot, reach })
 }
 
 // ------------------------------------------------------------------------------------------------ the book
@@ -405,14 +414,15 @@ pub fn admit(b: &mut Book, realm_id: &str, o: &Opened, t: u64) -> Result<Granted
     admit_as(b, realm_id, o, t, false)
 }
 
-/// [`admit`]; `public`: the claim came with the world's public code while it is listed (p2p/worldlist.rs), which
-/// lets a new identity in the way a fresh invite ticket does.
-pub fn admit_as(b: &mut Book, realm_id: &str, o: &Opened, t: u64, public: bool) -> Result<Granted, String> {
+/// [`admit`]; `open`: the claim needs no invite ticket, taken as a good one. Two ways in: the world's public code
+/// while it is listed (p2p/worldlist.rs), or a Friends friend joining without an invite where the host allows it
+/// (host/coop.rs `vouched`).
+pub fn admit_as(b: &mut Book, realm_id: &str, o: &Opened, t: u64, open: bool) -> Result<Granted, String> {
     passport_rekey(b, realm_id, o, t);
     let thash = sha_hex(o.tpass.as_bytes());
     let ti = if o.ticket.is_empty() { None } else { b.tickets.iter().position(|k| k.user == o.ticket && k.hash == thash) };
     let ticket_good = ti.is_some_and(|i| b.tickets[i].expires > t && (b.tickets[i].by.is_empty() || b.tickets[i].by == o.peer));
-    let good = ticket_good || public;
+    let good = ticket_good || open;
     let g = if let Some(i) = b.friends.iter().position(|f| f.peer == o.peer) {
         let f = &mut b.friends[i];
         if !(good || f.trusted || f.enabled) {
@@ -586,7 +596,13 @@ pub fn handle_full(w: &World, chal: &str, sealed: &str) -> Result<(String, Optio
     let _g = BOOK_LOCK.lock().map_err(|_| "busy")?;
     let mut b = load(&w.share);
     fold(&mut b, &(w.with_chars)().unwrap_or_default(), now());
-    let g = admit_as(&mut b, &w.realm_id, &o, now(), public)?;
+    // a Passport friend's reach record (host/coop.rs): kept for countersigning, and a Friends friend may come in
+    // without an invite where this world allows it
+    let vouched = o.v == 2 && crate::host::coop::vouched(&w.share, &w.realm_id, &o.key, o.reach.as_ref());
+    let g = admit_as(&mut b, &w.realm_id, &o, now(), public || vouched)?;
+    if let Some(r) = o.reach.as_ref().filter(|_| o.v == 2) {
+        let _ = crate::host::coop::keep_reach(&w.share, &w.realm_id, &o.key, r);
+    }
     let lines = if g.create { create_lines(w.era, &g.user, &o.pass)? } else { vec![password_line(&g.user, &o.pass)?] };
     for (i, l) in lines.iter().enumerate() {
         if let Err(e) = run(w, l) {
@@ -1350,13 +1366,53 @@ mod tests {
         assert!(keep.is_none());
         let rec_now = pp::login_book(&pp::host_logins_path(d.path())).get(&wk.public_hex()).cloned().unwrap();
         assert!(claim_at_passport(&at, &wk, &rid, SECRET, None, &[], &v2).is_err(), "without the record: a stranger now");
-        let back = Passport { v2: true, rec: Some(rec_now), rot: None };
+        let back = Passport { v2: true, rec: Some(rec_now), rot: None, reach: None };
         let (u3, _, _) = claim_at_passport(&at, &wk, &rid, SECRET, None, &[], &back).unwrap();
         assert_eq!(u3, u, "the same account, from the player's copy");
         // a record for another key doesn't let a stranger in
         let other = pp::world_identity(&peer(42), &rid);
         assert!(claim_at_passport(&at, &other, &rid, SECRET, None, &[], &back).is_err());
         front.stop.store(true, Ordering::Relaxed);
+    }
+
+    #[test]
+    fn a_reach_record_rides_in_the_claim_and_a_friend_comes_in_without_an_invite_only_when_vouched() {
+        use crate::host::coop;
+        use crate::passport as pp;
+        let d = tempfile::tempdir().unwrap();
+        let log = Arc::new(Mutex::new(Vec::new()));
+        let realm_seed = [34u8; 32];
+        std::fs::create_dir_all(d.path().join("state")).unwrap();
+        std::fs::write(crate::host::litenet::key_path(d.path()), hex(&realm_seed) + "\n").unwrap();
+        let rid = Peer::from_seed(realm_seed).unwrap().peer_id;
+        let mut w = world(d.path(), log.clone());
+        w.realm_id = rid.clone();
+        add_ticket(d.path(), "GTICKET234", "TPASS2345678", now()).unwrap();
+        let front = spawn_front(1, w.clone()).unwrap();
+        let at = format!("127.0.0.1:{}", front.port);
+        // with an invite: the host keeps the reach record, so it knows whom to ask to countersign
+        let root = peer(50);
+        let wk = pp::world_identity(&root, &rid);
+        let p = Passport { v2: true, reach: Some(coop::make_reach(&root, &rid)), ..Default::default() };
+        claim_at_passport(&at, &wk, &rid, SECRET, Some(("GTICKET234", "TPASS2345678")), &[], &p).unwrap();
+        assert_eq!(coop::reach_root(d.path(), &rid, &wk.public_hex()), Some(root.public_hex()));
+        // without an invite: no friends list running here, so nobody is vouched for and a newcomer is refused
+        let s = peer(51);
+        let swk = pp::world_identity(&s, &rid);
+        let sp = Passport { v2: true, reach: Some(coop::make_reach(&s, &rid)), ..Default::default() };
+        assert!(claim_at_passport(&at, &swk, &rid, SECRET, None, &[], &sp).is_err(), "not vouched: refused");
+        assert!(!load(d.path()).friends.iter().any(|f| f.key == swk.public_hex()));
+        front.stop.store(true, Ordering::Relaxed);
+        // admit as the host does when the friends list vouches for them: in, with a lasting login of their own
+        let o = Opened { peer: swk.peer_id.clone(), key: swk.public_hex(), pass: "PASSWORD2345".into(), ticket: String::new(), tpass: String::new(), old: vec![], v: 2, rec: None, rot: None, reach: sp.reach.clone() };
+        let mut b = load(d.path());
+        assert!(admit(&mut b, &rid, &o, now()).is_err(), "no ticket, not vouched");
+        let sk = s.public_hex();
+        let vouched = coop::vouched_with(d.path(), &rid, &o.key, o.reach.as_ref(), false, &|k: &str| k == sk);
+        assert!(vouched);
+        let g = admit_as(&mut b, &rid, &o, now(), vouched).unwrap();
+        assert_eq!(g.user, name_for(&rid, &swk.peer_id));
+        assert!(g.create);
     }
 
     #[test]
@@ -1373,7 +1429,7 @@ mod tests {
         let (o, n) = (old.public_hex(), new.public_hex());
         let one = pp::rotation_bundle(&gl, &n, &[pp::approve_rotation(&g1, &o, &n, t), pp::approve_rotation(&g2, &o, &n, t)]).unwrap();
         let with = |rot: Option<Value>| {
-            let p = Passport { v2: false, rec: None, rot };
+            let p = Passport { v2: false, rec: None, rot, reach: None };
             let s = make_claim_with(&new, RID, SECRET, "bb", None, "PASSWORD2345", &[], &p).unwrap();
             open_claim(RID, SECRET, "bb", &s).unwrap()
         };

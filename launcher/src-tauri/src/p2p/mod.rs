@@ -44,6 +44,7 @@ pub mod gossip;
 pub mod link;
 #[cfg(all(feature = "link", desktop))]
 pub mod linknet;
+pub mod mailbox; // the blind mailbox of a community relay: sealed boxes for offline friends (p2p/mailbox.rs)
 pub mod magnet;
 pub mod mesh;
 pub mod nat;

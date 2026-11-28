@@ -9,6 +9,8 @@
 //     Favourites, groups Requests, Online, Offline, Near you, a search, sort by name or last seen, a star per friend,
 //     the kit's keys (Enter on a row: Join their invite, else Invite; on a request: Accept; near: Add):
 //       - friends: what they play (if they share it), Invite to my world, Join their invite, Remove (asks on the row);
+//       - Join by Passport: a friend playing a world they let friends join (presence's door, host/coop.rs) shows Join;
+//         one click picks the game folder and joins (friends_door_join, then join_invite: the lasting-login handshake);
 //       - requests to you (Accept / Decline) and yours (Cancel);
 //       - people near you (on this network, showing their name) with Add;
 //   * your profile: name, status, sharing what you play, how you're seen on this network, the relay mailbox.
@@ -27,7 +29,7 @@
   };
   const btn = (label, cls, on) => { const b = mk("button", cls || "btn small", label); b.type = "button"; if (on) b.addEventListener("click", on); return b; };
   const WORLDS = [["single", "Single player"], ["vanilla", "Original world"]];
-  const WAYS = { lan: "on your network", direct: "straight to their PC", relay: "through the Leyline relay's mailbox", waiting: "when you're both online", here: "here" };
+  const WAYS = { lan: "on your network", direct: "straight to their PC", relay: "through the Leyline relay's mailbox", link: "by their key", held: "with a friend you share, until they're back", mailbox: "to a community relay's mailbox, until they're back", waiting: "when you're both online", here: "here" };
 
   function ago(ts) {
     if (!ts) return "not seen yet";
@@ -163,6 +165,24 @@
         else { try { await navigator.clipboard.writeText(link); } catch (_) { /* shown below */ } say("Their invite is copied: paste it under Realms › Got an invite link?", "ok"); }
       } catch (e) { say(oops(e), "bad"); }
     }
+    // Join by Passport, no invite (host/coop.rs door): one click, the game folder of the world's era picked here
+    async function doorJoin(f, b) {
+      if (b) b.disabled = true;
+      busy = f.peer_id;
+      say(`Joining ${label(f)}'s world…`);
+      try {
+        const st = await call("get_state");
+        const clients = (st && st.settings && st.settings.clients) || [];
+        const want = f.door && f.door.kind === "classic" ? "1.12.1" : "3.3.5a";
+        const c = clients.find((x) => x.id === st.settings.selected_client && x.build === want) || clients.find((x) => x.build === want);
+        if (!c) throw "Their world plays with your own game folder, the same version as theirs: add it under Game folders, then press Join again.";
+        const link = await call("friends_door_join", { peerId: f.peer_id });
+        const j = await call("join_invite", { client: c.id, link });
+        say((j && j.guest && j.guest.message) || `Joined ${label(f)}'s world.`, "ok");
+      } catch (e) { say(oops(e), "bad"); }
+      busy = "";
+      if (b) b.disabled = false;
+    }
     async function invite(f, kind, b) {
       if (b) b.disabled = true;
       say(`Inviting ${label(f)}…`);
@@ -214,6 +234,11 @@
         return row;
       }
       if (f.invite) acts.append(btn("Join", "btn small primary lf-join", () => join(f)));
+      else if (f.online && f.door) {
+        const j = btn("Join", "btn small primary lf-join lf-door", (ev) => doorJoin(f, ev.currentTarget));
+        j.title = `Join ${f.door.name || "their world"}: no invite needed, you're friends`;
+        acts.append(j);
+      }
       const pick = mk("select", "lf-world");
       pick.setAttribute("aria-label", `Which world to invite ${label(f)} to`);
       for (const [v, t] of WORLDS) { const o = mk("option", "", t); o.value = v; pick.append(o); }
@@ -292,6 +317,7 @@
         if (r.k === "friend") {
           if (ask === r.peer_id) return;
           if (r.invite) join(r);
+          else if (r.online && r.door) doorJoin(r, rowEl && rowEl.querySelector(".lf-door"));
           else invite(r, (rowEl && rowEl.querySelector(".lf-world") || {}).value || picked || runningKind, rowEl && rowEl.querySelector(".lf-invite"));
         } else if (r.k === "in") act(r.peer_id, "accept", `You and ${label(r)} are friends.`);
         else if (r.k === "near") askNear(r, rowEl && rowEl.querySelector(".lf-near-add"));

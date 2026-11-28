@@ -72,6 +72,13 @@ Showing a friend's world your signed line of saves, so their world makes your ch
 Play your character on a friend's world for a while, then go home. The visit is saved on its own, and your home
 save is untouched.
 
+## Friends' characters on your world
+
+When you host, your friends' characters on your world are saved by your launcher and signed by your world, then
+sent to that friend to sign as well. A friend who joined with their Passport is reached through the Friends list:
+when they join, their launcher tells your world (sealed, only if you are on their Friends list) which friend they
+are. Until they sign, your half of the save waits on your PC. Built and tested on one PC.
+
 ## What we keep
 
 Nothing. Saves live on your PC, on the host's PC and, sealed, on the friends you pick.

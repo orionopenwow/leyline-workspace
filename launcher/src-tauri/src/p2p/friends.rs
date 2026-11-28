@@ -969,6 +969,8 @@ impl Book {
                     "last_seen": f.last_seen,
                     "playing": p.filter(|_| online).and_then(|(b, _)| b["playing"].as_str()),
                     "open": p.filter(|_| online).map(|(b, _)| b["open"].clone()).filter(|o| o.is_object()),
+                    // a world they let friends join without an invite (host/coop.rs): its kind and name, never its secret
+                    "door": p.filter(|_| online).and_then(|(b, _)| crate::host::coop::door_view(&b["door"], now)),
                     "invite": invite,
                     "since": f.friendship["doc"]["ts"],
                 })
@@ -1313,6 +1315,34 @@ mod tests {
         let (l, dropped) = Book::load(d.path(), &a, NOW + 40);
         assert_eq!(dropped, 1);
         assert!(l.friends[0].invite.is_none() && l.friends[0].presence.is_some());
+    }
+
+    #[test]
+    fn a_friends_presence_carries_the_door_of_their_world_and_the_page_sees_no_secret() {
+        let (a, b, c) = (id(1), id(2), id(3));
+        let (mut ba, mut bb) = (Book { profile: named("Ari"), ..Default::default() }, Book { profile: named("Bo"), ..Default::default() });
+        befriend(&a, &mut ba, &b, &mut bb);
+        let realm_key = id(30);
+        let door = crate::host::coop::make_door(&realm_key, "single", "Greenvale", "ABCDEFGHJKLMNPQRSTUVWXYZ", &"ab".repeat(32), NOW + 20).unwrap();
+        let pres = make_msg(&b, &a.public_hex(), "presence", json!({"online": true, "playing": "Single player", "door": door}), NOW + 20).unwrap();
+        ba.receive(&a, &pres, Via::Lan, NOW + 20).unwrap();
+        let v = ba.view(&a, NOW + 30, &[], 600);
+        assert_eq!(v["friends"][0]["door"], json!({"kind": "single", "name": "Greenvale"}));
+        assert!(!v.to_string().contains("ABCDEFGHJKLMNPQRSTUVWXYZ"), "the knock never reaches the page");
+        // the friend's launcher reads the door from the presence kept, and builds the Join link from it
+        let kept = &ba.friends[0].presence.as_ref().unwrap()["msg"]["body"]["door"];
+        let d = crate::host::coop::check_door(kept, NOW + 30).unwrap();
+        assert_eq!(d.realm, realm_key.peer_id);
+        // offline, or a forged door: no Join
+        assert!(ba.view(&a, NOW + 2000, &[], 600)["friends"][0]["door"].is_null());
+        let mut forged = door.clone();
+        forged["doc"]["n"] = json!("Elsewhere");
+        let p2 = make_msg(&b, &a.public_hex(), "presence", json!({"online": true, "door": forged}), NOW + 40).unwrap();
+        ba.receive(&a, &p2, Via::Lan, NOW + 40).unwrap();
+        assert!(ba.view(&a, NOW + 41, &[], 600)["friends"][0]["door"].is_null());
+        // a stranger's presence with a door: ignored
+        let sp = make_msg(&c, &a.public_hex(), "presence", json!({"online": true, "door": door}), NOW + 50).unwrap();
+        assert_eq!(ba.receive(&a, &sp, Via::Lan, NOW + 50).unwrap(), Event::Ignored("not a friend"));
     }
 
     #[test]

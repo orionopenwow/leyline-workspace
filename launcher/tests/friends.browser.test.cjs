@@ -54,6 +54,9 @@ const FAKE = (o) => {
       case 'friends_invite': return 'relay';
       case 'friends_join': return 'https://relay.leylinelauncher.com/join/abcdefghijk2345a#SECRET~~G1.pw';
       case 'friends_profile': return null;
+      case 'get_state': return { settings: { selected_client: 'c1', clients: [{ id: 'c1', build: '3.3.5a' }, { id: 'c2', build: '1.12.1' }] } };
+      case 'friends_door_join': return 'https://relay.leylinelauncher.com/join/abcdefghijk2345a#ABCDEFGHJKLMNPQRSTUVWXYZ~~-~~lf1~~key=' + 'a'.repeat(64);
+      case 'join_invite': return { address: '127.0.0.1:3724', name: "Your friend's world", way: 'key', tried: [], guest: { auto: true, account: 'HERO1', password: '', why: '', message: 'Started: it signs in by itself.' } };
       default: throw 'unknown command ' + cmd;
     }
   } } };
@@ -415,4 +418,40 @@ test('screenshots: the remove question, an empty list, the phone', async () => {
     await themed(ph.page, { phone: true, width: 390 });
     await shot(ph.page, 'phone', '#auto .lf-list');
   } finally { await ph.browser.close(); }
+});
+
+test('Join by Passport: a friend playing a world open to friends shows Join, and one click joins', async () => {
+  const st = JSON.parse(JSON.stringify(STATE));
+  st.friends[1] = { ...st.friends[1], name: 'Cy', online: true, last_seen: NOW, playing: 'Leyline Solo', door: { kind: 'classic', name: 'First light' } };
+  const { browser, page, errors } = await open({ state: st });
+  try {
+    const row = page.locator('#auto .lf-friend[data-peer="cccccccccccccccc"]');
+    const join = row.locator('.lf-door');
+    await join.waitFor();
+    assert.match(await join.getAttribute('title'), /First light/);
+    await join.click();
+    await page.waitForFunction(() => window.__calls.some((c) => c[0] === 'join_invite'));
+    const calls = await page.evaluate(() => window.__calls.map((c) => c[0]));
+    const after = calls.slice(calls.indexOf('get_state'));
+    assert.deepEqual(after.filter((c) => ['get_state', 'friends_door_join', 'join_invite'].includes(c)), ['get_state', 'friends_door_join', 'join_invite'], 'one click: the folder, the door link, the join');
+    const ji = await page.evaluate(() => window.__calls.find((c) => c[0] === 'join_invite')[1]);
+    assert.equal(ji.client, 'c2', 'a first-era world joins with the first-era folder');
+    assert.match(ji.link, /~~key=/);
+    assert.ok(!(await page.locator('#auto').innerText()).includes('ABCDEFGHJKLMNPQRSTUVWXYZ'), 'the knock is never shown');
+    // a friend offline, or with no door: no such Join
+    assert.equal(await page.locator('#auto .lf-friend[data-peer="bbbbbbbbbbbbbbbb"] .lf-door').count(), 0);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});
+
+test('Join by Passport: a world the friend closed says so in plain words', async () => {
+  const st = JSON.parse(JSON.stringify(STATE));
+  st.friends[1] = { ...st.friends[1], name: 'Cy', online: true, last_seen: NOW, door: { kind: 'single', name: 'Greenvale' } };
+  const { browser, page } = await open({ state: st, fail: { friends_door_join: "Their world isn't open to friends right now: ask them for an invite." } });
+  try {
+    await page.locator('#auto .lf-friend[data-peer="cccccccccccccccc"] .lf-door').click();
+    await page.waitForFunction(() => /isn't open to friends/.test(document.body.innerText));
+    const calls = await page.evaluate(() => window.__calls.map((c) => c[0]));
+    assert.ok(!calls.includes('join_invite'));
+  } finally { await browser.close(); }
 });

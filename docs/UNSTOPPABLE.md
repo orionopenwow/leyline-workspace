@@ -108,6 +108,29 @@ Order of attempts, first that works wins:
 Friend requests and messages go direct, or wait sealed with a shared friend or in a community relay's blind mailbox
 (today's `mailbox.py` design, run by anyone).
 
+### Co-op from anywhere (feat-coop, 28 Nov 2026)
+
+Works today (built, automated tests on one PC; nothing between two homes yet):
+- **Your Den and Leyline Solo invites by key**: Den Lite's friends' listeners and Leyline Solo's login front are
+  offered by the host's device key, same network first, then by key; "Your own address" stays. Leyline Solo links
+  carry `era=classic` so the friend's forwarder rewrites the first era's realm list
+  (`p2p::linknet::tests::a_den_and_a_leyline_solo_invite_reach_the_host_by_key_through_127_0_0_1`,
+  `host::coop::tests::the_era_rides_in_the_link`).
+- **No relay wait**: with no relay configured the old tunnel is never started (`host::coop::tests::an_invite_never_waits_on_a_relay_that_isnt_there`).
+- **Countersigning for Passport world-key friends**: reach records (`host/coop.rs`) in the sealed claim; the host
+  asks that friend by Friends key and clears `pending.json` on a valid world-key signature
+  (`host::charsave::tests::a_world_key_friend_is_asked_by_their_friends_key_and_their_signature_clears_pending`,
+  `host::worldfriends::tests::a_reach_record_rides_in_the_claim_…`).
+- **World names on invites** (`wn`, only when the host named the world; `host::invite::tests::an_invite_shows_the_worlds_own_name_and_the_hosts`).
+- **Join by Passport, no invite**: a signed door in presence; refused for anyone not a Friends friend
+  (`p2p::friends::tests::a_friends_presence_carries_the_door_…`, `host::coop::tests::friends_join_without_an_invite_…`,
+  `friends.browser.test.cjs` "Join by Passport: …").
+- **Blind mailbox on community relays** (`p2p/mailbox.rs`, mounted as the `mailbox` service while Be a node carries
+  for the community; `p2p::mailbox::tests::*`, `p2p::linknet::tests::with_no_shared_friend_online_…`).
+
+Not built: host buttons for "Friends can join without an invite" and the world's name (commands only); the Den
+has no door (its guest logins are one per invite).
+
 ### What is built (27 Nov 2026)
 
 - **Transport:** iroh 1.5 (MIT OR Apache-2.0; parts derived from tailscale under BSD-3), `presets::Minimal`: no

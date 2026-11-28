@@ -589,6 +589,57 @@ impl Link {
         sent
     }
 
+    /// Community relays known now (verified relay cards).
+    pub fn community_keys(&self) -> Vec<[u8; 32]> {
+        self.community.lock().unwrap().clone()
+    }
+
+    /// A sealed message for `to` (offline, and no friend we share online to keep it) left in the blind mailbox of up
+    /// to [`super::mailbox::FAN_OUT`] community relays (p2p/mailbox.rs). How many took it.
+    pub async fn mailbox_post(&self, to: &[u8; 32], env: &Value) -> Result<usize, String> {
+        let relays = super::mailbox::pick(&self.community_keys(), &self.me.public_key, to);
+        if relays.is_empty() {
+            return Err("no community relay known".into());
+        }
+        let (mut n, mut tried) = (0, Vec::new());
+        for r in relays {
+            let res = async {
+                let (mut s, _) = self.dial(&r, super::mailbox::SVC, "", QUICK_TOTAL, false).await?;
+                super::mailbox::request(&mut s, &serde_json::json!({"op": "post", "env": env})).await
+            }
+            .await;
+            match res {
+                Ok(_) => n += 1,
+                Err(e) => tried.push(e),
+            }
+        }
+        if n == 0 {
+            return Err(format!("no community relay took it ({})", tried.join("; ")));
+        }
+        Ok(n)
+    }
+
+    /// This launcher's boxes from the community relays it knows (each asked until it has no more).
+    pub async fn mailbox_fetch(&self) -> Vec<Value> {
+        let me = self.me.public_key;
+        let mut out = Vec::new();
+        for r in super::mailbox::pick(&self.community_keys(), &me, &me) {
+            for _ in 0..8 {
+                let res = async {
+                    let (mut s, _) = self.dial(&r, super::mailbox::SVC, "", QUICK_TOTAL, false).await?;
+                    super::mailbox::request(&mut s, &serde_json::json!({"op": "fetch"})).await
+                }
+                .await;
+                let Ok(a) = res else { break };
+                out.extend(a["boxes"].as_array().into_iter().flatten().take(super::mailbox::PER_PEER).cloned());
+                if a["more"] != true {
+                    break;
+                }
+            }
+        }
+        out
+    }
+
     // -------------------------------------------------------------------------------------------- serving
 
     /// Offer a shared world's two ports to friends holding its invite.
@@ -651,6 +702,13 @@ impl Link {
     async fn serve(self: Arc<Self>, from: [u8; 32], mut s: Stream) -> Result<(), String> {
         let h: Header = serde_json::from_value(tokio::time::timeout(self.step_timeout, read_json(&mut s)).await.map_err(|_| "slow".to_string())??).map_err(|_| "not understood".to_string())?;
         match h {
+            // the blind mailbox (p2p/mailbox.rs), while Be a node carries for the community
+            Header::Svc { svc, .. } if svc == super::mailbox::SVC => {
+                let pre = if self.node_relay.load(Ordering::Relaxed) { Ok(()) } else { Err("this PC keeps no mailbox".to_string()) };
+                write_json(&mut s, &link::answer(&pre)).await?;
+                pre?;
+                tokio::time::timeout(self.step_timeout, super::mailbox::serve(super::mailbox::node(), from, &[], &mut s, now())).await.map_err(|_| "slow".to_string())?
+            }
             Header::Svc { svc, knock } => {
                 let pre = self.precheck(&svc, &knock);
                 write_json(&mut s, &link::answer(&pre.as_ref().map(|_| ()).map_err(Clone::clone))).await?;
@@ -1113,6 +1171,10 @@ pub fn start_for(hub: &Arc<super::friendnet::Hub>) -> Result<(), String> {
             let links = friends_links(&h3);
             refresh_relays(&l, links, &mut clock).await;
             l.deliver_held().await;
+            // boxes left for this PC in community relays' blind mailboxes (p2p/mailbox.rs)
+            for env in l.mailbox_fetch().await {
+                let _ = h3.take(&env, super::friends::Via::Mailbox, now());
+            }
         }
     });
     Ok(())
@@ -1589,8 +1651,136 @@ mod tests {
         }
     }
 
+    /// One guest forwarder per process (GUEST): the tests that start one take turns.
+    static ONE_GUEST: Mutex<()> = Mutex::new(());
+
+    /// A stand-in login server on 127.0.0.1: answers any bytes with one realm list naming `named`, in `classic` or the
+    /// later era's layout.
+    async fn realm_list_server(named: &'static str, classic: bool) -> u16 {
+        let srv = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let sp = srv.local_addr().unwrap().port();
+        tokio::spawn(async move {
+            while let Ok((mut c, _)) = srv.accept().await {
+                tokio::spawn(async move {
+                    let mut b = [0u8; 5];
+                    if c.read_exact(&mut b).await.is_ok() {
+                        let mut body = if classic { vec![0, 0, 0, 0, 1, 1, 0, 0, 0, 0] } else { vec![0, 0, 0, 0, 1, 0, 0, 0, 0] };
+                        body.extend(b"W\0");
+                        body.extend(named.as_bytes());
+                        body.push(0);
+                        body.extend(0.0f32.to_le_bytes());
+                        body.extend(if classic { vec![1, 1, 0] } else { vec![1, 1, 1, 0x10, 0x00] });
+                        if classic {
+                            body.extend(2u16.to_le_bytes());
+                        }
+                        let mut m = vec![0x10];
+                        m.extend((body.len() as u16).to_le_bytes());
+                        m.extend(body);
+                        let _ = c.write_all(&m).await;
+                    }
+                });
+            }
+        });
+        sp
+    }
+
+    /// The game's side through the guest forwarder: ask for the realm list, read it back as text.
+    async fn realm_list_via(addr: &str) -> String {
+        let mut game = tokio::net::TcpStream::connect(addr).await.unwrap();
+        game.write_all(&[0x10, 0, 0, 0, 0]).await.unwrap();
+        let mut got = vec![0u8; 3];
+        game.read_exact(&mut got).await.unwrap();
+        let n = u16::from_le_bytes([got[1], got[2]]) as usize;
+        let mut body = vec![0u8; n];
+        game.read_exact(&mut body).await.unwrap();
+        String::from_utf8_lossy(&body).to_string()
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_den_and_a_leyline_solo_invite_reach_the_host_by_key_through_127_0_0_1() {
+        use crate::host::{coop, litenet};
+        let _one = ONE_GUEST.lock().unwrap_or_else(|e| e.into_inner());
+        guest_stop();
+        // Your Den: Den Lite's friends' listeners (den-lite.remote); with no relay address written for it
+        // (coop::forget_relay_address), its realm list names its own port on 127.0.0.1
+        let d = tempfile::tempdir().unwrap();
+        std::fs::write(d.path().join("den-lite.public"), "203.0.113.9:8085\n").unwrap();
+        coop::forget_relay_address(d.path());
+        assert!(!d.path().join("den-lite.public").exists());
+        let den_login = realm_list_server("127.0.0.1:18085", false).await;
+        std::fs::write(d.path().join("den-lite.remote"), format!("{den_login} {den_login}\n")).unwrap();
+        let (host, _) = node(2, TestBook::default(), LinkSettings::default()).await;
+        let (guest, _) = node(1, TestBook::default(), LinkSettings::default()).await;
+        guest.add_lookup(table(&[&host]));
+        let (lp, wp) = litenet::remote_ports(d.path()).unwrap();
+        host.offer_world("kzdvvj2umnduyauf", "ABCDEFGHJKLMNPQRSTUVWXYZ", lp, wp);
+        // the Den's invite link with the host's keys (what den_invite now sends), as the friend's Join reads it
+        let link = litenet::invite_link(crate::realms::RELAY, "kzdvvj2umnduyauf", "ABCDEFGHJKLMNPQRSTUVWXYZ", Some(("GABCDE2345", "ABCDEFGH23456789")));
+        let link = link::with_key(&link, &identity::hex(&host.public_key()), &identity::hex(&host.device_key()));
+        assert_eq!(link::key_in(&link), Some(host.public_key()));
+        guest.learn_device(host.public_key(), link::device_in(&link).unwrap());
+        let (addr, way) = guest_start(&guest, host.public_key(), "kzdvvj2umnduyauf", "ABCDEFGHJKLMNPQRSTUVWXYZ", coop::layout_of_link(&link)).await.unwrap();
+        assert_eq!(way, Way::SameNetwork);
+        let wp_here = GUEST.lock().unwrap().as_ref().unwrap().world;
+        let text = realm_list_via(&addr).await;
+        assert!(text.contains(&format!("127.0.0.1:{wp_here}")) && !text.contains("18085"), "the Den's realm list names this PC's own port: {text}");
+        guest_stop();
+        // Leyline Solo: the first era's realm list, rewritten in its own layout (the link says so)
+        let solo_login = realm_list_server("127.0.0.1:8085", true).await;
+        host.offer_world("abcdefghijk2345a", "ABCDEFGHJKLMNPQRSTUVWXYZ", solo_login, solo_login);
+        let solo = coop::with_era(&litenet::invite_link(crate::realms::RELAY, "abcdefghijk2345a", "ABCDEFGHJKLMNPQRSTUVWXYZ", Some(("GABCDE2345", "ABCDEFGH23456789"))), true);
+        assert_eq!(coop::layout_of_link(&solo), crate::host::worldshare::Layout::Classic);
+        let (addr, _) = guest_start(&guest, host.public_key(), "abcdefghijk2345a", "ABCDEFGHJKLMNPQRSTUVWXYZ", coop::layout_of_link(&solo)).await.unwrap();
+        let wp_here = GUEST.lock().unwrap().as_ref().unwrap().world;
+        let text = realm_list_via(&addr).await;
+        assert!(text.contains(&format!("127.0.0.1:{wp_here}")), "the first era's realm list names this PC's own port: {text}");
+        guest_stop();
+        // the Den's sharing stopped: withdrawn, the key way refuses
+        host.withdraw_world("kzdvvj2umnduyauf");
+        assert!(guest.dial(&host.public_key(), "world:kzdvvj2umnduyauf:login", &link::knock("kzdvvj2umnduyauf", "ABCDEFGHJKLMNPQRSTUVWXYZ"), Duration::from_secs(10), false).await.err().unwrap().contains("isn't shared"));
+        host.ep.close().await;
+        guest.ep.close().await;
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn with_no_shared_friend_online_a_message_waits_in_a_community_relays_blind_mailbox() {
+        let (ka, kb) = (id(1).public_key, id(2).public_key);
+        // a and b share no friend; n is a stranger to both that carries for the community
+        let (a, _) = node(1, TestBook::default(), LinkSettings::default()).await;
+        let (n, _) = node(4, TestBook::default(), LinkSettings { community_relay: true, ..Default::default() }).await;
+        a.add_lookup(table(&[&n]));
+        a.set_community(vec![n.public_key()], vec![]);
+        let sealed = identity::seal(&kb, b"for b only").unwrap();
+        let env = json!({"v": 1, "to": id(2).peer_id, "box": identity::b32(&sealed)});
+        // b is offline and no friend can keep it; n's relay isn't running yet: refused
+        assert!(a.hold(&kb, &env).await.is_err());
+        assert!(a.mailbox_post(&kb, &env).await.unwrap_err().contains("keeps no mailbox"));
+        n.set_node_relay(true, 10 * 1024 * 1024, 4);
+        assert_eq!(a.mailbox_post(&kb, &env).await.unwrap(), 1);
+        // something that isn't a sealed envelope is refused by the mailbox itself
+        assert!(a.mailbox_post(&kb, &json!({"v": 1, "to": id(2).peer_id, "box": "x", "say": "hi"})).await.is_err());
+        // a stranger asking gets nothing; b comes back and gets it, once, and only b can open it
+        let (x, _) = node(9, TestBook::default(), LinkSettings::default()).await;
+        x.add_lookup(table(&[&n]));
+        x.set_community(vec![n.public_key()], vec![]);
+        assert!(x.mailbox_fetch().await.is_empty());
+        let (b, _) = node(2, TestBook::default(), LinkSettings::default()).await;
+        b.add_lookup(table(&[&n]));
+        b.set_community(vec![n.public_key()], vec![]);
+        let got = b.mailbox_fetch().await;
+        assert_eq!(got, vec![env.clone()]);
+        assert_eq!(id(2).open(&identity::unb32(got[0]["box"].as_str().unwrap()).unwrap()).unwrap(), b"for b only");
+        assert!(b.mailbox_fetch().await.is_empty(), "handed over once");
+        let _ = ka;
+        for l in [a, b, n, x] {
+            l.ep.close().await;
+        }
+    }
+
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_guest_game_reaches_the_hosts_world_through_127_0_0_1() {
+        let _one = ONE_GUEST.lock().unwrap_or_else(|e| e.into_inner());
+        guest_stop();
         // the host's stand-in login server: answers any bytes with a realm list naming 127.0.0.1:8085
         let srv = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let sp = srv.local_addr().unwrap().port();

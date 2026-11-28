@@ -148,6 +148,36 @@ pub fn host_name(app: &Path, me: &PeerIdentity, now: u64) -> String {
     crate::host::invite::clean_name(&n)
 }
 
+/// `<share>/world-name`: the name the host gave this world (shown on invites and to friends).
+pub const WORLD_NAME_FILE: &str = "world-name";
+
+/// The world's own name: the host's, else `usual` (the kind's name).
+pub fn world_name(share: &Path, usual: &str) -> String {
+    let n = std::fs::read_to_string(share.join(WORLD_NAME_FILE)).map(|t| crate::host::invite::clean_name(&t)).unwrap_or_default();
+    if n.is_empty() {
+        usual.to_string()
+    } else {
+        n
+    }
+}
+
+/// The name the host gave (none: ""), as an invite carries it.
+pub fn given_world_name(share: &Path) -> String {
+    std::fs::read_to_string(share.join(WORLD_NAME_FILE)).map(|t| crate::host::invite::clean_name(&t)).unwrap_or_default()
+}
+
+/// Name a world ("" takes the name off). The name as kept.
+pub fn set_world_name(share: &Path, name: &str) -> Result<String, String> {
+    let n = crate::host::invite::clean_name(name);
+    std::fs::create_dir_all(share).map_err(|e| e.to_string())?;
+    if n.is_empty() {
+        let _ = std::fs::remove_file(share.join(WORLD_NAME_FILE));
+    } else {
+        std::fs::write(share.join(WORLD_NAME_FILE), format!("{n}\n")).map_err(|e| e.to_string())?;
+    }
+    Ok(n)
+}
+
 // ------------------------------------------------------------------------------------------------ reach records
 
 fn hex64(v: Option<&Value>) -> Option<String> {
@@ -379,6 +409,18 @@ mod tests {
         let w = relay_way(&no_relay("abcdefghijk2345a"));
         assert!(!w.ok && w.line.contains("by your key"), "{}", w.line);
         assert!(key_way(&Ok(())).ok && !key_way(&Err("x".into())).ok);
+    }
+
+    #[test]
+    fn a_world_keeps_the_name_its_host_gave_it() {
+        let d = tempfile::tempdir().unwrap();
+        assert_eq!(world_name(d.path(), "Single player"), "Single player");
+        assert_eq!(given_world_name(d.path()), "");
+        assert_eq!(set_world_name(d.path(), "  Greenvale<b> ").unwrap(), "Greenvaleb");
+        assert_eq!(world_name(d.path(), "Single player"), "Greenvaleb");
+        assert_eq!(given_world_name(d.path()), "Greenvaleb");
+        set_world_name(d.path(), "").unwrap();
+        assert_eq!(world_name(d.path(), "Single player"), "Single player");
     }
 
     #[test]

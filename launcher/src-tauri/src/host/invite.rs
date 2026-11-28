@@ -12,7 +12,8 @@
 //!   {"v":1, "pk":<host public key, hex>, "w":<the world's realm id>, "k":<single|vanilla|bossrush>,
 //!    "n":<host's name or "">, "s":<the world's invite secret>, "c":<one-time code: USER.PASS>,
 //!    "l":<same-network hint ip:port, private addresses only, or absent>, "x":<expires, unix seconds>,
-//!    "d":<the host's Passport device key, hex: its connection key (p2p/linknet.rs), or absent>}
+//!    "d":<the host's Passport device key, hex: its connection key (p2p/linknet.rs), or absent>,
+//!    "wn":<the world's own name, when the host named it (host/coop.rs world_name), or absent>}
 //! ```
 //!
 //! `s` and `c` are what the lasting-login handshake already takes (host/worldfriends.rs): the claim's AEAD key comes
@@ -49,6 +50,8 @@ pub struct Invite {
     pub world: String,
     pub kind: String,
     pub name: String,
+    /// The world's own name, when the host gave it one ("" otherwise).
+    pub world_name: String,
     #[serde(skip)]
     pub secret: String,
     #[serde(skip)]
@@ -72,6 +75,8 @@ pub struct Make<'a> {
     pub lan: Option<&'a str>,
     /// The host's Passport device key (hex), when its connections run.
     pub device: Option<&'a str>,
+    /// The world's own name ("" or the kind's usual name: left out).
+    pub world_name: &'a str,
     pub now: u64,
 }
 
@@ -118,6 +123,10 @@ pub fn doc(m: &Make) -> Result<Value, String> {
     if let Some(k) = m.device.and_then(crate::identity::unhex32) {
         d.insert("d".into(), json!(crate::identity::hex(&k)));
     }
+    let wn = clean_name(m.world_name);
+    if !wn.is_empty() {
+        d.insert("wn".into(), json!(wn));
+    }
     d.insert("x".into(), json!(m.now + DAYS * 86_400));
     Ok(Value::Object(d))
 }
@@ -162,7 +171,7 @@ pub fn open(invite: &str, now: u64) -> Result<Invite, String> {
     let sig = crate::host::bossrush::un_b64url(sig).ok_or(BAD)?;
     let d: Value = serde_json::from_slice(&raw).map_err(|_| BAD.to_string())?;
     let o = d.as_object().ok_or(BAD)?;
-    let allowed = ["v", "pk", "w", "k", "n", "s", "c", "l", "x", "d"];
+    let allowed = ["v", "pk", "w", "k", "n", "s", "c", "l", "x", "d", "wn"];
     if o.keys().any(|k| !allowed.contains(&k.as_str())) || o.get("v") != Some(&json!(1)) {
         return Err("That invite is from a newer Leyline. Update Leyline, then open it again.".into());
     }
@@ -177,8 +186,8 @@ pub fn open(invite: &str, now: u64) -> Result<Invite, String> {
     if !crate::realms::realm_id_ok(world) || !KINDS.contains(&kind) || !secret_ok(secret) || !code_ok(code) || lan.as_deref().is_some_and(|l| !lan_ok(l)) {
         return Err(BAD.into());
     }
-    let name = s("n");
-    if clean_name(name) != name {
+    let (name, world_name) = (s("n"), s("wn"));
+    if clean_name(name) != name || clean_name(world_name) != world_name || o.get("wn").is_some_and(|w| !w.is_string() || world_name.is_empty()) {
         return Err(BAD.into());
     }
     let device = match o.get("d") {
@@ -195,6 +204,7 @@ pub fn open(invite: &str, now: u64) -> Result<Invite, String> {
         world: world.into(),
         kind: kind.into(),
         name: name.into(),
+        world_name: world_name.into(),
         secret: secret.into(),
         code: code.into(),
         lan,
@@ -218,9 +228,13 @@ impl Invite {
         }
     }
 
-    /// "Join Bo's world?" (the name the Friends list knows them by wins over the one in the link).
+    /// "Join Bo's world?", or with the world's own name "Join Greenvale with Bo?" (the name the Friends list knows
+    /// them by wins over the one in the link).
     pub fn title(&self, known: Option<&str>) -> String {
         let n = known.map(clean_name).filter(|n| !n.is_empty()).unwrap_or_else(|| self.name.clone());
+        if !self.world_name.is_empty() {
+            return if n.is_empty() { format!("Join {}?", self.world_name) } else { format!("Join {} with {n}?", self.world_name) };
+        }
         if n.is_empty() {
             "Join your friend's world?".into()
         } else {
@@ -264,6 +278,7 @@ mod tests {
             pass: "PASS1234WORD",
             lan: Some("192.168.1.20:3724"),
             device: None,
+            world_name: "",
             now: 1_000,
         }
     }
@@ -316,6 +331,21 @@ mod tests {
         assert!(open(&make(&me(7), &Make { device: Some(&root), ..m() }).unwrap(), 2_000).is_err());
         let o = open(&make(&me(7), &Make { device: Some("nope"), ..m() }).unwrap(), 2_000).unwrap();
         assert_eq!(o.device, None);
+    }
+
+    #[test]
+    fn an_invite_shows_the_worlds_own_name_and_the_hosts() {
+        let o = open(&make(&me(7), &Make { world_name: "  Greenvale  ", ..m() }).unwrap(), 2_000).unwrap();
+        assert_eq!(o.world_name, "Greenvale");
+        assert_eq!(o.title(None), "Join Greenvale with Bo?");
+        assert_eq!(o.title(Some("Bodil")), "Join Greenvale with Bodil?");
+        let o = open(&make(&me(7), &Make { world_name: "Greenvale", name: "", ..m() }).unwrap(), 2_000).unwrap();
+        assert_eq!(o.title(None), "Join Greenvale?");
+        // none given: as before, and the field isn't in the invite at all (older launchers open it)
+        let inv = make(&me(7), &m()).unwrap();
+        let body = crate::host::bossrush::un_b64url(inv.split('.').nth(1).unwrap()).unwrap();
+        assert!(!String::from_utf8_lossy(&body).contains("\"wn\""));
+        assert_eq!(open(&inv, 2_000).unwrap().title(None), "Join Bo's world?");
     }
 
     #[test]

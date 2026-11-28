@@ -138,6 +138,9 @@ pub struct Hub {
     pub state: Mutex<NetState>,
     /// What this player is playing now and the world they have open to friends (the launcher sets them).
     pub playing: Mutex<(Option<String>, Option<Value>)>,
+    /// The door of the world this player lets friends join without an invite (host/coop.rs `make_door`): sealed to
+    /// each friend inside presence, never on a card.
+    pub door: Mutex<Option<Value>>,
     /// An address of this PC that friends may use straight from the internet (only if the player shares one).
     pub direct: Mutex<Option<String>>,
     stop: AtomicBool,
@@ -159,6 +162,7 @@ impl Hub {
             limit: Mutex::new(Limiter::new(PER_MIN)),
             state: Mutex::new(NetState::default()),
             playing: Mutex::new((None, None)),
+            door: Mutex::new(None),
             direct: Mutex::new(None),
             stop: AtomicBool::new(false),
             gen: AtomicU64::new(0),
@@ -178,7 +182,16 @@ impl Hub {
     /// The world this player had open to friends closed (its sharing stopped): friends stop seeing it at once.
     /// True when it was the one shown.
     pub fn world_closed(&self, kind: &str) -> bool {
+        let mut door = self.door.lock().unwrap();
+        let had_door = door.as_ref().is_some_and(|d| d["doc"]["k"].as_str() == Some(kind));
+        if had_door {
+            *door = None;
+        }
+        drop(door);
         let mut p = self.playing.lock().unwrap();
+        if had_door && p.1.as_ref().and_then(|o| o["kind"].as_str()) != Some(kind) {
+            return true;
+        }
         if p.1.as_ref().and_then(|o| o["kind"].as_str()) != Some(kind) {
             return false;
         }
@@ -358,6 +371,10 @@ impl Hub {
             }
             if let Some(o) = open {
                 body["open"] = o;
+            }
+            // Join by Passport (host/coop.rs): the world friends may join without an invite
+            if let Some(d) = self.door.lock().unwrap().clone() {
+                body["door"] = d;
             }
         }
         if let Some(a) = self.direct.lock().unwrap().clone().filter(|_| online) {

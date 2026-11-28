@@ -231,7 +231,9 @@ Signed records from six sources, merged by the same rules (newest valid `seq`, e
 2. the Mainline DHT, via pkarr packets keyed by the publisher's key: **built** (`p2p/dht.rs`, resolving on by
    default; pointers under realm and Passport keys, never the device key). Publishing isn't wired to hosting yet;
 3. static mirrors: the site (`/mesh/snapshot.json`, **built**), the repo's raw file (**built**), a Codeberg copy
-   (placeholder);
+   (**built, waiting for the owner**: `tools/github-workflows/codeberg-mirror.yml` copies the repo, the release log
+   and the site when the repo has `CODEBERG_TOKEN`; green and skipped without it; docs/RESILIENCE.md step 6). Never
+   run against real Codeberg yet;
 4. community relays and nodes (cached peers' `/api/mesh/snapshot`, as before);
 5. the LAN: **built** (gossip to launchers on the same network);
 6. friends: **built** (gossip).
@@ -240,8 +242,16 @@ Realm records live 15 minutes, so mirrors rebuilt with the site carry mostly blo
 realms come from gossip and peers. Updates already come from GitHub, our mirrors and the release log's mirrors,
 the updater key deciding; friends now pass on the release log's newest entries too.
 
-**Blocks** need 2 of a 3-person council's signatures. **Spare signing keys** are held by trusted people, so a lost
-key or a lost owner doesn't end the project. A **fork kit** ([FORKING.md](FORKING.md)) lets anyone start their own
+**Blocks** need 2 of a 3-person council's signatures: the launcher (`p2p/mesh.rs`) and the Python relays and tools
+(`wunet/mesh.py`) apply the same rules, checked by one shared vector (`p2p/council-block-vector.json`;
+`mesh::tests::the_council_vector_is_read_the_same_way_here`, `hosting/tests/test_mesh_council.py`). No council keys
+are named yet, so none is valid today. **Spare signing keys** are held by trusted people, so a lost key or a lost
+owner doesn't end the project ([KEYS.md](KEYS.md)): a release signed with a spare updater key installs
+(`update::tests::a_release_signed_with_a_spare_key_installs_and_an_unknown_key_never_does`), and any PC can build
+and sign one ([BUILD-ANYWHERE.md](BUILD-ANYWHERE.md), `launcher/scripts/test_build_anywhere.py`). No spare is listed
+yet (TODO(owner)). **Sharing Leyline's own files** no longer waits for a site switch: on with Be a node, asked once
+otherwise, capped, only the chain's files (`p2p::share::tests::sharing_is_on_with_be_a_node_asked_once_otherwise_and_the_site_cant_switch_it`,
+`node.browser.test.cjs` "Help share …"). A **fork kit** ([FORKING.md](FORKING.md)) lets anyone start their own
 copy with their own keys.
 
 ## 7. Record types
@@ -278,6 +288,13 @@ The names of the new contexts are fixed when each phase starts; each gets test v
 | 7 | Final review pass (Claude Fable) | Every page, record and claim checked |
 
 ### Chaos tests (run before each gate from phase 2 on)
+
+**Automated (one process, fake web; CI step "site and relays off", `launcher/src-tauri/src/chaos.rs`):** realm list,
+updates, friends and joins with the site unreachable, GitHub unreachable, the DHT unreachable, every relay gone, and
+half of what arrives forged (all refused), plus a control with every place gone. Tests: `chaos::site_and_relays_off`,
+`the_site_unreachable`, `github_unreachable`, `the_dht_unreachable`, `every_relay_gone`,
+`half_the_records_forged_are_all_refused`, `with_every_place_gone_nothing_is_made_up`. These prove the fallbacks in
+the code, not the real internet: the list below still needs real PCs.
 
 - Our site down; GitHub down; DNS for our name gone.
 - No community relays at all; one hostile community relay (drops, delays, replays, forges).

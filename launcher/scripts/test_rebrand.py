@@ -63,8 +63,15 @@ class Rebrand(unittest.TestCase):
         self.assertNotIn('pub const REPO: &str = "orionopenwow/Leyline"', upd)
         mesh = self.read("launcher/src-tauri/src/p2p/mesh.rs")
         self.assertIn('pub const SEEDS: &[&str] = &["https://relay.starpath.example", "https://relay2.starpath.example"];', mesh)
+        # the site's addresses are built by the `site!` / `relay!` macros in addresses.rs (flags.rs:
+        # `crate::site!("/wrath/leyline/flags.json")`), so the fork's site lands there once
         flags = self.read("launcher/src-tauri/src/p2p/flags.rs")
-        self.assertIn('pub const URL: &str = "https://play.starpath.example/wrath/leyline/flags.json";', flags)
+        self.assertIn('pub const URL: &str = crate::site!("/wrath/leyline/flags.json");', flags)
+        addr = self.read("launcher/src-tauri/src/addresses.rs")
+        self.assertIn('concat!("https://play.starpath.example", $path)', addr)
+        self.assertIn('concat!("https://relay.starpath.example", $path)', addr)
+        self.assertIn('pub const SITE_HOST: &str = "play.starpath.example";', addr)
+        self.assertIn('pub const RELAY_HOST: &str = "relay.starpath.example";', addr)
         conf = json.loads(self.read("launcher/src-tauri/tauri.conf.json"))
         self.assertEqual((conf["productName"], conf["identifier"]), ("Starpath", "org.starpath.launcher"))
         self.assertEqual(conf["plugins"]["updater"]["pubkey"],

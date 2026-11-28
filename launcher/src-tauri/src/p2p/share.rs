@@ -8,9 +8,10 @@
 //! never a game client) and it is in this PC's plan; anything else in the folder is removed. Nothing a player
 //! drops, pastes or downloads for themselves is ever shared from here.
 //!
-//! Off three ways by default (`flags::share_allowed`): the site must offer it (the owner's switch for everyone),
-//! this PC must turn it on (Host > Advanced, "Help share Leyline's own files"), and the upload cap must be above
-//! zero. Turned off, the folder is emptied.
+//! Who shares (`flags::share_choice`; there is no server to be the owner's switch any more): on by default for a PC
+//! that turned on Be a node, offered once (the Host page asks) on every other PC, off when this PC says Off or sets an
+//! upload cap of 0. The upload is capped (this PC's cap, else `flags::SHARE_DEFAULT_KBPS`). Turned off, the folder
+//! is emptied. The site's file can't switch it either way.
 //!
 //! How: files come in through `transfer::fetch` (the mirrors the log names as web seeds, each piece and the whole
 //! file checked); each gets a `.torrent` made here with the same rules as the server's tools (single file, 256 KiB
@@ -244,14 +245,15 @@ pub fn run(app_dir: &Path) -> Status {
         return Status { on: true, notes: vec!["shared by Be a node".into()], engine: cfg!(torrent_engine), ..Default::default() };
     }
     let local = super::flags::load_local(app_dir);
-    let on = super::flags::share_allowed(&site, &local);
+    let on = super::flags::share_allowed(&local, super::node::load(app_dir).on);
+    let kbps = super::flags::share_upload_kbps(&local);
     let flags = super::flags::effective(&site, &local);
     let chain = crate::releaselog::trusted_key().map(|k| crate::releaselog::load(app_dir, k));
     let (st, seeds) = pass(app_dir, chain.as_ref(), on, &flags, &transfer::NoSwarm);
     #[cfg(torrent_engine)]
-    seeder::set(app_dir, seeds, flags.limits.seed_upload_kbps);
+    seeder::set(app_dir, seeds, kbps);
     #[cfg(not(torrent_engine))]
-    drop(seeds);
+    drop((seeds, kbps));
     RUNNING.store(false, Ordering::SeqCst);
     st
 }
@@ -531,16 +533,39 @@ mod tests {
     }
 
     #[test]
-    fn sharing_is_off_until_the_site_offers_it_and_this_pc_turns_it_on() {
-        use super::super::flags::{share_allowed, Limits, Local};
-        let site_on = Flags { share_own_files: true, ..Default::default() };
-        let mut local = Local::default();
-        assert!(!share_allowed(&Flags::default(), &local));
-        assert!(!share_allowed(&site_on, &local), "the site alone never starts it");
-        local.overrides.insert("share_own_files".into(), true);
-        assert!(!share_allowed(&site_on, &local), "needs an upload cap");
-        local.limits = Some(Limits { seed_upload_kbps: 256, seed_ratio_pct: 0, max_peers: 20 });
-        assert!(share_allowed(&site_on, &local));
-        assert!(!share_allowed(&Flags::default(), &local), "the owner's switch stops it everywhere");
+    fn sharing_is_on_with_be_a_node_asked_once_otherwise_and_the_site_cant_switch_it() {
+        use super::super::flags::{from_doc, share_allowed, share_choice, share_upload_kbps, set_local, set_local_limits, load_local, Limits, Local, ShareChoice, SHARE_DEFAULT_KBPS};
+        let local = Local::default();
+        assert_eq!(share_choice(&local, false), ShareChoice::Ask, "not answered, no node: asked once, off until then");
+        assert!(!share_allowed(&local, false));
+        assert_eq!(share_choice(&local, true), ShareChoice::On, "Be a node on: shares by default");
+        assert_eq!(share_upload_kbps(&local), SHARE_DEFAULT_KBPS, "with a cap even when this PC set none");
+        let d = tempfile::tempdir().unwrap();
+        set_local(d.path(), "share_own_files", Some(false)).unwrap();
+        assert_eq!(share_choice(&load_local(d.path()), true), ShareChoice::Off, "No thanks wins over Be a node");
+        set_local(d.path(), "share_own_files", Some(true)).unwrap();
+        assert!(share_allowed(&load_local(d.path()), false), "Yes: on without a node");
+        set_local_limits(d.path(), Some(Limits { seed_upload_kbps: 0, seed_ratio_pct: 0, max_peers: 20 })).unwrap();
+        assert_eq!(share_choice(&load_local(d.path()), true), ShareChoice::Off, "an upload cap of 0 is off");
+        set_local_limits(d.path(), Some(Limits { seed_upload_kbps: 64, seed_ratio_pct: 0, max_peers: 20 })).unwrap();
+        assert!(share_allowed(&load_local(d.path()), false));
+        assert_eq!(share_upload_kbps(&load_local(d.path())), 64, "this PC's own cap");
+        // the site's file can't turn it on or off (there is no server to be the switch)
+        let on_doc = super::super::flags::tests::doc(&[("share_own_files", true)]);
+        assert!(!from_doc(&on_doc).share_own_files, "the site's on is ignored");
+        assert_eq!(share_choice(&Local::default(), false), ShareChoice::Ask);
+    }
+
+    #[test]
+    fn the_refusal_list_still_holds_when_sharing_is_on_by_default() {
+        // Be a node on, nothing answered: on, and still only the log's files, never game data
+        let chain = log_with(&[("launcher", "Leyline_1.0.0_x64-setup.exe", b"installer")], "https://m.example.org/r/");
+        assert!(super::super::flags::share_allowed(&super::super::flags::Local::default(), true));
+        assert_eq!(plan(&chain, DISK_CAP).len(), 1);
+        for game in ["patch-enUS-4.MPQ", "Wow.exe", "common.MPQ"] {
+            assert!(checker::name_refusal(game).is_some(), "{game}: refused before anything is shared");
+            assert!(!allowed(&chain, game, &sha(b"installer")));
+        }
+        assert!(!allowed(&chain, "something-else.exe", &sha(b"installer")), "only what the log names");
     }
 }

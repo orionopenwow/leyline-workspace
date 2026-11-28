@@ -33,7 +33,7 @@ class Flags(unittest.TestCase):
     def test_same_hash_as_the_launcher(self):
         # launcher/src-tauri/src/p2p/flags.rs tests::site_file_is_hash_checked builds the same document.
         d = ln.make_doc({"torrent_downloads": True}, updated_at="2026-10-29T00:00:00Z")
-        self.assertEqual(d["sha256"], "aa43aa91be11289e70b85affa30075bf9e4b9a66f15c43b25b3601b5da857d00")
+        self.assertEqual(d["sha256"], "8a8f88034f649051a81dbd9553e253f0cc17e7934f6e888f09b6d587374d8421")
 
     def test_writer(self):
         doc = ln.write_flags(self.p, {"torrent_downloads": True}, by="Admin<script>")

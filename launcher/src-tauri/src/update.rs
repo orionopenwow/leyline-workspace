@@ -463,6 +463,43 @@ pub fn verify_minisign(pubkey_b64: &str, data: &[u8], sig_b64: &str) -> Result<(
     pk.verify(data, &sig, false).map_err(|_| "the signature does not match: not installed".to_string())
 }
 
+/// The spare updater public keys (branding.json `updates.backup_pubkeys`, docs/KEYS.md): well-formed, each once, and
+/// never the built-in key again. A release signed with one of these installs too, so losing the main key (or a
+/// build made on another PC with a spare, docs/BUILD-ANYWHERE.md) does not strand every launcher.
+pub fn spare_keys() -> Vec<String> {
+    spare_keys_from(&built_in_pubkey(), &crate::branding::get().updates.backup_pubkeys)
+}
+
+pub fn spare_keys_from(built_in: &str, listed: &[String]) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for k in listed.iter().map(|k| k.trim()) {
+        if pubkey_ok(k) && k != built_in.trim() && !out.iter().any(|o| o == k) {
+            out.push(k.to_string());
+        }
+    }
+    out
+}
+
+/// The updater keys in the order they are tried: the built-in one, then the spares.
+pub fn updater_keys_from(built_in: &str, listed: &[String]) -> Vec<String> {
+    let mut out: Vec<String> = Some(built_in.trim().to_string()).filter(|k| pubkey_ok(k)).into_iter().collect();
+    out.extend(spare_keys_from(built_in, listed));
+    out
+}
+
+/// Which of `keys` signed `data` (the index of the first that verifies), or why none did: what the app does with
+/// the updater plugin, key by key (app.rs), for files checked here.
+pub fn verify_any(keys: &[String], data: &[u8], sig_b64: &str) -> Result<usize, String> {
+    let mut last = "no updater key".to_string();
+    for (i, k) in keys.iter().enumerate() {
+        match verify_minisign(k, data, sig_b64) {
+            Ok(()) => return Ok(i),
+            Err(e) => last = e,
+        }
+    }
+    Err(last)
+}
+
 /// The public key built into this app (tauri.conf.json `plugins.updater.pubkey`).
 pub fn built_in_pubkey() -> String {
     let conf: Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap_or(Value::Null);
@@ -471,7 +508,7 @@ pub fn built_in_pubkey() -> String {
 
 // The tests use the launcher's own release addresses (Leyline Solo's differ only in those constants).
 #[cfg(all(test, not(feature = "solo")))]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::net::testserver::*;
 
@@ -610,16 +647,16 @@ mod tests {
 
     // A minisign key and signatures made for these tests only (hosting-side generator: python cryptography +
     // hashlib.blake2b, the minisign "ED" prehashed format the Tauri signer writes). Not the release key.
-    const TEST_PUB: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDA4MDcwNjA1MDQwMzAyMDEKUldRQkFnTUVCUVlIQ09wS2JHUGluRklLdnZWUWV4TXV4Zm1WUjNhdXZyNTdra0llNm1rVVJ0SXMK";
-    const TEST_SIG_GOOD: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQkFnTUVCUVlIQ0YwWnFtcjkraVNlbkpua0ZNbjBEaFplSk0vcVJXMmVJWHF5K0xIRlhTbjdWOTNjQWR1QXhldTJBT05tUHBIK3VnN3pXQUJKMlNLTVF6ajl6M2czcXdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzYxOTAwMDAwCWZpbGU6TGV5bGluZV8wLjkuMF94NjQtc2V0dXAuZXhlCjZOeTVKOXdxRFh0THBIS3lZWURxYXFzVkNyOGluUFUzajQ1eDF4cXBVREd5MmJwL1pqeW5BdnpOM3F0T2xDMzZvZllQR1lBbDZoMFpId0VQdkNjL0JBPT0K";
+    pub(crate) const TEST_PUB: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDA4MDcwNjA1MDQwMzAyMDEKUldRQkFnTUVCUVlIQ09wS2JHUGluRklLdnZWUWV4TXV4Zm1WUjNhdXZyNTdra0llNm1rVVJ0SXMK";
+    pub(crate) const TEST_SIG_GOOD: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQkFnTUVCUVlIQ0YwWnFtcjkraVNlbkpua0ZNbjBEaFplSk0vcVJXMmVJWHF5K0xIRlhTbjdWOTNjQWR1QXhldTJBT05tUHBIK3VnN3pXQUJKMlNLTVF6ajl6M2czcXdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzYxOTAwMDAwCWZpbGU6TGV5bGluZV8wLjkuMF94NjQtc2V0dXAuZXhlCjZOeTVKOXdxRFh0THBIS3lZWURxYXFzVkNyOGluUFUzajQ1eDF4cXBVREd5MmJwL1pqeW5BdnpOM3F0T2xDMzZvZllQR1lBbDZoMFpId0VQdkNjL0JBPT0K";
     /// The same bundle signed by another key that carries the right key id: a mirror trying to push its own build.
-    const TEST_SIG_BAD: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQkFnTUVCUVlIQ0wweTB1L0FERFh2NDdhUUhRQmRwU1JzZi9KTDlPL1czaFh6d0hobk41a1gyWlMxUVpUc3lKeUhKZ0NvcFgwUGZnM3dnY3RkaUlIWTdvMmJIaitaSVFBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzYxOTAwMDAwCWZpbGU6TGV5bGluZV8wLjkuMF94NjQtc2V0dXAuZXhlCmh5YmR5MXU1bmprcnFxUlJmblFmU284VStpUEN1MkJmNS9nbk1CTzQvRXRTUWJKeGc2RnJMTDhOdHEyNGxnd1RuVFJocGhMMFRmaGx3cW1iazFocER3PT0K";
+    pub(crate) const TEST_SIG_BAD: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRQkFnTUVCUVlIQ0wweTB1L0FERFh2NDdhUUhRQmRwU1JzZi9KTDlPL1czaFh6d0hobk41a1gyWlMxUVpUc3lKeUhKZ0NvcFgwUGZnM3dnY3RkaUlIWTdvMmJIaitaSVFBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzYxOTAwMDAwCWZpbGU6TGV5bGluZV8wLjkuMF94NjQtc2V0dXAuZXhlCmh5YmR5MXU1bmprcnFxUlJmblFmU284VStpUEN1MkJmNS9nbk1CTzQvRXRTUWJKeGc2RnJMTDhOdHEyNGxnd1RuVFJocGhMMFRmaGx3cW1iazFocER3PT0K";
 
-    fn bundle() -> Vec<u8> {
+    pub(crate) fn bundle() -> Vec<u8> {
         b"LEYLINE TEST BUNDLE 0.9.0\n".repeat(40)
     }
 
-    fn mirror_manifest(prefix: &str, version: &str, sig: &str) -> Vec<u8> {
+    pub(crate) fn mirror_manifest(prefix: &str, version: &str, sig: &str) -> Vec<u8> {
         json!({"version": version, "notes": "", "pub_date": "2026-10-31T12:00:00Z", "platforms": {
             "windows-x86_64": {"signature": sig, "url": format!("{prefix}launcher-v{version}/Leyline_{version}_x64-setup.exe")},
             "linux-x86_64": {"signature": sig, "url": format!("{prefix}launcher-v{version}/Leyline_{version}_amd64.AppImage")}}})
@@ -645,6 +682,28 @@ mod tests {
         }
         assert_eq!(b64decode("aGVsbG8=").unwrap(), b"hello");
         assert_eq!(b64decode("aGVsbG8").unwrap(), b"hello");
+    }
+
+    #[test]
+    fn a_release_signed_with_a_spare_key_installs_and_an_unknown_key_never_does() {
+        // TEST_PUB stands in for a spare key the owner listed in branding.json updates.backup_pubkeys
+        let built_in = built_in_pubkey();
+        let keys = updater_keys_from(&built_in, &[TEST_PUB.to_string(), TEST_PUB.to_string(), "not a key".into()]);
+        assert_eq!(keys.last().map(String::as_str), Some(TEST_PUB), "the spare once, after the built-in key");
+        assert_eq!(keys.iter().filter(|k| k.as_str() == TEST_PUB).count(), 1);
+        let i = verify_any(&keys, &bundle(), TEST_SIG_GOOD).unwrap();
+        assert_eq!(keys[i], TEST_PUB, "signed by the spare: accepted");
+        assert!(verify_any(&keys, &bundle(), TEST_SIG_BAD).is_err(), "another key that claims the key id: refused");
+        let only_built_in = updater_keys_from(&built_in, &[]);
+        assert!(verify_any(&only_built_in, &bundle(), TEST_SIG_GOOD).is_err(), "without the spare listed: refused");
+        let mut changed = bundle();
+        changed[0] ^= 1;
+        assert!(verify_any(&keys, &changed, TEST_SIG_GOOD).is_err(), "a changed byte: refused by every key");
+        // the built-in key is never listed twice as a spare, and the shipped branding's spares are all well formed
+        if pubkey_ok(&built_in) {
+            assert!(spare_keys_from(&built_in, std::slice::from_ref(&built_in)).is_empty());
+        }
+        assert_eq!(spare_keys().len(), crate::branding::get().updates.backup_pubkeys.len(), "every listed spare is usable");
     }
 
     #[test]

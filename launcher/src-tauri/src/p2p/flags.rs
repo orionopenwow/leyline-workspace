@@ -34,15 +34,16 @@ pub const KNOWN: &[(&str, &str)] = &[
     ("relay_volunteer", "Help the network: relay for others (only when you turn it on for this PC)"),
     ("herokey_sso", "Sign in to community realms with your Hero Key (no account per realm)"),
     ("magnet_links", "Open shared magnet links, only for Leyline's own checked packages"),
-    ("share_own_files", "Help share Leyline's own files: our signed installers, Host packs, addons and server source code (uses your upload; only when you turn it on for this PC)"),
+    ("share_own_files", "Help share Leyline's own files: our signed installers, Host packs, addons and server source code (uses your upload, 256 KB/s unless you set a cap; on with Be a node, asked once otherwise)"),
     ("be_a_node", "Offer Be a node on the Host page: this PC shares Leyline's own files while idle (only when you turn it on for this PC)"),
     ("dht", "Find realms and friends on the public DHT (signed address records; nothing about you is published unless you choose to)"),
 ];
 
 /// Flags that are on unless the site's file (or this PC) says off: they work with no server of ours.
 pub const DEFAULT_ON: &[&str] = &["mesh_realms", "dht"];
-/// Flags only this PC sets: the site's file can't switch them either way (the DHT needs no site at all).
-pub const LOCAL_ONLY: &[&str] = &["dht"];
+/// Flags only this PC sets: the site's file can't switch them either way (the DHT needs no site at all; sharing
+/// Leyline's own files has no server to switch it any more, `share_choice`).
+pub const LOCAL_ONLY: &[&str] = &["dht", "share_own_files"];
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -74,7 +75,7 @@ pub struct Flags {
     /// packages in the catalog. Off: every magnet link is ignored.
     pub magnet_links: bool,
     /// "Help share Leyline's own files" (`p2p::share`): seed the files the signed release log names, never
-    /// anything else. Like `relay_volunteer` it never starts on the site's word alone: see `share_allowed`.
+    /// anything else. This PC's own choice only (`LOCAL_ONLY`; `share_choice`).
     pub share_own_files: bool,
     /// "Be a node" (`p2p::node`, docs/BE-A-NODE.md): the Host page's one switch is offered. The owner's switch for
     /// everyone, and the kill switch: off here stops every node at its next look (30 minutes at most). Like
@@ -263,10 +264,48 @@ pub fn volunteer_allowed(site: &Flags, local: &Local) -> bool {
     site.relay_volunteer && local.overrides.get("relay_volunteer") == Some(&true)
 }
 
-/// "Help share Leyline's own files" needs the site to offer it (so the owner can stop it everywhere), this PC's
-/// own "On", and an upload cap above zero. Off by default on all three.
-pub fn share_allowed(site: &Flags, local: &Local) -> bool {
-    site.share_own_files && local.overrides.get("share_own_files") == Some(&true) && local.limits.as_ref().is_some_and(|l| l.seed_upload_kbps > 0)
+/// The upload cap for "Help share Leyline's own files" when this PC set no limits of its own, KB/s.
+pub const SHARE_DEFAULT_KBPS: u32 = 256;
+
+/// Where "Help share Leyline's own files" stands on this PC.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ShareChoice {
+    On,
+    Off,
+    /// Not answered yet: offered once (the Host page's prompt), off until the answer.
+    Ask,
+}
+
+/// "Help share Leyline's own files" with no server (owner, 26 Nov 2026: there is no site to be the switch any more,
+/// so the site's file never sets it, `LOCAL_ONLY`):
+/// * this PC said Off, or set an upload cap of 0: off;
+/// * this PC said On: on;
+/// * not answered: on when this PC turned on Be a node (it already chose to share; `node_on` is its own setting,
+///   not the site's offer), else asked once.
+///
+/// What may be shared is unchanged: only the files the signed release log names, never game data (`p2p::share`).
+pub fn share_choice(local: &Local, node_on: bool) -> ShareChoice {
+    if local.limits.as_ref().is_some_and(|l| l.seed_upload_kbps == 0) {
+        return ShareChoice::Off;
+    }
+    match local.overrides.get("share_own_files") {
+        Some(true) => ShareChoice::On,
+        Some(false) => ShareChoice::Off,
+        None if node_on => ShareChoice::On,
+        None => ShareChoice::Ask,
+    }
+}
+
+/// True when this PC shares Leyline's own files now (`share_choice` is On).
+pub fn share_allowed(local: &Local, node_on: bool) -> bool {
+    share_choice(local, node_on) == ShareChoice::On
+}
+
+/// The upload cap while sharing: this PC's own (Settings > Advanced), else `SHARE_DEFAULT_KBPS`. Never above
+/// what `set_local_limits` allows.
+pub fn share_upload_kbps(local: &Local) -> u32 {
+    local.limits.as_ref().map(|l| l.seed_upload_kbps).unwrap_or(SHARE_DEFAULT_KBPS).min(100_000)
 }
 
 /// Site flags with this PC's overrides on top.
@@ -360,7 +399,7 @@ pub mod tests {
     fn site_file_is_hash_checked() {
         let good = doc(&[("torrent_downloads", true)]);
         // The same document from stream/leyline_net.py make_doc() (stream/tests/test_leyline_net.py checks it too).
-        assert_eq!(good["sha256"], "aa43aa91be11289e70b85affa30075bf9e4b9a66f15c43b25b3601b5da857d00");
+        assert_eq!(good["sha256"], "8a8f88034f649051a81dbd9553e253f0cc17e7934f6e888f09b6d587374d8421");
         assert!(check(&good).is_ok());
         let f = from_doc(&good);
         assert!(f.torrent_downloads && !f.p2p_hosting);

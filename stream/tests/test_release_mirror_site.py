@@ -76,7 +76,7 @@ for bad in ("launcher-v0.3.4/unlisted.exe", "sources/half.tar.gz", "../outside.t
 st, h, b = get("/wrath/leyline/releases/sources/core-abc.tar.gz")
 check("a source tarball", st == 200 and b == files["sources/core-abc.tar.gz"])
 st, h, b = get("/wrath/leyline/flags.json")
-check("flags.json still answers", st == 200 and "share_own_files" in json.loads(b)["flags"], st)
+check("flags.json still answers", st == 200 and "be_a_node" in json.loads(b)["flags"], st)
 
 print(f"\n{count - fails}/{count} passed")
 sys.exit(1 if fails else 0)

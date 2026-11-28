@@ -55,10 +55,11 @@ const FAKE = (opts) => {
       case 'host_listing': return { tags: [], region: null, language: null, max_players: null, direct: false };
       case 'p2p_flags': return { effective: { limits: { seed_upload_kbps: 0, seed_ratio_pct: 0, max_peers: 0 } },
         known: [['torrent_downloads', 'Download packages over BitTorrent'], ['be_a_node', 'Offer Be a node on the Host page']],
-        local: { overrides: {} }, site: {} };
+        local: { overrides: o.overrides || {}, limits: o.limits || null }, site: {} };
       case 'host_profiles': return [[], null];
       case 'host_scan': return null;
       case 'host_progress': return { idle: true, kind: '', running: false, code: null, step: '', n: 0, of: 0, secs: 0, problem: null };
+      case 'p2p_set_flag': window.__shareAnswer = args; return { overrides: { [args.name]: args.value } };
       case 'open_link': case 'set_host_kit': return null;
       default: throw 'unknown ' + cmd;
     }
@@ -213,5 +214,36 @@ test('Settings: a Network part opens the card; Advanced leaves be_a_node to it',
   assert.ok(await page.evaluate(() => { const a = document.getElementById('set-node'), b = document.getElementById('p2p-adv'); return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); }), 'before Advanced');
   await page.click('#set-node button:text("Open Be a node")');
   await page.waitForFunction(() => document.querySelector('.page.on').id === 'page-host' && document.activeElement && document.activeElement.id === 'node-switch');
+  assert.deepEqual(errors, []);
+});
+
+test('Help share Leyline\'s own files: asked once under the card when Be a node is off; Yes keeps it on this PC', async () => {
+  const { page, errors } = await open({});
+  await page.waitForSelector('#share-offer:not([hidden]) #share-offer-yes');
+  assert.match(await page.textContent('#share-offer'), /Never game files/);
+  assert.equal(await page.isVisible('#share-offer-more'), false, 'the detail is behind the i');
+  await page.click('.share-offer-i');
+  assert.match(await page.textContent('#share-offer-more'), /256 KB\/s/);
+  await page.click('#share-offer-yes');
+  await page.waitForSelector('#share-offer', { state: 'hidden' });
+  assert.deepEqual(await page.evaluate(() => window.__shareAnswer), { name: 'share_own_files', value: true });
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('Help share: No thanks is kept; answered, Be a node on, or a cap of 0: never asked', async () => {
+  const { page, errors } = await open({});
+  await page.waitForSelector('#share-offer:not([hidden]) #share-offer-no');
+  await page.click('#share-offer-no');
+  await page.waitForSelector('#share-offer', { state: 'hidden' });
+  assert.deepEqual(await page.evaluate(() => window.__shareAnswer), { name: 'share_own_files', value: false });
+  await page.close();
+  for (const opts of [{ overrides: { share_own_files: false } }, { settings: { on: true } }, { limits: { seed_upload_kbps: 0, seed_ratio_pct: 0, max_peers: 20 } }]) {
+    const p = await open(opts);
+    await p.page.evaluate(() => window.LeylineShareOffer.check());
+    assert.equal(await p.page.isVisible('#share-offer'), false, JSON.stringify(opts));
+    assert.deepEqual(p.errors, []);
+    await p.page.close();
+  }
   assert.deepEqual(errors, []);
 });

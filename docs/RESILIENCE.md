@@ -17,7 +17,10 @@ coins or mining. "The chain" below is a signed list, nothing more.
 | **The release mirror** | Our copy of every launcher release (the newest three), the Host pack, the Leyline addons and the upstream server source at our pinned commits, with checksums and torrents. | `https://play.openvanilla.app/wrath/leyline/releases/` (server: `/srv/wrath/portal-data/leyline/releases`) |
 | **The release log ("the chain")** | One signed entry per release, Host pack, addons pack and pinned server source: files, sizes, sha256, torrent info-hash, mirrors. Each entry names the one before it by its hash. Launchers, relays and host agents keep a copy and swap it; the longest good chain wins; anything not signed by the release key is refused. | `releaselog.rs`, `hosting/kit/tools/wunet/releaselog.py`; `/wrath/leyline/chain.json`; relays at `/api/mesh/chain` |
 | **The release key** | The Ed25519 key that signs the chain. Not in the repo, not on GitHub, not on the server. | Your PC, plus an offline backup |
-| **"Help share Leyline's own files"** | Players who opt in keep copies of the files the chain names and share them (upload capped). Only those files, checked by hash; never game data. | `p2p/share.rs`, flag `share_own_files` |
+| **"Help share Leyline's own files"** | Players keep copies of the files the chain names and share them (upload capped, 256 KB/s unless the player sets a cap). On by default for PCs that turned on Be a node, asked once (Host page) on every other PC, off on "No thanks" or a cap of 0. There is no server to switch it for everyone any more, so the site's flag no longer counts. Only the chain's files, checked by hash; never game data. | `p2p/share.rs`, `p2p/flags.rs` `share_choice`, `ui/shareoffer.js` |
+| **The Codeberg mirror** | On every push to the public repo: main, the tags, the signed release log and the static site copied to Codeberg (`codeberg.org/orionopenwow/leyline`, `orionopenwow.codeberg.page/leyline/`), when the repo has a `CODEBERG_TOKEN` secret. | `tools/github-workflows/codeberg-mirror.yml` |
+| **Builds from any PC** | A script that builds and signs the launcher on Windows, macOS or Linux with the main or a spare updater key, and fills a folder laid out like every mirror. | `launcher/scripts/build_anywhere.py`, [BUILD-ANYWHERE.md](BUILD-ANYWHERE.md) |
+| **Chaos tests** | CI's "site and relays off" step: realm list, updates, friends and joins with the site, GitHub, the DHT or every relay gone, and with half of what arrives forged. | `launcher/src-tauri/src/chaos.rs` |
 | **The fork kit** | One file for the name, look, addresses and keys, a script that applies it, and how to rebuild everything under another name. | `launcher/branding.json`, `launcher/scripts/rebrand.py`, `docs/FORKING.md` |
 
 ## What survives what
@@ -88,15 +91,33 @@ coins or mining. "The chain" below is a signed list, nothing more.
    and the realm's MySQL databases (auth, characters, world: a `mysqldump` of each, copied to your PC the same
    way). Keep the copies offline; they contain players' accounts, so treat them like the release key.
 
-5. **Turn sharing on when you are ready** (optional). In Leyline HQ's flags (or `stream/leyline_net.py
-   write_flags`): `share_own_files` on. Then each player still has to turn it on for their own PC (Host > Advanced,
-   with an upload cap above 0). Turning the site flag off stops it everywhere at the next check.
+5. **Sharing needs nothing from you now.** With no server there is no site switch: PCs with Be a node on share the
+   chain's files by default, other PCs are asked once on the Host page. It only starts sharing once the chain is
+   trusted (step 1), because the chain is the list of what may be shared.
+
+6. **Set up the Codeberg mirror** (once, about ten minutes):
+   1. Make a Codeberg account at <https://codeberg.org/user/sign_up> (TODO(owner): your account name).
+   2. Make an organisation called `orionopenwow` (or another name: then set the repo variable `CODEBERG_OWNER` in
+      the Leyline repo, and change the Codeberg addresses in `launcher/branding.json`), and in it an empty
+      repository called `leyline` (no README, so the first copy goes in cleanly).
+   3. In Codeberg: Settings › Applications › Generate new token, with **repository: read and write** only. Copy it.
+   4. In GitHub, the public Leyline repo: Settings › Secrets and variables › Actions › New repository secret, name
+      `CODEBERG_TOKEN`, the token as the value. If the token belongs to an account whose name is not the
+      organisation's, also add the variable `CODEBERG_USER` with that account name.
+   5. Run the workflow **codeberg mirror** once by hand (Actions › codeberg mirror › Run workflow). It copies main,
+      the tags, the release log (`releases/download/release-log/chain.json`) and the site (the `pages` branch,
+      served at `https://orionopenwow.codeberg.page/leyline/`). From then on it runs on every push.
+   Without the token the workflow is green and says "skipped" in a notice: nothing breaks.
+   The launcher already lists the Codeberg copies (`mesh_mirrors`, `release_log.urls`); they answer once this is done.
+
+7. **Keep a spare way to build.** [BUILD-ANYWHERE.md](BUILD-ANYWHERE.md): build and sign on your own PC with a
+   spare key; [KEYS.md](KEYS.md): which keys exist and who should hold spares.
 
 ## Flags
 
 | Flag | Default | Meaning |
 |---|---|---|
-| `share_own_files` | off | Offer "Help share Leyline's own files" to players (each PC still opts in, with an upload cap). |
+| `share_own_files` | this PC's own | On with Be a node, asked once otherwise; the site's file can't set it (`LOCAL_ONLY`). |
 | `mesh_realms` | off | Also lets launchers fetch the chain from mesh peers (they always ask our site, GitHub and the seed relays). |
 | `torrent_downloads` | off | Packages over BitTorrent web seeds first (unchanged). |
 
@@ -109,6 +130,23 @@ coins or mining. "The chain" below is a signed list, nothing more.
    `wunet/release-log.json`).
 3. **release-mirror** after GitHub has built the release.
 
+## When a place disappears (tested)
+
+`launcher/src-tauri/src/chaos.rs`, CI step **site and relays off** (`cargo test --no-default-features --lib chaos::`).
+One process, a fake web where each place can be switched off; the same code the app runs.
+
+| Gone | Realm list | Updates | Friends | Joins | Test |
+|---|---|---|---|---|---|
+| The site and every relay at once | GitHub raw + Codeberg copies | GitHub | same network, a friend both know | same network, direct | `chaos::site_and_relays_off` |
+| The site | other mirrors, peers | GitHub | | invite needs no site | `chaos::the_site_unreachable` |
+| GitHub | site, Codeberg, peers | the release log from Codeberg or a peer (or a friend's gossip), naming a mirror | | | `chaos::github_unreachable` |
+| The DHT | Codeberg alone; with no web at all, friends' gossip | | presence on the same network, a friend both know | | `chaos::the_dht_unreachable` |
+| Every relay | mirrors | mirrors | same network, a friend both know (no relay way planned) | direct | `chaos::every_relay_gone` |
+| Half of what arrives forged | real records kept, every forgery refused | forged log and forged update refused | | | `chaos::half_the_records_forged_are_all_refused` |
+
+What these do not prove: anything between two real PCs or over the real internet; the owner's gates in
+`docs/smoke/unstoppable-owner-tests.md` still apply.
+
 ## What is not done yet
 
 - The host profiles still fetch server source from upstream git only; falling back to our mirrored tarball (by its
@@ -116,8 +154,10 @@ coins or mining. "The chain" below is a signed list, nothing more.
   host can fetch one by hand today.
 - One mirror per release: the mirrored `latest.json` points at our server. Community mirrors listed in the chain
   need their own manifest (and so their own entry).
-- New releases without GitHub need a small change to the mirror tool (copy from a local build folder instead of
-  the GitHub API).
+- New releases without GitHub: `launcher/scripts/build_anywhere.py` builds, signs and lays out the folder; putting
+  it online is by hand (any static https folder in `updates.mirrors`, or one the chain names). Release files on
+  Codeberg (not only the release log) are not copied yet.
+- The release log has one key: a spare release-log key would need a signed hand-over entry (not built; KEYS.md).
 - Host packs do not carry a copy of the chain yet (`wunet/release-log-chain.json` is read when it is there).
 - The torrent seeding test with two real engines needs IPv6 (it is marked ignored on the build box, like
   clienttorrent's).

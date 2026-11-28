@@ -32,7 +32,7 @@ def steps(doc, job):
 class Workflows(unittest.TestCase):
     def test_all_parse(self):
         names = sorted(p.name for p in HERE.glob("*.yml"))
-        self.assertEqual(names, ["bots-canary.yml", "den-lite-web.yml", "den-lite.yml", "engine-windows.yml", "forge.yml", "hub-index.yml", "leyline-android.yml", "leyline-launcher.yml", "leyline-site.yml", "realm-scripts.yml", "scout.yml",
+        self.assertEqual(names, ["bots-canary.yml", "codeberg-mirror.yml", "den-lite-web.yml", "den-lite.yml", "engine-windows.yml", "forge.yml", "hub-index.yml", "leyline-android.yml", "leyline-launcher.yml", "leyline-site.yml", "realm-scripts.yml", "scout.yml",
                                  "solo-engine.yml", "survivors.yml", "wu-hosting.yml", "wu-images.yml"])
         for n in names:
             text, doc = load(n)
@@ -46,6 +46,70 @@ class Workflows(unittest.TestCase):
                         self.assertRegex(s["uses"], r"^[\w.-]+/[\w.-]+(/[\w.-]+)?@[0-9a-f]{40}$", f"{n}: pin actions to a commit SHA")
                         self.assertRegex(text, re.escape(s["uses"]) + r" # (v\d+|stable)\n", f"{n}: name the tag in a comment")
             self.assertNotIn("\t", text, n)
+
+    def test_the_site_and_relays_off_gate(self):
+        """The launcher's CI runs the chaos tests (launcher/src-tauri/src/chaos.rs) as their own named step, before the
+        full core suite, on Linux and Windows, and the council vector in Python."""
+        text, doc = load("leyline-launcher.yml")
+        steps_ = doc["jobs"]["core-tests"]["steps"]
+        names = [s.get("name", "") for s in steps_]
+        gate = names.index("site and relays off (chaos tests)")
+        self.assertLess(gate, names.index("cargo test (core, no webview)"))
+        self.assertEqual(steps_[gate]["run"], "cargo test --locked --no-default-features --lib \"chaos::\"")
+        self.assertIn("python3 hosting/tests/test_mesh_council.py", text)
+        self.assertTrue((REPO / "launcher" / "src-tauri" / "src" / "chaos.rs").is_file())
+        # the export carries what that step runs into the Leyline repo
+        export = (REPO / "tools" / "leyline-repo" / "export.py").read_text(encoding="utf-8")
+        self.assertIn('"hosting/tests",', export)
+
+    def test_codeberg_mirror(self):
+        """The Codeberg mirror (docs/RESILIENCE.md): on push to main and by hand, only in orionopenwow/Leyline; with no
+        CODEBERG_TOKEN every job stays green with a notice and touches nothing; with it, main and the tags go to the
+        Codeberg repo and the static site to its pages branch; the token only in an HTTP header (never in a URL, never
+        echoed), the built-in token read-only; the export and the GitHub-builds step both put it in the Leyline repo."""
+        text, doc = load("codeberg-mirror.yml")
+        self.assertEqual(doc["on"]["push"]["branches"], ["main"])
+        self.assertIn("workflow_dispatch", doc["on"])
+        self.assertEqual(doc["permissions"], {"contents": "read"})
+        self.assertEqual(sorted(doc["jobs"]), ["mirror", "pages"])
+        for name, job in doc["jobs"].items():
+            self.assertEqual(job["if"], "github.repository == 'orionopenwow/Leyline'", name)
+            self.assertEqual(job["env"]["CODEBERG_TOKEN"], "${{ secrets.CODEBERG_TOKEN }}", name)
+            first = job["steps"][0]
+            self.assertEqual(first["id"], "token", name)
+            self.assertIn("::notice", first["run"])
+            self.assertIn('echo "on=false"', first["run"])
+            for s in job["steps"][1:]:
+                self.assertEqual(s.get("if"), "steps.token.outputs.on == 'true'", f"{name}: {s.get('name') or s.get('uses')} skips without the token")
+            for s in job["steps"]:
+                run = s.get("run", "")
+                self.assertNotRegex(run, r"echo[^\n]*\$\{?CODEBERG_TOKEN", f"{name}: never echo the token")
+                self.assertNotIn("$CODEBERG_TOKEN@", run, "never in a URL")
+                if "git" in run and "push" in run:
+                    self.assertIn("extraheader=Authorization: Basic $auth", run)
+                    self.assertIn("::add-mask::$auth", run)
+                if s.get("uses", "").startswith("actions/checkout@"):
+                    self.assertIs(s["with"]["persist-credentials"], False)
+        mirror = "\n".join(s.get("run", "") for s in doc["jobs"]["mirror"]["steps"])
+        self.assertIn('"HEAD:refs/heads/main"', mirror)
+        self.assertIn('"refs/tags/*:refs/tags/*"', mirror)
+        self.assertNotIn("--mirror", mirror, "never deletes the pages branch or anything else on Codeberg")
+        self.assertIn("gh release download release-log -p chain.json", mirror)
+        self.assertIn('hdr="Authorization: token ${CODEBERG_TOKEN}"', mirror)
+        self.assertIn("releases/download/release-log/chain.json", mirror)
+        pages = "\n".join(s.get("run", "") for s in doc["jobs"]["pages"]["steps"])
+        self.assertIn("tools/site-static/build.py --out _site", pages)
+        self.assertIn("rm -f _site/CNAME", pages)
+        self.assertIn("pages:refs/heads/pages", pages)
+        self.assertIn("test -f _site/mesh/snapshot.json", pages)
+        # the address the launcher reads as a mirror is where this publishes
+        b = json.loads((REPO / "launcher" / "branding.json").read_text(encoding="utf-8"))
+        self.assertIn("https://orionopenwow.codeberg.page/leyline/mesh/snapshot.json", b["mesh_mirrors"])
+        self.assertIn("https://codeberg.org/orionopenwow/leyline/releases/download/release-log/chain.json", b["release_log"]["urls"])
+        # both ways into the Leyline repo
+        export = (REPO / "tools" / "leyline-repo" / "export.py").read_text(encoding="utf-8")
+        self.assertIn('".github/workflows/codeberg-mirror.yml": "tools/github-workflows/codeberg-mirror.yml"', export)
+        self.assertIn('"codeberg-mirror.yml"', (REPO / "tools" / "github-builds" / "github_builds.py").read_text(encoding="utf-8"))
 
     def test_leyline_site(self):
         """The website on GitHub Pages (docs/STATIC-SITE.md): on push to main (the site's inputs) and by hand; tests, then

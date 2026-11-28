@@ -5144,7 +5144,7 @@ async fn run_update_check(app: AppHandle) -> UpdView {
                 // the built-in public key first, then the owner's offline backup keys (branding.json
                 // updates.backup_pubkeys), so a release signed with a backup key still installs if the main key is lost
                 let mut keys: Vec<Option<String>> = vec![None];
-                keys.extend(crate::branding::get().updates.backup_pubkeys.iter().cloned().map(Some));
+                keys.extend(update::spare_keys().into_iter().map(Some));
                 let mut one: Result<Option<(tauri_plugin_updater::Update, Vec<u8>)>, String> = Ok(None);
                 for key in keys {
                     one = async {

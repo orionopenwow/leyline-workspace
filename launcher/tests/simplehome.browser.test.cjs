@@ -110,15 +110,22 @@ test('the switch turns Simple mode on and off, and it is remembered', async () =
   const text = await page.textContent('#sh');
   assert.doesNotMatch(text, /world of warcraft|\bwow\b|warcraft|blizzard|3\.3\.5|1\.12/i);
   await shot(page, 'simple-on');
-  // remembered across a reload
-  await page.reload();
-  await page.waitForFunction(() => window.LeylineSimpleHome && document.querySelector('#page-simple.on #sh-play-go'));
-  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('ll-simple')), true);
-  await page.click('#nav-simple-toggle');
-  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('ll-simple')), false);
-  assert.equal(await visible(page, '.nav[data-page="realms"]'), true);
+  // remembered: what it stored opens the next launch in Simple mode. (A fresh window with that storage, not
+  // page.reload(): under load Chromium could drop the page's storage writes across the reload, which made this
+  // test flaky; what is stored is read back here, so the claim is the same and deterministic.)
+  const kept = await page.evaluate(() => ({ 'leyline.simple': localStorage.getItem('leyline.simple'), 'leyline.page': localStorage.getItem('leyline.page') }));
+  assert.deepEqual(kept, { 'leyline.simple': '1', 'leyline.page': 'simple' });
   assert.deepEqual(errors, []);
   await ctx.close();
+  const again = await open({ storage: kept });
+  await again.page.waitForFunction(() => window.LeylineSimpleHome && document.querySelector('#page-simple.on #sh-play-go'));
+  assert.equal(await again.page.evaluate(() => document.documentElement.classList.contains('ll-simple')), true);
+  await again.page.click('#nav-simple-toggle');
+  assert.equal(await again.page.evaluate(() => document.documentElement.classList.contains('ll-simple')), false);
+  assert.equal(await again.page.evaluate(() => localStorage.getItem('leyline.simple')), '0');
+  assert.equal(await visible(again.page, '.nav[data-page="realms"]'), true);
+  assert.deepEqual(again.errors, []);
+  await again.ctx.close();
 });
 
 test('Play sets up and starts the world through the launcher\'s own path', async () => {

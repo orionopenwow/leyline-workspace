@@ -1,3 +1,6 @@
 # Patches and shell scripts must keep Unix line endings on every checkout (Windows builds apply them to LF sources).
 *.patch text eol=lf
 *.sh text eol=lf
+# The domain-move .bat files are double-clicked on Windows: cmd.exe needs CRLF (labels and `call` misread LF files),
+# on every checkout, not only on PCs with core.autocrlf (tools/domain/tests/test_domain.py checks it).
+tools/domain/*.bat text eol=crlf

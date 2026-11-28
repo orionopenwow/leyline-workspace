@@ -14,7 +14,9 @@
 //!   **revocations** (`leyline-passport-device-revoke-v1`): `{root, device, created, seq}`. A revocation beats every
 //!   device record of that device with a lower or equal seq, so an old record can't be replayed back in. Every
 //!   device holds the root today (the phrase or the second-device exchange gives it); a device's own key
-//!   (`passport/device.key`) names it so it can be listed and revoked. Day-to-day signing by device keys is coming.
+//!   (`passport/device.key`) names it so it can be listed and revoked, and signs day to day ([`attach_device`],
+//!   [`verify_owned`]): friends' records carry a nameless copy of the record ([`public_record`]).
+//! * **At rest**: an optional passphrase locks `peer.key` (crate::vault). **QR pairing**: crate::pairqr.
 //! * **World keys**: one per world, `PeerIdentity::derive("leyline-world-key-v1", realm id)` (HKDF-SHA256 from the
 //!   root seed). A host sees only that key, so two hosts can't link a player.
 //! * **Login agreement** (`leyline-login-v1`): `{player (world key), realm, account, created, seq}` signed by the
@@ -802,7 +804,8 @@ impl DeviceKey {
     /// `<app>/passport/device.key` and its record in `state.json` (both made when missing).
     pub fn for_app(app: &Path, root: &PeerIdentity) -> Result<DeviceKey, String> {
         let id = device_identity(app)?;
-        let record = this_device_record(app, root)?;
+        // the copy that travels has no name (the name is often the computer's, which says who owns it)
+        let record = public_record(root, &this_device_record(app, root)?)?;
         let revoked = State::load(app, root).revoked;
         Ok(DeviceKey { seed: id.secret_seed(), public: id.public_key, record, revoked })
     }
@@ -825,6 +828,14 @@ impl DeviceKey {
     pub fn check_peer(&self, rec: &Value, device: &[u8; 32]) -> Option<[u8; 32]> {
         verify_device_for(rec, &hex(device), &self.revoked).ok().and_then(|r| unhex32(&r))
     }
+}
+
+/// The copy of a device record that goes to peers (connections, signed records): the same device, `created` and
+/// `seq`, with no name. Signed again by the root (Ed25519 is deterministic: the same copy every time). The named
+/// record stays in `state.json` and goes only to this player's own devices.
+pub fn public_record(root: &PeerIdentity, rec: &Value) -> Result<Value, String> {
+    let d = check_device(rec, Some(&root.public_hex()))?;
+    Ok(make_device(root, &d.device, "", d.created, d.seq))
 }
 
 /// A device record's (root key, device key), when the root's signature holds (no revocation check: see
@@ -851,6 +862,32 @@ pub fn verify_device_for(rec: &Value, device_pk: &str, revocations: &[Value]) ->
         return Err("that device was removed from its Passport".into());
     }
     Ok(d.root)
+}
+
+/// A day-to-day signature by `owner` (a Passport root, hex): either the root's own (`dev` absent or null: every
+/// record made before device keys, kept valid) or a device key's, with `dev` the root's device record naming that
+/// key, not revoked by any of `revocations` (identity.rs `sign_owned` makes these).
+pub fn verify_owned_with(owner: &str, doc: &Value, ctx: &str, sig: &str, dev: Option<&Value>, revocations: &[Value]) -> bool {
+    match dev.filter(|d| !d.is_null()) {
+        None => verify_doc(owner, doc, ctx, sig),
+        Some(rec) => {
+            let Ok(d) = check_device(rec, Some(&owner.to_ascii_lowercase())) else { return false };
+            verify_device_for(rec, &d.device, revocations).is_ok() && verify_doc(&d.device, doc, ctx, sig)
+        }
+    }
+}
+
+/// [`verify_owned_with`] with no revocations known.
+pub fn verify_owned(owner: &str, doc: &Value, ctx: &str, sig: &str, dev: Option<&Value>) -> bool {
+    verify_owned_with(owner, doc, ctx, sig, dev, &[])
+}
+
+/// The root with this PC's device key attached (identity.rs `with_device`), so day-to-day records are signed by the
+/// device. Unchanged when the device key or its record can't be had (records stay root-signed, as before).
+pub fn attach_device(app: &Path, root: PeerIdentity) -> PeerIdentity {
+    let Ok(dk) = DeviceKey::for_app(app, &root) else { return root };
+    let dup = root.duplicate();
+    root.with_device(dk.secret(), dk.record).unwrap_or(dup)
 }
 
 /// This PC's own device record (signed by the root), for a peer to check with [`verify_device_for`].
@@ -1072,7 +1109,11 @@ impl PairOld {
     /// The code typed: when it matches, step 3 (the Passport sealed to the exchange, and the new PC's device record).
     pub fn confirm(&self, typed: &str, root: &PeerIdentity, st: &mut State) -> Result<(Value, Value), String> {
         let code = self.code.as_ref().ok_or("Not ready yet.")?;
-        let typed: String = typed.chars().filter(|c| c.is_ascii_digit()).collect();
+        // the six digits typed, or the QR code's text (crate::pairqr): then the device hint must match too
+        let (typed, hint) = crate::pairqr::parse(typed).unwrap_or_default();
+        if hint.is_some_and(|h| h != crate::pairqr::hint(&self.peer_device)) {
+            return Err("That QR code is from another PC than the one that answered. Nothing was sent. Start again on both PCs.".into());
+        }
         if !same(typed.as_bytes(), code.as_bytes()) {
             return Err("That code doesn't match the one on your other PC. Nothing was sent. Start again on both PCs.".into());
         }
@@ -1119,7 +1160,7 @@ pub fn pair_status() -> Value {
     match g.as_ref().and_then(|g| g.as_ref()) {
         Some(p) if now().saturating_sub(p.made) > PAIR_TTL => json!({"state": "failed", "message": "Time ran out. Start again on both PCs."}),
         Some(p) => match &p.code {
-            Some(c) => json!({"state": "show", "code": c}),
+            Some(c) => json!({"state": "show", "code": c, "qr": crate::pairqr::grid(&crate::pairqr::payload(c, &p.device))}),
             None => json!({"state": "waiting"}),
         },
         None => json!({"state": "off"}),
@@ -1440,7 +1481,34 @@ pub fn page(h: &Hub) -> Value {
     }
     v["friends"] = json!(fv["friends"].as_array().into_iter().flatten().map(|f| json!({"peer_id": f["peer_id"], "name": name_in(&fv, f["peer_id"].as_str().unwrap_or(""))})).collect::<Vec<_>>());
     v["near"] = json!(h.near_list(now()).len());
+    v["vis"] = h.book.lock().map(|b| json!(b.profile.vis)).unwrap_or_default();
+    v["lock"] = crate::vault::status(&h.app);
+    v["device_keys"] = json!(h.me.device_record().is_some());
     v
+}
+
+/// Who sees each part of the profile card (Your Passport, "Who sees what"): `field` one of name, picture, status,
+/// playing; `level` one of me, friends, anyone. The card's seq goes up so friends get the new one.
+pub fn set_visibility(h: &Hub, field: &str, level: &str) -> Result<(), String> {
+    if !crate::p2p::friends::VIS_LEVELS.contains(&level) {
+        return Err("Pick Only me, Friends or Anyone.".into());
+    }
+    {
+        let mut b = h.book.lock().map_err(|_| "busy")?;
+        let p = &mut b.profile;
+        match field {
+            "name" => p.vis.name = level.into(),
+            "picture" => p.vis.picture = level.into(),
+            "status" => p.vis.status = level.into(),
+            "playing" => {
+                p.vis.playing = level.into();
+                p.share_playing = level != "me";
+            }
+            _ => return Err("That isn't part of your card.".into()),
+        }
+        p.seq += 1;
+    }
+    h.save()
 }
 
 /// The setup screen: name and picture kept; the phrase to show (12 words for a new key, 24 for an older one).
@@ -1454,6 +1522,10 @@ pub fn setup(h: &Hub, name: &str, picture: &str) -> Result<Vec<String>, String> 
         if let Ok(mut b) = h.book.lock() {
             if b.profile.name.trim().is_empty() {
                 b.profile.name = st.name.clone();
+            }
+            if b.profile.picture.is_empty() && !st.picture.is_empty() {
+                b.profile.picture = st.picture.clone();
+                b.profile.seq += 1;
             }
         }
         let _ = h.save();
@@ -1840,6 +1912,38 @@ mod tests {
     }
 
     #[test]
+    fn device_signatures_stand_for_the_root_and_old_root_signatures_stay_good() {
+        let root = id(90);
+        let doc = json!({"v": 1, "x": "y"});
+        // the root's own signature: as before
+        assert!(verify_owned(&root.public_hex(), &doc, "ctx-v1", &root.sign_doc("ctx-v1", &doc), None));
+        assert!(verify_owned(&root.public_hex(), &doc, "ctx-v1", &root.sign_doc("ctx-v1", &doc), Some(&Value::Null)));
+        // a device key with the root's record
+        let d = tempfile::tempdir().unwrap();
+        let me = attach_device(d.path(), identity::PeerIdentity::from_seed([90; 32]).unwrap());
+        let rec = me.device_record().cloned().expect("attached");
+        // the copy that travels has no name (the computer's name says who owns it); the named one stays at home
+        assert_eq!(check_device(&rec, None).unwrap().name, "");
+        assert!(!State::load(d.path(), &root).devices.is_empty());
+        let (sig, dev) = me.sign_owned("ctx-v1", &doc);
+        assert_eq!(dev.as_ref(), Some(&rec));
+        assert!(verify_owned(&root.public_hex(), &doc, "ctx-v1", &sig, dev.as_ref()));
+        assert!(!verify_owned(&root.public_hex(), &doc, "ctx-v1", &sig, None), "a device signature is not the root's");
+        assert!(!verify_owned(&id(91).public_hex(), &doc, "ctx-v1", &sig, dev.as_ref()), "another Passport");
+        assert!(!verify_owned(&root.public_hex(), &json!({"v": 2}), "ctx-v1", &sig, dev.as_ref()), "another doc");
+        assert!(!verify_owned(&root.public_hex(), &doc, "ctx-v2", &sig, dev.as_ref()), "another context");
+        // revoked: refused when the revocation is known (seq at or above the record's)
+        let dk = check_device(&rec, None).unwrap();
+        let rv = make_device_revoke(&root, &dk.device, dk.seq, dk.seq);
+        assert!(!verify_owned_with(&root.public_hex(), &doc, "ctx-v1", &sig, dev.as_ref(), &[rv]));
+        // the root still signs with the root (device records, guardians): sign_doc is unchanged
+        assert!(verify_doc(&root.public_hex(), &doc, "ctx-v1", &me.sign_doc("ctx-v1", &doc)));
+        // a record of another root can't be attached
+        let other = make_device(&id(92), &dk.device, "x", 1, 1);
+        assert!(identity::PeerIdentity::from_seed([90; 32]).unwrap().with_device([1; 32], other).is_err());
+    }
+
+    #[test]
     fn a_second_device_by_code() {
         let root = id(70);
         let mut st = State { name: "Ari".into(), ..Default::default() };
@@ -1859,6 +1963,13 @@ mod tests {
         // a wrong code: nothing sent
         let wrong = if code == "000000" { "111111" } else { "000000" };
         assert!(a.confirm(wrong, &root, &mut st.clone()).is_err());
+        // the QR code's text (crate::pairqr): the right code with another PC's hint is refused, nothing sent
+        let qr_other = crate::pairqr::payload(&code, &id(73).public_hex());
+        assert!(a.confirm(&qr_other, &root, &mut st.clone()).unwrap_err().contains("another PC"));
+        let qr = crate::pairqr::payload(&code, &newdev);
+        assert!(a.confirm(&qr, &root, &mut st.clone()).is_ok(), "the QR's text is taken like the typed code");
+        let qr_wrong = crate::pairqr::payload(wrong, &newdev);
+        assert!(a.confirm(&qr_wrong, &root, &mut st.clone()).is_err());
         let (m3, rec) = a.confirm(&format!("{} {}", &code[..3], &code[3..]), &root, &mut st).unwrap();
         assert_eq!(check_device(&rec, Some(&r)).unwrap().device, newdev);
         assert!(!m3.to_string().contains(&hex(&root.secret_seed())), "the seed is sealed");
@@ -1897,8 +2008,13 @@ mod tests {
         assert_eq!(pair_status()["state"], "waiting");
         let name = pair_find(&[addr]).unwrap();
         assert!(!name.is_empty());
-        let code = pair_status()["code"].as_str().unwrap().to_string();
-        assert!(pair_confirm(old_app.path(), &root, &code).unwrap().starts_with("Done"));
+        let shown = pair_status();
+        let code = shown["code"].as_str().unwrap().to_string();
+        // the QR beside the code carries the same code and the new PC's device hint, and is taken as typed
+        let qr_text = shown["qr"]["text"].as_str().unwrap().to_string();
+        assert_eq!(qr_text, crate::pairqr::payload(&code, &device_identity(new_app.path()).unwrap().public_hex()));
+        assert!(shown["qr"]["size"].as_u64().unwrap() >= 21);
+        assert!(pair_confirm(old_app.path(), &root, &qr_text).unwrap().starts_with("Done"));
         assert_eq!(pair_status()["state"], "done");
         let now_new = identity::load_or_create(new_app.path()).unwrap();
         assert_eq!(now_new.peer_id, root.peer_id, "the new PC is the same Passport");

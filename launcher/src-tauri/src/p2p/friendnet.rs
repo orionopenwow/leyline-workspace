@@ -343,7 +343,7 @@ impl Hub {
     pub fn presence_all(&self, online: bool) {
         let (share, keys, card) = {
             let b = self.book.lock().unwrap();
-            (b.profile.share_playing, b.keys(&self.me), friends::make_card(&self.me, &b.profile, now()))
+            (b.profile.shares_playing(), b.keys(&self.me), friends::make_card(&self.me, &b.profile, now()))
         };
         let (playing, open) = self.playing.lock().unwrap().clone();
         let mut body = json!({"online": online, "card": card});
@@ -530,7 +530,8 @@ pub fn hub(app: &Path) -> Result<Arc<Hub>, String> {
     if let Some(x) = h.as_ref() {
         return Ok(x.clone());
     }
-    let x = Hub::new(app, identity::load_or_create(app)?);
+    // day-to-day records signed by this PC's device key (passport.rs attach_device; docs/leyline/privacy.md)
+    let x = Hub::new(app, crate::passport::attach_device(app, identity::load_or_create(app)?));
     *h = Some(x.clone());
     Ok(x)
 }

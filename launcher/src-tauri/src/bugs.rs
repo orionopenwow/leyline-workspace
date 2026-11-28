@@ -185,7 +185,7 @@ pub fn redact(s: &str, own: Option<&str>) -> String {
     if let Some(t) = own.filter(|t| t.len() >= 8) {
         s = s.replace(t, "[redacted]");
     }
-    let s = redact_paths(&s);
+    let s = redact_phrases(&redact_paths(&s));
     let mut out = String::with_capacity(s.len());
     let mut prev = String::new();
     for (i, line) in s.split('\n').enumerate() {
@@ -204,6 +204,59 @@ pub fn redact(s: &str, own: Option<&str>) -> String {
             out.push_str(&redact_word(w, &prev));
             prev = w.to_string();
         }
+    }
+    out
+}
+
+/// What a pasted recovery phrase becomes.
+pub const PHRASE_GONE: &str = "[recovery words removed]";
+
+/// A recovery phrase pasted by mistake (docs/leyline/privacy.md): any run of 12 or more of the Passport's words
+/// (passport.rs `words`, BIP-39 English) in a row, numbering like "1." or "12)" between them allowed, is taken out.
+pub fn redact_phrases(s: &str) -> String {
+    let words = crate::passport::words();
+    // (start, end, is a phrase word, is numbering)
+    let toks: Vec<(usize, usize, bool, bool)> = {
+        let mut v = Vec::new();
+        let mut start = None;
+        for (i, c) in s.char_indices().chain(std::iter::once((s.len(), ' '))) {
+            match (c.is_whitespace(), start) {
+                (false, None) => start = Some(i),
+                (true, Some(b)) => {
+                    let t = &s[b..i];
+                    let w = t.trim_matches(|c: char| !c.is_ascii_alphanumeric()).to_ascii_lowercase();
+                    let num = !w.is_empty() && w.bytes().all(|x| x.is_ascii_digit());
+                    v.push((b, i, words.binary_search(&w.as_str()).is_ok() || words.contains(&w.as_str()), num));
+                    start = None;
+                }
+                _ => {}
+            }
+        }
+        v
+    };
+    let mut cuts: Vec<(usize, usize)> = Vec::new();
+    let mut i = 0;
+    while i < toks.len() {
+        if !toks[i].2 {
+            i += 1;
+            continue;
+        }
+        let (mut j, mut n, mut last) = (i, 0, i);
+        while j < toks.len() && (toks[j].2 || toks[j].3) {
+            if toks[j].2 {
+                n += 1;
+                last = j;
+            }
+            j += 1;
+        }
+        if n >= 12 {
+            cuts.push((toks[i].0, toks[last].1));
+        }
+        i = j.max(i + 1);
+    }
+    let mut out = s.to_string();
+    for (a, b) in cuts.into_iter().rev() {
+        out.replace_range(a..b, PHRASE_GONE);
     }
     out
 }
@@ -371,6 +424,20 @@ mod tests {
     }
 
     const TOK: &str = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcde";
+
+    #[test]
+    fn a_pasted_recovery_phrase_is_taken_out() {
+        let twelve = "legal winner thank year wave sausage worth useful legal winner thank yellow";
+        assert_eq!(redact(&format!("my words are {twelve} xyzzy"), None), format!("my words are {PHRASE_GONE} xyzzy"));
+        // numbered, across lines
+        let numbered = "1. legal 2. winner 3. thank 4. year\n5. wave 6. sausage 7. worth 8. useful\n9. legal 10. winner 11. thank 12. yellow";
+        assert!(!redact(numbered, None).contains("sausage"));
+        // ordinary words that happen to be on the list stay (fewer than 12 in a row)
+        let prose = "The game would not open after the update, and the window was black.";
+        assert_eq!(redact_phrases(prose), prose);
+        // 24 words too
+        assert!(!redact_phrases(&format!("{twelve} {twelve}")).contains("legal"));
+    }
 
     #[test]
     fn user_names_in_paths_are_taken_out() {

@@ -30,6 +30,7 @@ a status line at the top, and never name the game, its maker or a client version
 | Signed release log and file sharing over BitTorrent | `p2p/share.rs`, `p2p/torrent.rs`, [P2P-AND-TORRENT.md](P2P-AND-TORRENT.md) | built, off |
 | Be a node | `p2p/node.rs`, `host/network.rs`, [BE-A-NODE.md](BE-A-NODE.md) | built, off |
 | The Passport: recovery phrase, device records, world keys, login agreement, guardians, second device, Hero Key alias | `launcher/src-tauri/src/passport.rs`, `ui/passport.js`, [passport.md](leyline/passport.md) | on; tested in the launcher, not yet on two PCs |
+| Privacy: optional passphrase on `peer.key` (Argon2id + ChaCha20-Poly1305), device-key signing of day-to-day records (`verify_owned`), card visibility per field, pairing QR, recovery words taken out of bug reports | `vault.rs`, `identity.rs` `sign_owned`, `passport.rs` `verify_owned`/`public_record`, `p2p/friends.rs` `Vis`, `pairqr.rs`, [privacy.md](leyline/privacy.md) | built (branch `feat-privacy`); tested in the launcher, not yet on two PCs |
 | NAT type check (classifies only) | `p2p/nat.rs` | built |
 | Connections by key: same network, direct, hole punching (with a helper), a mutual friend, community relays; sealed messages kept by a shared friend | `p2p/link.rs` (rules), `p2p/linknet.rs` (iroh, feature `link` in `app`) | on for friends; tested in one process only (section 3) |
 | Character saves (`leyline-char-save-v1`, host + player signed, hash-chained), sealed backups on friends, witnesses (`leyline-char-witness-v1`), re-home between local worlds | `host/charsave.rs`, ui/characters.js, [leyline/characters.md](leyline/characters.md) | built; tested against fixture rows, not yet on a live world |
@@ -49,7 +50,12 @@ built differs from the plan below in these places:
   friendships and lasting logins are untouched.
 - **Devices**: every device holds the root today (the phrase or the second-device exchange gives it). Each also has
   its own Ed25519 device key (`passport/device.key`) with a root-signed `leyline-passport-device-v1` record;
-  `device_secret_seed` and `verify_device_for` are for endpoints bound to the device key. Revocation
+  `device_secret_seed` and `verify_device_for` are for endpoints bound to the device key. Day-to-day records (cards,
+  friendship halves, revocations, messages, beacons) are signed by the device key with a nameless copy of its record
+  (`dev`, `dev_a`/`dev_b`; `identity::sign_owned`, `passport::verify_owned`); root-signed records stay valid. The root
+  still opens sealed messages, proves the mailbox, signs the DHT pointer and relay cards, and derives world keys, so
+  it stays on every device for now. A pre-device-key launcher can't check device signatures (ship together).
+  Revocations reach only this player's own PCs (not friends) today. Revocation
   (`leyline-passport-device-revoke-v1`) beats records with a lower or equal seq. Device records are merged at pairing,
   not synced afterwards.
 - **World keys**: `PeerIdentity::derive("leyline-world-key-v1", realm id)`. New joins send a v2 claim with the world
@@ -251,7 +257,7 @@ All Ed25519 over `context + "\n" + canonical JSON` (sorted keys, no spaces), as 
 | Record | Signed by | Status |
 |---|---|---|
 | `leyline-profile-v1` (Passport card) | root or device key | built |
-| `leyline-friendship-v1`, `leyline-friend-revoke-v1`, `leyline-friend-msg-v1` | both friends / the sender | built |
+| `leyline-friendship-v1`, `leyline-friend-revoke-v1`, `leyline-friend-msg-v1`, `leyline-friend-beacon-v1` | both friends / the sender (root or device key) | built |
 | `leyline-mesh-node-v1`, `-endpoint-v1`, `-info-v1` (relays, realms) | node / realm key | built, off |
 | `leyline-mesh-block-v1` (blocks) | today one pinned staff key; becomes 2 of 3 council keys | built, off; to change |
 | Release log entries (releases) | release key | built, off |

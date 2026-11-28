@@ -32,6 +32,7 @@ PAGES = (
     ("way-forward", "The way forward"),   # the plan after the server closed (26 Nov 2026): what works today, what is coming (docs/UNSTOPPABLE.md)
     ("network", "The network"),
     ("passport", "The Passport"),   # log in with no server: your launcher key, devices, recovery (coming; docs/UNSTOPPABLE.md)
+    ("privacy", "Privacy"),   # what Leyline keeps (nothing on any server of ours), who sees each record, how to delete things
     ("getting-started", "Getting started"),   # the player guide (the launcher's Help and Find your game files link it). TODO(owner): his words
     ("play", "Play"),
     ("single-player", "Single player"),   # one click, no server: the original world, Quick start, Characters, a friend (docs/SINGLE-PLAYER-ONE-CLICK.md)
@@ -64,7 +65,7 @@ TITLES = dict(PAGES)
 # The contents, grouped (audit 12 Nov: one flat list of 24 mixed player, host and developer pages). Every page is in
 # exactly one group; within a group, this order.
 GROUPS = (
-    ("Start", ("index", "way-forward", "getting-started", "passport", "launcher", "hero-key", "mobile", "agents")),
+    ("Start", ("index", "way-forward", "getting-started", "passport", "privacy", "launcher", "hero-key", "mobile", "agents")),
     ("Play", ("play", "single-player", "solo", "friends", "guide-play-with-friends", "joining", "characters", "den", "den-invite", "commands", "wrath-unleashed")),
     ("Host", ("host-a-realm", "host-for-friends", "hosting", "always-on", "join-network")),
     ("Make mods", ("mods", "publishing", "themes")),

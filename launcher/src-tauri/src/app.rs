@@ -3395,6 +3395,12 @@ async fn friends_profile(name: String, status: String, share_playing: bool, lan:
             p.name = name.chars().take(32).collect();
             p.status = status.chars().take(80).collect();
             p.share_playing = share_playing;
+            // the Passport's "playing now" choice follows the switch (friends.rs Vis)
+            if !share_playing {
+                p.vis.playing = "me".into();
+            } else if p.vis.playing == "me" {
+                p.vis.playing = "friends".into();
+            }
             p.lan = if ["off", "friends", "everyone"].contains(&lan.as_str()) { lan } else { "friends".into() };
             p.mailbox = mailbox;
             p.seq += 1;
@@ -3520,7 +3526,49 @@ async fn friends_join(peer_id: String) -> Result<String, String> {
 
 #[tauri::command]
 async fn passport_state() -> Result<serde_json::Value, String> {
-    blocking(|| Ok(crate::passport::page(&*friends_hub()?))).await
+    blocking(|| {
+        let app = settings::app_dir();
+        let lock = crate::vault::status(&app);
+        if lock["passphrase"] == true && lock["unlocked"] != true {
+            return Ok(serde_json::json!({"locked": true, "lock": lock}));
+        }
+        Ok(crate::passport::page(&*friends_hub()?))
+    })
+    .await
+}
+
+// ---- Privacy (vault.rs, docs/leyline/privacy.md): a passphrase on this PC's Passport, and who sees each part of
+// the profile card. The passphrase is never logged, kept or sent back.
+
+#[tauri::command]
+async fn passport_unlock(passphrase: String) -> Result<(), String> {
+    blocking(move || crate::vault::unlock(&settings::app_dir(), &passphrase)).await
+}
+
+#[tauri::command]
+async fn passport_lock(passphrase: String) -> Result<String, String> {
+    blocking(move || crate::vault::lock(&settings::app_dir(), &passphrase)).await
+}
+
+#[tauri::command]
+async fn passport_lock_off(passphrase: String) -> Result<String, String> {
+    blocking(move || crate::vault::unlock_for_good(&settings::app_dir(), &passphrase)).await
+}
+
+#[tauri::command]
+async fn passport_plain_forget(passphrase: String) -> Result<String, String> {
+    blocking(move || crate::vault::forget_plain_copy(&settings::app_dir(), &passphrase)).await
+}
+
+#[tauri::command]
+async fn passport_visibility(field: String, level: String) -> Result<(), String> {
+    blocking(move || {
+        let h = friends_hub()?;
+        crate::passport::set_visibility(&h, &field, &level)?;
+        std::thread::spawn(move || h.presence_all(true));
+        Ok(())
+    })
+    .await
 }
 
 #[tauri::command]
@@ -5581,6 +5629,11 @@ pub fn run() {
             friends_state,
             friends_start,
             passport_state,
+            passport_unlock,
+            passport_lock,
+            passport_lock_off,
+            passport_plain_forget,
+            passport_visibility,
             passport_setup,
             passport_phrase,
             passport_finish,

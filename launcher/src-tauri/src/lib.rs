@@ -47,6 +47,7 @@ pub mod mpq; // a small MPQ writer for the hybrid client's patch archive (our fi
 pub mod news; // the News page: the website's news feed, read only (news.rs)
 pub mod net;
 pub mod p2p;
+pub mod pairqr; // the second device's QR code: the pairing code and a device hint, drawn as SVG (pairqr.rs)
 pub mod passport; // the Passport: recovery phrase, devices, world keys, login agreements, guardians (passport.rs, docs/leyline/passport.md)
 pub mod playtest; // `Leyline play-test`: the first-run test on the official realm, its arguments (docs/FIRST-RUN-TEST.md)
 pub mod pe_version;
@@ -59,6 +60,7 @@ pub mod social;
 pub mod status;
 pub mod themes; // theme packs (themes agent)
 pub mod update;
+pub mod vault; // the Passport at rest: a passphrase on peer.key, Argon2id + ChaCha20-Poly1305 (vault.rs, docs/leyline/privacy.md)
 pub mod upstream; // upstream addons: curated third-party addons installed from the author's repo (ui/market.js)
 
 // The app: on a computer the whole launcher (app.rs); on a phone the short list of shared commands (mobile.rs,

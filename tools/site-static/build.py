@@ -582,7 +582,8 @@ def tidy_frame(page: str) -> str:
             '<a href="/wrath/start">Start here</a><a href="/wrath/download">Download</a>'
             '<a href="/wrath/leyline/realms">Realms</a><a href="/wrath/leyline/catalog">Mods</a>'
             '<a href="/wrath/leyline/addons">Addons</a><a href="/wrath/looks">Looks</a><a href="/wrath/docs">Docs</a>'
-            '<a href="/wrath/leyline/news">News</a><a href="/wrath/leyline/creators">Creators</a></nav>')
+            '<a href="/wrath/leyline/news">News</a><a href="/wrath/leyline/creators">Creators</a>'
+            '<a href="/wrath/docs/privacy">Privacy</a></nav>')
     page = re.sub(r'<nav class="hb-foot-links"[^>]*>.*?</nav>', foot.replace("\\", "\\\\"), page, count=1, flags=re.S)
     page = page.replace("No shop, nothing to buy. Bots are labelled.", "No shop, nothing to buy.")
     page = re.sub(r'<aside class="hb-turn".*?</aside>', "", page, flags=re.S)        # the turn-your-phone hint

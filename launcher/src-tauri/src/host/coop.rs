@@ -21,7 +21,7 @@
 
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use crate::identity::{self, PeerIdentity};
 
@@ -364,6 +364,7 @@ pub fn door_link(d: &Door, host_pk_hex: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::Instant;
 
     fn key(n: u8) -> PeerIdentity {
         PeerIdentity::from_seed([n; 32]).unwrap()

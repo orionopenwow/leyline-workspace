@@ -732,6 +732,14 @@
    "reason": "no open licence file"
   },
   {
+   "repo": "https://github.com/dnkrse/TurtlePvPEnhanced",
+   "name": "TurtlePvPEnhanced",
+   "builds": [
+    "1.12"
+   ],
+   "reason": "no open licence file"
+  },
+  {
    "repo": "https://github.com/dns-sec/AutoQuest",
    "name": "AutoQuest",
    "builds": [
@@ -2786,9 +2794,17 @@
   {
    "repo": "https://github.com/Xurkon/FarmHud",
    "reason": "README mentions patreon: check nothing is paywalled"
+  },
+  {
+   "repo": "https://github.com/ZythDr/Wuddle",
+   "reason": "README mentions subscription: check nothing is paywalled"
   }
  ],
  "excluded": [
+  {
+   "repo": "https://github.com/404GamerNotFound/TBC-camera-manager",
+   "reason": "nothing says it is for the game (a name match only)"
+  },
   {
    "repo": "https://github.com/a3st/RetailUI",
    "reason": "ships game-format files: RetailUI/Textures/Minimap/Calendar.blp, RetailUI/Textures/Minimap/EyeGroupFinderFlipbook.blp, RetailUI/Textures/Minimap/GuildBanner.blp"
@@ -2843,7 +2859,7 @@
   },
   {
    "repo": "https://github.com/astronomiwe/tbc-sdk-python",
-   "reason": "built to sell things (shop, VIP, donations or payments)"
+   "reason": "nothing says it is for the game (a name match only)"
   },
   {
    "repo": "https://github.com/Aursolstice160913-alt/resocket-mod-llm-chatter",
@@ -2864,10 +2880,6 @@
   {
    "repo": "https://github.com/azerothcore/mod-playerbots",
    "reason": "an old placeholder (says it isn't ready); the module lives at mod-playerbots/mod-playerbots"
-  },
-  {
-   "repo": "https://github.com/azerothcore/mod-qr-code",
-   "reason": "a repack, client patch or client download"
   },
   {
    "repo": "https://github.com/azerothcore/mod-reward-shop",
@@ -2962,10 +2974,6 @@
    "reason": "written for one commercial server's modified client"
   },
   {
-   "repo": "https://github.com/dnkrse/TurtlePvPEnhanced",
-   "reason": "below the bar for discovered projects (2 stars)"
-  },
-  {
    "repo": "https://github.com/Drakensangs/DungeonMapsVanilla",
    "reason": "ships game-format files: Assets/Arrow-Down-Disabled.blp, Assets/Arrow-Down-Down.blp, Assets/Arrow-Down-Up.blp"
   },
@@ -3034,10 +3042,6 @@
    "reason": "ships binaries or archives (we only link source): addons/a/1349729332-Align-1.10.zip, addons/a/ACP-3.4.9.zip, addons/a/ATT-25-[SushiWoW].zip"
   },
   {
-   "repo": "https://github.com/fondlez/wow-sounds",
-   "reason": "a repack, client patch or client download"
-  },
-  {
    "repo": "https://github.com/ForVoid48577/mod-rpocket-team-personal-loot",
    "reason": "one of a cluster of look-alike repos with identical star counts (likely a fake-star or malware-lure campaign)"
   },
@@ -3063,7 +3067,7 @@
   },
   {
    "repo": "https://github.com/GoldpawsStuff/AzeriteUI5",
-   "reason": "made for the current game, not a classic client"
+   "reason": "addon for another client build (Interface 11508)"
   },
   {
    "repo": "https://github.com/Grim-Batol/Paragon-Anniversary",
@@ -3118,10 +3122,6 @@
    "reason": "builds bots for automated play on other people's realms"
   },
   {
-   "repo": "https://github.com/Jslquintero/DialogUI",
-   "reason": "a repack, client patch or client download"
-  },
-  {
    "repo": "https://github.com/Kaev/mod-better-item-reloading",
    "reason": "same project as https://github.com/azerothcore/mod-better-item-reloading"
   },
@@ -3143,7 +3143,7 @@
   },
   {
    "repo": "https://github.com/Lh4cKg/geopayment",
-   "reason": "built to sell things (shop, VIP, donations or payments)"
+   "reason": "nothing says it is for the game (a name match only)"
   },
   {
    "repo": "https://github.com/liyunfan1223/azerothcore-wotlk",
@@ -3155,7 +3155,7 @@
   },
   {
    "repo": "https://github.com/m3ck0/tbc-adapter",
-   "reason": "built to sell things (shop, VIP, donations or payments)"
+   "reason": "nothing says it is for the game (a name match only)"
   },
   {
    "repo": "https://github.com/MalfurionWoW/ACore-BG-End-Announcer",
@@ -3532,24 +3532,12 @@
   {
    "repo": "https://github.com/zyggy123/mod-duel-bet",
    "reason": "not probed; wagering, left out by choice"
-  },
-  {
-   "repo": "https://github.com/ZythDr/Wuddle",
-   "reason": "a repack, client patch or client download"
   }
  ],
  "pending_new": [
   {
    "repo": "https://github.com/2ndBossLin/mangos-tbc",
    "name": "mangos-tbc",
-   "builds": [
-    "2.4.3"
-   ],
-   "category": "presets"
-  },
-  {
-   "repo": "https://github.com/404GamerNotFound/TBC-camera-manager",
-   "name": "TBC-camera-manager",
    "builds": [
     "2.4.3"
    ],
@@ -3924,6 +3912,14 @@
   {
    "repo": "https://github.com/azerothcore/mod-pvp-zones",
    "name": "PvP Zones",
+   "builds": [
+    "3.3.5a"
+   ],
+   "category": "realm-scripts"
+  },
+  {
+   "repo": "https://github.com/azerothcore/mod-qr-code",
+   "name": "QR codes in chat",
    "builds": [
     "3.3.5a"
    ],
@@ -4528,6 +4524,18 @@
    "category": "addons"
   },
   {
+   "repo": "https://github.com/fondlez/wow-sounds",
+   "name": "Sounds",
+   "builds": [
+    "1.12",
+    "2.4.3",
+    "3.3.5a",
+    "4.3.4",
+    "5.4.8"
+   ],
+   "category": "audio"
+  },
+  {
    "repo": "https://github.com/forumcorex/mod-missing-objectives",
    "name": "Missing Objectives",
    "builds": [
@@ -4801,6 +4809,14 @@
    "name": "Dungeon Clear Addon",
    "builds": [
     "3.3.5a"
+   ],
+   "category": "addons"
+  },
+  {
+   "repo": "https://github.com/Jslquintero/DialogUI",
+   "name": "DialogUI",
+   "builds": [
+    "1.12"
    ],
    "category": "addons"
   },

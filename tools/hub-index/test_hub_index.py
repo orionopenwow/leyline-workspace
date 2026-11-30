@@ -51,6 +51,13 @@ class Rules(unittest.TestCase):
         self.assertEqual(e["summary"], "An addon for the 3.3.5a client.")
         self.assertEqual(e["description"], "Tidy raid frames.")
 
+    def test_angle_brackets_in_a_description_never_stop_the_run(self):
+        v = self.j(m={"description": "Raid frames <3 with <b>bold</b> bars"})
+        self.assertEqual(v["verdict"], "listed", v)
+        e = v["entry"]
+        self.assertNotRegex(e["description"] + e["summary"] + e["name"] + e["author"], "[<>]")
+        self.assertIn("Raid frames 3 with bbold/b bars", e["description"])
+
     def test_toc_decides_the_build(self):
         v = self.j(f={"tocs": [{"interface": "11200"}, {"interface": "20400"}]})
         self.assertEqual(v["entry"]["builds"], ["1.12", "2.4.3"])

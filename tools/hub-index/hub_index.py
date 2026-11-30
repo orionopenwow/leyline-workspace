@@ -848,11 +848,14 @@ def judge(cand: dict, facts: dict, meta: dict, block: dict) -> dict:
         return {"verdict": "review", "reason": "README mentions " + ", ".join(soft) + ": check nothing is paywalled"}
     category = detect_category(cand, typ, meta)
     needs = cand.get("needs") or ("AzerothCore" if typ == "module" else "")
-    desc = H.clean_line(H.scrub(meta.get("description") or ""), 200)
-    summary = H.clean_line(cand.get("description") or summary_line(typ, builds, needs), 240)
+    # Repo descriptions are written by anyone: angle brackets ("<3", "<b>") would fail the index's markup check and
+    # stop the whole run (30 Nov), so they are taken out here, like control characters are by clean_line.
+    desc = re.sub(r"[<>]", "", H.clean_line(H.scrub(meta.get("description") or ""), 200)).strip()
+    summary = re.sub(r"[<>]", "", H.clean_line(cand.get("description") or summary_line(typ, builds, needs), 240)).strip()
     if H.banned(summary + " " + desc):
         desc = ""
-    entry = {"id": "link:" + cand["id"], "name": name, "author": H.clean_line(author, 60), "owner": owner,
+    name = re.sub(r"[<>]", "", name).strip() or name
+    entry = {"id": "link:" + cand["id"], "name": name, "author": re.sub(r"[<>]", "", H.clean_line(author, 60)), "owner": owner,
              "repo": url, "forge": cand["forge"], "licence": licence, "category": category, "type": typ,
              "builds": builds, "summary": summary, "description": desc if desc.lower() != summary.lower() else "",
              "stars": stars, "updated": facts.get("updated") or meta.get("pushed") or "",

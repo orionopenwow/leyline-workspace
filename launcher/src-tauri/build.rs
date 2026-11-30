@@ -8,7 +8,7 @@ fn main() {
     println!("cargo:rustc-check-cfg=cfg(mobile)");
     println!("cargo:rustc-check-cfg=cfg(torrent_engine)");
     let os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
-    let mobile = os == "android" || os == "ios";
+    let mobile = os == "android" || os == "ios" || std::env::var_os("LEYLINE_FAKE_MOBILE").is_some(); println!("cargo:rerun-if-env-changed=LEYLINE_FAKE_MOBILE");
     println!("cargo:rustc-cfg={}", if mobile { "mobile" } else { "desktop" });
     if !mobile && std::env::var_os("CARGO_FEATURE_TORRENT_ENGINE").is_some() {
         println!("cargo:rustc-cfg=torrent_engine");

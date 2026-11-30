@@ -84,6 +84,15 @@ jobs:
       - name: cargo test (core, no webview)
         working-directory: launcher/src-tauri
         run: cargo test --locked --no-default-features
+      # The phone app builds without the desktop-only modules (linknet, the relay node, the mailbox's wire). This builds
+      # the core as a phone would see it, so a call into one of them left outside a `desktop` guard fails here in
+      # minutes instead of in the Android build after its NDK setup (28 Nov: mailbox.rs, cmds.rs).
+      - name: phone-shaped check (no desktop-only code outside desktop guards)
+        if: runner.os == 'Linux'
+        working-directory: launcher/src-tauri
+        env:
+          LEYLINE_FAKE_MOBILE: "1"
+        run: cargo check --locked --no-default-features --features link --lib
       - name: council blocks read the same in Python (shared vector)
         if: runner.os == 'Linux'
         run: python3 hosting/tests/test_mesh_council.py

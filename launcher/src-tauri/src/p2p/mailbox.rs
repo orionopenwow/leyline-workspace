@@ -234,7 +234,7 @@ pub fn pick(community: &[[u8; 32]], me: &[u8; 32], to: &[u8; 32]) -> Vec<[u8; 32
 
 // ------------------------------------------------------------------------------------------------ the wire
 
-#[cfg(feature = "link")]
+#[cfg(all(feature = "link", desktop))]
 mod wire {
     use super::*;
     use std::sync::Mutex;
@@ -281,7 +281,7 @@ mod wire {
     }
 }
 
-#[cfg(feature = "link")]
+#[cfg(all(feature = "link", desktop))]
 pub use wire::{request, serve};
 
 // ------------------------------------------------------------------------------------------------ tests
@@ -289,7 +289,7 @@ pub use wire::{request, serve};
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[cfg(feature = "link")]
+    #[cfg(all(feature = "link", desktop))]
     use std::sync::Mutex;
 
     fn key(n: u8) -> PeerIdentity {
@@ -398,7 +398,7 @@ mod tests {
         assert_eq!(pick(&[key(5).public_key, bob.public_key, key(1).public_key, key(6).public_key, key(7).public_key], &key(1).public_key, &bob.public_key).len(), 3);
     }
 
-    #[cfg(feature = "link")]
+    #[cfg(all(feature = "link", desktop))]
     #[tokio::test]
     async fn one_request_and_its_answer_over_a_stream() {
         let bob = key(2);

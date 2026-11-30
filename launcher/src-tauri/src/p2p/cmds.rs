@@ -737,7 +737,7 @@ fn link_view(dir: &std::path::Path) -> LinkView {
     let mut v = LinkView { settings, running: false, helped_today: 0, refused: 0, held: 0, ways: Vec::new(), community_relay_running: false,
         relay: RelayView::default(), node_on: node.on, node_max_peers: node.max_peers, node_day_mb: node.day_mb, joins_week,
         relays: crate::p2p::relays::summary(&known, &[], now), my_card: None };
-    #[cfg(feature = "link")]
+    #[cfg(all(feature = "link", desktop))]
     if let Some(l) = crate::p2p::linknet::current() {
         let b = l.friend_budget.lock().unwrap().clone();
         v.ways = l.last_way.lock().unwrap().iter().map(|(pid, w)| (format!("Hero {}", pid.chars().take(4).collect::<String>().to_ascii_uppercase()), w.words().to_string())).collect();
@@ -765,11 +765,11 @@ pub async fn link_set(settings: crate::p2p::link::LinkSettings) -> Result<LinkVi
         let dir = crate::settings::app_dir();
         let before = crate::p2p::link::load(&dir);
         crate::p2p::link::save(&dir, &settings)?;
-        #[cfg(feature = "link")]
+        #[cfg(all(feature = "link", desktop))]
         if before.router_port != settings.router_port || before.relay_address != settings.relay_address.trim() || !settings.community_relay {
             crate::p2p::linknet::restart_relay();   // Be a node's next look starts it again with the new choice
         }
-        #[cfg(feature = "link")]
+        #[cfg(all(feature = "link", desktop))]
         if let Some(l) = crate::p2p::linknet::current() {
             if settings.on {
                 l.set_cfg(crate::p2p::link::load(&dir));

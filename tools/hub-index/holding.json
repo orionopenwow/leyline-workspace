@@ -1759,14 +1759,6 @@
    "reason": "no open licence file"
   },
   {
-   "repo": "https://github.com/ProjectSkyFire-Modules/mod-playerbots",
-   "name": "Playerbots",
-   "builds": [
-    "3.3.5a"
-   ],
-   "reason": "no open licence file"
-  },
-  {
    "repo": "https://github.com/ProKlutch/LazyPig",
    "name": "LazyPig",
    "builds": [
@@ -2248,14 +2240,6 @@
   {
    "repo": "https://github.com/Stradios/Emblem-of-Gold",
    "name": "Emblem-of-Gold",
-   "builds": [
-    "3.3.5a"
-   ],
-   "reason": "no open licence file"
-  },
-  {
-   "repo": "https://github.com/STRHercules/WoWLauncher",
-   "name": "Esteria Chat",
    "builds": [
     "3.3.5a"
    ],
@@ -3286,12 +3270,20 @@
    "reason": "licence is not open (non-commercial or no-derivatives terms, or a rider on an open licence)"
   },
   {
+   "repo": "https://github.com/pjerra/mod-city-bots",
+   "reason": "the repo is gone"
+  },
+  {
    "repo": "https://github.com/pjerra/turtle-agent",
    "reason": "a headless client for scripted or automated play"
   },
   {
    "repo": "https://github.com/plugandpay/tbc-credit-card-payment-gateway-php-lib",
    "reason": "built to sell things (shop, VIP, donations or payments)"
+  },
+  {
+   "repo": "https://github.com/ProjectSkyFire-Modules/mod-playerbots",
+   "reason": "same project as https://github.com/mod-playerbots/mod-playerbots"
   },
   {
    "repo": "https://github.com/RagedUnicorn/tf-aws-wow-vanilla-server",
@@ -3384,6 +3376,10 @@
   {
    "repo": "https://github.com/Stormhand-dev/Lexara---HD-Font-Renderer-for-WoW-3.3.5",
    "reason": "commits built binaries (dinput8.dll, skia.dll, source.7z) to the repo, and it is a DLL loaded into the client: link-out only if the owner decides so"
+  },
+  {
+   "repo": "https://github.com/STRHercules/WoWLauncher",
+   "reason": "ships binaries or archives (we only link source): src-tauri/resources/7zip/7z.dll, src-tauri/resources/7zip/7z.exe"
   },
   {
    "repo": "https://github.com/suprepupre/LuaBoost",
@@ -5248,14 +5244,6 @@
     "3.3.5a"
    ],
    "category": "realm-scripts"
-  },
-  {
-   "repo": "https://github.com/pjerra/mod-city-bots",
-   "name": "City Bots",
-   "builds": [
-    "3.3.5a"
-   ],
-   "category": "sandbox"
   },
   {
    "repo": "https://github.com/pkuzic/noggit-cinder",

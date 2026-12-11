@@ -107,6 +107,19 @@
    "pushed": "2026-07-21"
   },
   {
+   "repo": "https://github.com/1monev/ImmersiveFirstPersonMode",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "World of Warcraft addon: immersive first-person mode with Daggerfall-style hands, knives, bow and horse. Retail and WotLK 3.3.5a.",
+   "archived": false,
+   "pushed": "2026-12-09"
+  },
+  {
    "repo": "https://github.com/2ndBossLin/mangos-tbc",
    "via": [
     "scout:github:wide"
@@ -240,6 +253,27 @@
    "description": "WoW Legacy Addon - Retail UI (3.3.5a)"
   },
   {
+   "repo": "https://github.com/abevol/ironforge-navmesh",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "基于真实 TrinityCore 3.3.5a 寻路网格数据的铁炉堡 NavMesh 俯视分析看板",
+   "topics": [
+    "canvas",
+    "dataviz",
+    "detour",
+    "navmesh",
+    "trinitycore",
+    "wow"
+   ],
+   "archived": false,
+   "pushed": "2026-12-02"
+  },
+  {
    "repo": "https://github.com/abracadaniel22/transmog-collection",
    "via": [
     "scout:github:wide"
@@ -347,6 +381,33 @@
    "pushed": "2026-10-29"
   },
   {
+   "repo": "https://github.com/Adityashitole5510/azerothcore-playerbots-progression",
+   "via": [
+    "scout:github:new",
+    "scout:github:risers"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 163,
+   "licence": "MIT",
+   "description": "AzerothCore Playerbots Progression: Community-Run Vanilla, TBC and Wrath Server with Autonomous Bot",
+   "topics": [
+    "auto-installer",
+    "automated-installer",
+    "azerothcore-installer",
+    "english",
+    "espanol",
+    "game-telemetry",
+    "spanish",
+    "woltk",
+    "wotlk-server",
+    "wow-3-3-5a"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
    "repo": "https://github.com/Adrestie/WoW-mods",
    "via": [
     "scout:github:wide"
@@ -370,6 +431,18 @@
     "3.3.5a"
    ],
    "stars": 32
+  },
+  {
+   "repo": "https://github.com/afssaa720-coder/Aua-Radar",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "Aua Radar — Android AI assistant with private reminders, voice/text commands, app launching, and read-only server status monitoring",
+   "archived": false,
+   "pushed": "2026-12-09"
   },
   {
    "repo": "https://github.com/agatho/trinitycore-mcp",
@@ -423,6 +496,37 @@
    "description": "Vanilla WoW (1.12) Quest Announcer addon, with an update to allow it to only send messages to the party when objectives are completed.",
    "archived": false,
    "pushed": "2021-12-20"
+  },
+  {
+   "repo": "https://github.com/Ahri-ninetailed/QuestTextCopy",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "WoW Forever addon: copy the text of quests, NPC dialogue, books and notes in one click.",
+   "topics": [
+    "lua",
+    "quests",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-11-22"
+  },
+  {
+   "repo": "https://github.com/AIKitLLC/nebula-wasm",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "NEBULA — 3D WOW on WASM (Rust + macroquad). Day 1: 20k-point shader galaxy.",
+   "archived": false,
+   "pushed": "2026-12-11"
   },
   {
    "repo": "https://github.com/alchem1ster/AddOnsFixer",
@@ -554,6 +658,42 @@
    "description": "New Autobalance for TrinityCore 3.3.5",
    "archived": false,
    "pushed": "2020-08-18"
+  },
+  {
+   "repo": "https://github.com/AliesterEroan/ultimia-launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Desktop launcher for SoulWorker GB/Steam — official VFUN + private server play",
+   "archived": false,
+   "pushed": "2026-11-21"
+  },
+  {
+   "repo": "https://github.com/allandev1995/warmane-wotlk-3-3-5a-resources",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "description": "A community-driven collection of useful addons, guides, macros, tools and resources for World of Warcraft: Wrath of the Lich King 3.3.5a (Warmane).",
+   "topics": [
+    "pve",
+    "pvp",
+    "warmane",
+    "world-of-warcraft",
+    "world-of-warcraft-addon",
+    "wotlk",
+    "wow",
+    "wow-335a",
+    "wowaddons",
+    "wrath-of-the-lich-king"
+   ],
+   "archived": false,
+   "pushed": "2026-12-08"
   },
   {
    "repo": "https://github.com/allowed/server-1",
@@ -847,6 +987,20 @@
    "pushed": "2024-08-27"
   },
   {
+   "repo": "https://github.com/AndreyKuralekh/mod-wowvr",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "GPL-2.0",
+   "description": "AzerothCore module: server side of the WoWee VR client (3.3.5a)",
+   "archived": false,
+   "pushed": "2026-11-29"
+  },
+  {
    "repo": "https://github.com/AngelGamerZ/Ascension-MasterLooter",
    "via": [
     "scout:github:wide"
@@ -868,6 +1022,30 @@
    "pushed": "2026-10-15"
   },
   {
+   "repo": "https://github.com/ansheng1021/dnf90-launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "GPL-3.0",
+   "description": "PurpleMagic launcher build for a private DNF90 server",
+   "archived": false,
+   "pushed": "2026-11-24"
+  },
+  {
+   "repo": "https://github.com/appletokki/WoWForeverywhere-Mali",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "GPL-3.0",
+   "description": "WoW Foreverywhere with Mali (MediaTek Dimensity) GPU support and Korean launcher",
+   "archived": false,
+   "pushed": "2026-12-08"
+  },
+  {
    "repo": "https://github.com/apw1963/PlayerbotChatHide",
    "via": [
     "scout:github:wide"
@@ -880,6 +1058,17 @@
    "description": "Lightweight WoW 3.3.5a addon that hides recognized AzerothCore mod-playerbots command traffic from local party chat.",
    "archived": false,
    "pushed": "2026-09-14"
+  },
+  {
+   "repo": "https://github.com/araxiaonline/araxia-mod-playerbotsmanager",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "WotLK addon: Playerbot UnitPopup → Inspect (story 3.1)",
+   "archived": false,
+   "pushed": "2026-11-28"
   },
   {
    "repo": "https://github.com/araxiaonline/ClanCentaur",
@@ -981,6 +1170,18 @@
    "description": "An experimental World of Warcraft emulator in Rust"
   },
   {
+   "repo": "https://github.com/arrow-program/lazyblox",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "GPL-3.0",
+   "description": "Windows launcher that opens Roblox private server links directly in Roblox and forwards other links to your browser",
+   "archived": false,
+   "pushed": "2026-11-19"
+  },
+  {
    "repo": "https://github.com/Artur91425/Caterer",
    "via": [
     "scout:github:wide"
@@ -1010,6 +1211,43 @@
    "stars": 114
   },
   {
+   "repo": "https://github.com/askau2003/killTimer",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "Live kill/time/drop-% overlay for WoW: Forever players leveling with RestedXP.",
+   "topics": [
+    "addon",
+    "gaming",
+    "lua",
+    "open-source",
+    "restedxp",
+    "world-of-warcraft",
+    "world-of-warcraft-forever",
+    "wow",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-11-20"
+  },
+  {
+   "repo": "https://github.com/aspollon/AFK-Realm",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 16,
+   "licence": "MIT",
+   "description": "Build, run and tweak your own Conquest of Azeroth server (AzerothCore + Playerbots) on Windows – compiled from source, all point-and-click. Preview.",
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
    "repo": "https://github.com/astronomiwe/tbc-sdk-python",
    "via": [
     "github-topic-page:tbc"
@@ -1018,6 +1256,58 @@
     "2.4.3"
    ],
    "stars": 10
+  },
+  {
+   "repo": "https://github.com/AstroPhyzix/wow-splash",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "description": "Launch WoW Forever on the Steam Deck behind a full-screen loading screen. Install from Konsole with one line, see README.",
+   "topics": [
+    "battle-net",
+    "decky",
+    "decky-plugin",
+    "steam-deck",
+    "world-of-warcraft",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-11-25"
+  },
+  {
+   "repo": "https://github.com/Atraeau/WoW-Addons",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 21,
+   "description": "WoW: Forever addon dev environment — multi-addon workspace with deploy/scaffold tooling and a generated API reference for the modern (12.0) client.",
+   "topics": [
+    "addon",
+    "api-documentation",
+    "game-modding",
+    "lua",
+    "world-of-warcraft",
+    "wow",
+    "wow-addon",
+    "wow-api",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-11-30"
+  },
+  {
+   "repo": "https://github.com/Atredies/DisasterZoneForever",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "DisasterZone for WoW Forever: the <Casual Disaster> guild addon (loot council, raids, roles), its test harness and Rust launcher. Fork of tsumilo/DisasterZone-dev.",
+   "archived": false,
+   "pushed": "2026-12-08"
   },
   {
    "repo": "https://github.com/Atreyyo/aDF",
@@ -1042,6 +1332,35 @@
     "3.3.5a"
    ],
    "stars": 32
+  },
+  {
+   "repo": "https://github.com/austinfalk/qwen4-35b-a3b-m1-max",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "Qwen4-35B-A3B's recipe for a private, fast local LLM server on an M1 Max with 64   GB, where one mlx-serve process serves   Qwen4-35B-A3B and Inkling 2 Mini to pi over Tailscale. Holds the engine pin, the 8-bit MLX   pack, the launch flags with MTP speculative   decoding, and the noise and evidence behind them. The shared tooling is deep-mountain.",
+   "topics": [
+    "apple-silicon",
+    "llm",
+    "llm-inference",
+    "local-llm",
+    "macos",
+    "mixture-of-experts",
+    "mlx",
+    "mlx-serve",
+    "opencode",
+    "pi",
+    "qwen",
+    "qwen4",
+    "qwen4-35b-a3b",
+    "self-hosted",
+    "speculative-decoding"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
   },
   {
    "repo": "https://github.com/avarishd/ElitistGroup-WotLK",
@@ -1101,6 +1420,20 @@
    ],
    "archived": false,
    "pushed": "2020-01-12"
+  },
+  {
+   "repo": "https://github.com/Axlpapaz/Balast",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "WoW 3.3.5 chat sequence addon with custom line delays, channel selection for spell macros.",
+   "archived": false,
+   "pushed": "2026-11-19"
   },
   {
    "repo": "https://github.com/AyaseCore/mod-ahbot",
@@ -1446,12 +1779,13 @@
    "repo": "https://github.com/azerothcore/mod-autobalance",
    "via": [
     "github-topic-page:azerothcore-module",
+    "scout:github:risers",
     "scout:github:wide"
    ],
    "builds": [
     "3.3.5a"
    ],
-   "stars": 166,
+   "stars": 170,
    "description": "Module for AzerothCore(MaNGOS -> TrinityCore -> SunwellCore)",
    "topics": [
     "acore-rev-1-x",
@@ -1462,7 +1796,7 @@
     "hacktoberfest"
    ],
    "archived": false,
-   "pushed": "2026-10-07"
+   "pushed": "2026-12-07"
   },
   {
    "repo": "https://github.com/azerothcore/mod-better-item-reloading",
@@ -1856,12 +2190,13 @@
    "repo": "https://github.com/azerothcore/mod-npc-services",
    "via": [
     "github-topic-page:azerothcore-module",
+    "scout:github:risers",
     "scout:github:wide"
    ],
    "builds": [
     "3.3.5a"
    ],
-   "stars": 33,
+   "stars": 34,
    "description": "AzerothCore Module",
    "topics": [
     "azerothcore",
@@ -1869,7 +2204,7 @@
     "core-module"
    ],
    "archived": false,
-   "pushed": "2026-03-23"
+   "pushed": "2026-11-27"
   },
   {
    "repo": "https://github.com/azerothcore/mod-playerbots",
@@ -2273,6 +2608,32 @@
    "description": "Simple Registration page for TrinityCore/AzerothCore/AshamaneCore"
   },
   {
+   "repo": "https://github.com/Azglor8/mangos-tbc-playerbots",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "2.4.3"
+   ],
+   "stars": 0,
+   "description": "Customized MaNGOS TBC (2.4.3) server core featuring enhanced PlayerBot combat AI, group coordination, AhBot automation, and custom raid policies—playtested across Karazhan, Gruul's Lair, Serpentshrine Cavern, and TK.",
+   "archived": false,
+   "pushed": "2026-12-06"
+  },
+  {
+   "repo": "https://github.com/babunidev/ClassicWoWAddons",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "1.12"
+   ],
+   "stars": 0,
+   "description": "Babuni's finished World of Warcraft addons for the 1.12 and 3.3.5 clients, with full history and install zips",
+   "archived": false,
+   "pushed": "2026-11-19"
+  },
+  {
    "repo": "https://github.com/Bagan95/FadeFrameUIParty",
    "via": [
     "scout:github:wide"
@@ -2402,6 +2763,16 @@
    "pushed": "2022-03-14"
   },
   {
+   "repo": "https://github.com/batistaernesto213-web/wow_launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
    "repo": "https://github.com/bazola/headless-dm",
    "via": [
     "scout:github:wide"
@@ -2414,6 +2785,17 @@
    "description": "Headless DM — an AzerothCore 3.3.5a realm where playerbots live as people in Azeroth: written pasts, lasting feelings, companies at war, and news that changes as it travels.",
    "archived": false,
    "pushed": "2026-10-06"
+  },
+  {
+   "repo": "https://github.com/beacafe/sky-cozy-launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Sky Cozy, Bea's private Sky server in development. An invite-only little world for friends. Download its launcher here.",
+   "archived": false,
+   "pushed": "2026-11-11"
   },
   {
    "repo": "https://github.com/BeardBear33/mod-guild-village",
@@ -2448,6 +2830,57 @@
    ],
    "archived": false,
    "pushed": "2024-11-15"
+  },
+  {
+   "repo": "https://github.com/BellaHealFr/Lyorune",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 3,
+   "description": "Healing frames for WoW Forever: click-casting at the rank you choose, live incoming heals and heals over time on the bar, missing buffs, dispels, healer mana, and a living test mode where your clicks cast your real spells. Every feature optional, in English and French.",
+   "topics": [
+    "addon",
+    "buffs-debuffs",
+    "click-casting",
+    "combat",
+    "druid",
+    "healer",
+    "healing",
+    "lua",
+    "paladin",
+    "priest",
+    "raid-frames",
+    "shaman",
+    "unit-frames",
+    "warcraft",
+    "world-of-warcraft",
+    "world-of-warcraft-addon",
+    "wow",
+    "wow-addon",
+    "wow-forever",
+    "wow-forever-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
+   "repo": "https://github.com/Bencepo/VendorFloor",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 2,
+   "description": "WoW Forever addon: finds auctions worth more than they cost (vendor, disenchant, crafting) and values them from your own disenchants and sales.",
+   "topics": [
+    "auction-house",
+    "lua",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-09"
   },
   {
    "repo": "https://github.com/Bergador/RABuffs_ElysiumEdit",
@@ -2506,6 +2939,47 @@
    ],
    "archived": false,
    "pushed": "2024-12-07"
+  },
+  {
+   "repo": "https://github.com/bhavinamin/mod-human-ud-hunters",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "An Azerothcore WoTLK 3.3.5a module that allows the creation of Human and Undead hunters. Module includes custom trainers and quests. ",
+   "topics": [
+    "azerothcore-module"
+   ],
+   "archived": false,
+   "pushed": "2026-12-09"
+  },
+  {
+   "repo": "https://github.com/bigminer/mod-road-speed",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Road-speed module for AzerothCore 3.3.5a",
+   "archived": false,
+   "pushed": "2026-11-24"
+  },
+  {
+   "repo": "https://github.com/bjthompson805/wowupd",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "BSD-2-Clause",
+   "description": "Install, update and start World of Warcraft clients from Blizzard's CDN, without the Battle.net launcher",
+   "archived": false,
+   "pushed": "2026-12-05"
   },
   {
    "repo": "https://github.com/bkader/ButtonFacade",
@@ -2840,6 +3314,29 @@
    "stars": 5
   },
   {
+   "repo": "https://github.com/Blackwellcode/ultima-leveling-xp",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "Leveling companion for WoW Forever: step-by-step routes 1-60 for Alliance and Horde, arrow, travel planner, bonus tracking and leveling talents in your talent window. 10 languages, free and open source.",
+   "topics": [
+    "addon",
+    "leveling",
+    "lua",
+    "questing",
+    "talents",
+    "warcraft",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-04"
+  },
+  {
    "repo": "https://github.com/BlaMacfly/mod-pet-loot",
    "via": [
     "scout:github:wide"
@@ -2977,6 +3474,24 @@
    "stars": 10
   },
   {
+   "repo": "https://github.com/Bodify/BetterBlizzPlates",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 46,
+   "description": "Standard Blizzard nameplates with more features and easy settings",
+   "topics": [
+    "addon",
+    "world-of-warcraft",
+    "world-of-warcraft-addon",
+    "wow",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-05"
+  },
+  {
    "repo": "https://github.com/boooble/server",
    "via": [
     "scout:github:wide"
@@ -2988,6 +3503,18 @@
    "description": "Mangos ZERO is a server for World of Warcraft. The server serves full world content including authentication & scripts support. Compatible with World of Warcraft clients 1.12.1(5875), 1.12.2(6005) & 1.12.3(6141). Report all issues at https://www.getmangos.eu/project.php?projectid=15 - Playable. In active development.",
    "archived": false,
    "pushed": "2017-01-21"
+  },
+  {
+   "repo": "https://github.com/bozmund/wow-friends-launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "GPL-2.0",
+   "description": "Native Rust launcher with private invitations, compatibility checks, opt-in diagnostics and automatic launcher updates",
+   "archived": false,
+   "pushed": "2026-11-27"
   },
   {
    "repo": "https://github.com/bratmage/PostalEnhanced",
@@ -3020,6 +3547,18 @@
    "pushed": "2025-05-31"
   },
   {
+   "repo": "https://github.com/brian-oblivion/wow-offline",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "Tools for playing vanilla WoW offline in a single launcher",
+   "archived": false,
+   "pushed": "2026-11-11"
+  },
+  {
    "repo": "https://github.com/brian8544/Arctium-Launcher",
    "via": [
     "github-topic-page:vmangos"
@@ -3047,6 +3586,20 @@
    "builds": [],
    "stars": 7,
    "description": "An addon that enables players to control their experience gain rate by right-clicking their XP bar."
+  },
+  {
+   "repo": "https://github.com/brok5522/Dejunk-WotLK",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "Dejunk addon for World of Warcraft 3.3.5a (WotLK)",
+   "archived": false,
+   "pushed": "2026-11-16"
   },
   {
    "repo": "https://github.com/brotalnia/BlizzPlates",
@@ -3127,6 +3680,18 @@
    "pushed": "2026-04-21"
   },
   {
+   "repo": "https://github.com/bthginfo/wow-forever-ios",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "GPL-3.0",
+   "description": "Experimental iOS port of the WoW Forever Mobile launcher and touch controls",
+   "archived": false,
+   "pushed": "2026-12-08"
+  },
+  {
    "repo": "https://github.com/buildthehomelab/wow-mod-retail-professions",
    "via": [
     "scout:github:wide"
@@ -3169,6 +3734,85 @@
    "description": "AzerothCore module that immediately skips the cooldown of the Hearthstone after use"
   },
   {
+   "repo": "https://github.com/caprimedina/CaprimedinaUI",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Interfaz tactil para World of Warcraft 3.3.5a (WotLK) pensada para jugar en Android con Winlator.",
+   "topics": [
+    "addon",
+    "android",
+    "lua",
+    "winlator",
+    "world-of-warcraft",
+    "wotlk",
+    "wow"
+   ],
+   "archived": false,
+   "pushed": "2026-11-27"
+  },
+  {
+   "repo": "https://github.com/captainacolyte/PlayerBotsAI",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "archived": false,
+   "pushed": "2026-12-09"
+  },
+  {
+   "repo": "https://github.com/carloscage2026/WowLauncher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
+   "repo": "https://github.com/catubba/twinmap-forever",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 18,
+   "licence": "GPL-3.0",
+   "description": "An interactive map of World of Warcraft: Forever for your second screen, with your position in real time.",
+   "topics": [
+    "electron",
+    "lua",
+    "map",
+    "svelte",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-10"
+  },
+  {
+   "repo": "https://github.com/CawDPSMeter/LightCouncil",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "description": "WoW Forever loot addon: reservations, gear sets with priorities and council voting – no website, no BiS lists",
+   "topics": [
+    "loot-council",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
    "repo": "https://github.com/cbeneke/mangos-tbc-docker",
    "via": [
     "scout:github:wide"
@@ -3205,6 +3849,19 @@
    "stars": 11
   },
   {
+   "repo": "https://github.com/cdenq/wow-tofuworld-ackisrecipelist",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Ackis Recipe List v2.01-14 (WotLK 3.3.5a) with Tofu Worldview fixes, shipped in the Tofu addon pack",
+   "archived": false,
+   "pushed": "2026-12-06"
+  },
+  {
    "repo": "https://github.com/Cernie/CerniesWonderfulFunctions",
    "via": [
     "scout:github:wide"
@@ -3230,6 +3887,69 @@
    "pushed": "2024-03-07"
   },
   {
+   "repo": "https://github.com/ChrisTitusTech/wow-twitch",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "Live Twitch stats, mini icon bar, and follow/sub/Bits alerts in WoW Forever via a Linux companion and Streamer.bot.",
+   "topics": [
+    "linux",
+    "lua",
+    "streamerbot",
+    "twitch",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-classic"
+   ],
+   "archived": false,
+   "pushed": "2026-11-16"
+  },
+  {
+   "repo": "https://github.com/cjber/gathering-guide-forever",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "GPL-3.0",
+   "description": "Gathering tours for WoW: Forever: the best Mining and Herbalism zones for your skill, a node tour on the map, and farm lists.",
+   "topics": [
+    "farming",
+    "gathering",
+    "lua",
+    "professions",
+    "quality-of-life",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
+   "repo": "https://github.com/cjber/shortest-path-forever",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 15,
+   "licence": "GPL-3.0",
+   "description": "The fastest way anywhere in WoW: Forever: walks, flight paths, boats, zeppelins, lifts, the tram and portals, guided turn by turn",
+   "topics": [
+    "lua",
+    "navigation",
+    "transport",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
    "repo": "https://github.com/claudevandort/mod-mount-scaling",
    "via": [
     "scout:github:wide"
@@ -3244,6 +3964,37 @@
    ],
    "archived": false,
    "pushed": "2026-02-22"
+  },
+  {
+   "repo": "https://github.com/clintonic090-tech/wow-forever-touch-android",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "GPL-3.0",
+   "description": "Play World of Warcraft: Forever natively on Snapdragon Android phones, tablets, and foldables — with Touch Spell Deck, Controller, Keyboard & Mouse, and Hybrid modes (GPL-3.0).",
+   "topics": [
+    "android",
+    "proton",
+    "snapdragon",
+    "touch-controls",
+    "vulkan",
+    "world-of-warcraft"
+   ],
+   "archived": false,
+   "pushed": "2026-12-09"
+  },
+  {
+   "repo": "https://github.com/cmangos/playerbots",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 141,
+   "description": "PlayerBot module forked from https://github.com/celguar/mangosbot-bots",
+   "archived": false,
+   "pushed": "2026-12-10"
   },
   {
    "repo": "https://github.com/cogwheel/lua-wow",
@@ -3299,16 +4050,17 @@
   {
    "repo": "https://github.com/Corfirean/mod-coa-playerbots",
    "via": [
+    "scout:github:risers",
     "scout:github:wide"
    ],
    "builds": [
     "3.3.5a"
    ],
-   "stars": 13,
+   "stars": 16,
    "licence": "AGPL-3.0",
    "description": "AzerothCore/CoA playerbot module and client addon for the Ascension WotLK server",
    "archived": false,
-   "pushed": "2026-11-03"
+   "pushed": "2026-12-11"
   },
   {
    "repo": "https://github.com/cralor/TomTomVanilla",
@@ -3349,6 +4101,40 @@
    "pushed": "2016-09-01"
   },
   {
+   "repo": "https://github.com/CryGoldunity/ArcheAge-resocket-PlayerBots",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 37,
+   "description": "Player bots for ArcheAge: companions, party commands, combat roles and duels.",
+   "topics": [
+    "aaemu",
+    "archeage",
+    "azerothcore",
+    "azerothcore-module",
+    "core-module",
+    "game-ai",
+    "individual-progression",
+    "king",
+    "lich",
+    "local-llm",
+    "lua",
+    "mmorpg",
+    "mod-playerbots",
+    "persistent-memory",
+    "playerbots",
+    "private-server",
+    "wotlk",
+    "wow",
+    "wow-335a"
+   ],
+   "archived": false,
+   "pushed": "2026-11-23"
+  },
+  {
    "repo": "https://github.com/cschomburg/LuaConsole",
    "via": [
     "scout:github:wide"
@@ -3358,6 +4144,18 @@
    "description": "WoW AddOn: Ingame lua console with table-browsing.",
    "archived": false,
    "pushed": "2010-07-02"
+  },
+  {
+   "repo": "https://github.com/d3isui/cosmic-dashboard",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "AGPL-3.0",
+   "description": "Custom dashboard and playerbots for private MS servers running Cosmic v83",
+   "archived": false,
+   "pushed": "2026-12-11"
   },
   {
    "repo": "https://github.com/dandulox/SquadControl-Playerbot-Addon-",
@@ -3438,6 +4236,36 @@
    "pushed": "2026-07-20"
   },
   {
+   "repo": "https://github.com/DarynHM/NaturalLanguageReminders-WoW",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "Plain-English reminders for WoW Forever: /remind at 12pm today buy potions, /remind when I get to Orgrimmar, upgrade my weapon skill",
+   "topics": [
+    "miscellaneous",
+    "reminders",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-11-29"
+  },
+  {
+   "repo": "https://github.com/dathveda2-dev/ygg-mumble",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "ObsidianCrimson Windows & Linux Yggdrasil + Mumble private voice client & server launcher",
+   "archived": false,
+   "pushed": "2026-11-29"
+  },
+  {
    "repo": "https://github.com/DavidBecht/AutoLock",
    "via": [
     "scout:github:wide"
@@ -3447,6 +4275,68 @@
    "description": "AutoLock a WoW Classic Vanilla Addon.",
    "archived": false,
    "pushed": "2026-04-02"
+  },
+  {
+   "repo": "https://github.com/Daxaar/acore-wotlk-launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Portable Windows launcher for named WoW WotLK clients",
+   "archived": false,
+   "pushed": "2026-12-01"
+  },
+  {
+   "repo": "https://github.com/Daxaar/BetterLKPlates",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "Lightweight nameplate addon for WotLK 3.3.5a. Enhances the standard blizzard nameplates with features such as combo points and auras",
+   "archived": false,
+   "pushed": "2026-11-13"
+  },
+  {
+   "repo": "https://github.com/Daxaar/mod-bot-monitor",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "GPL-2.0",
+   "description": "Lightweight live population and character snapshots for AzerothCore Playerbots and Journey Hub",
+   "archived": false,
+   "pushed": "2026-11-20"
+  },
+  {
+   "repo": "https://github.com/Daxaar/multibot-action-list",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Compact Wrath client controls for MultiBot and Playerbots",
+   "archived": false,
+   "pushed": "2026-12-10"
+  },
+  {
+   "repo": "https://github.com/Daxiongmao87/wow-forever-titanforged-edition",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "GPL-3.0",
+   "description": "Fork of wow-forever-android for the Unihertz Titan 2 (Mali GPU + keyboard)",
+   "archived": false,
+   "pushed": "2026-11-20"
   },
   {
    "repo": "https://github.com/Day36512/Acore_Lua_Unlimited_Ammo",
@@ -3605,6 +4495,28 @@
    "pushed": "2024-04-04"
   },
   {
+   "repo": "https://github.com/dbravoan/dbcms-theme-db-editorial",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "MIT",
+   "archived": false,
+   "pushed": "2026-11-20"
+  },
+  {
+   "repo": "https://github.com/DECREG-Team/-evejs-imperial-command",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Unified PlayerBots and Living New Eden command and affiliation layer",
+   "archived": false,
+   "pushed": "2026-12-10"
+  },
+  {
    "repo": "https://github.com/DedInc/wrobot-auto-trial",
    "via": [
     "github-topic-page:tbc"
@@ -3621,6 +4533,33 @@
    ],
    "builds": [],
    "stars": 3
+  },
+  {
+   "repo": "https://github.com/denisdasilvarocha/wotlk-data-mcp",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Read-only MCP server for WoW WotLK 3.3.5a (build 12340). Look up items, loot, quests, spells, and Lua APIs for private server play and addon development.",
+   "topics": [
+    "3-3-5a",
+    "azerothcore",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "private-server",
+    "trinitycore",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335a",
+    "wow-private-server"
+   ],
+   "archived": false,
+   "pushed": "2026-12-08"
   },
   {
    "repo": "https://github.com/DennisWG/QuickBind",
@@ -3722,6 +4661,48 @@
    "pushed": "2026-09-03"
   },
   {
+   "repo": "https://github.com/diqezit/RaidChat",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Small raid recruitment addon for World of Warcraft 3.3.5a",
+   "topics": [
+    "addon",
+    "lua",
+    "raid",
+    "world-of-warcraft",
+    "wotlk",
+    "wow"
+   ],
+   "archived": false,
+   "pushed": "2026-11-27"
+  },
+  {
+   "repo": "https://github.com/dirkkredinger/azeroth-tagebuch",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 2,
+   "licence": "GPL-3.0",
+   "description": "Tagebuch und Statistiken für World of Warcraft – Addon + App für Mac und Windows (Quests, Karte, Kampf, Beute, Lager)",
+   "topics": [
+    "gaming",
+    "rust",
+    "statistics",
+    "svelte",
+    "tauri",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-11-27"
+  },
+  {
    "repo": "https://github.com/disruption01/BiS-Tooltip_335a_backport",
    "via": [
     "scout:github:wide"
@@ -3780,6 +4761,17 @@
    "pushed": "2025-10-09"
   },
   {
+   "repo": "https://github.com/docenkodana1-wq/99nights-launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Public downloads for the 99 NIGHTS Minecraft launcher. Server sources remain private.",
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
    "repo": "https://github.com/Dochoppy/mod-flying-mounts-everywhere",
    "via": [
     "scout:github:wide"
@@ -3824,6 +4816,22 @@
    "pushed": "2026-09-15"
   },
   {
+   "repo": "https://github.com/Dragnogd/Instance-Achievement-Tracker",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 16,
+   "description": "Track the completion and failure of achievements in raids and dungeons",
+   "topics": [
+    "warcraft-addon",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
    "repo": "https://github.com/Drakensangs/Chromatic-WotLK",
    "via": [
     "github-search:2026-11-02",
@@ -3860,6 +4868,32 @@
    "description": "World of Warcraft Wrath of the Lich King 3.3.5a addon that places markers on the world map to show the locations of dungeons, raids, world bosses, boats, zeppelins, trams & portals.",
    "archived": false,
    "pushed": "2026-08-11"
+  },
+  {
+   "repo": "https://github.com/Drakensangs/OpulentCastingBars-Vanilla",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "1.12"
+   ],
+   "stars": 0,
+   "description": "World of Warcraft 1.12.1 addon that adds 42 animated cast bar styles and several cast bar options.",
+   "archived": false,
+   "pushed": "2026-12-05"
+  },
+  {
+   "repo": "https://github.com/Drakensangs/OpulentCastingBars-WotLK",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 3,
+   "description": "World of Warcraft Wrath of the Lich King 3.3.5a addon that adds 42 animated cast bar styles and several cast bar options.",
+   "archived": false,
+   "pushed": "2026-12-06"
   },
   {
    "repo": "https://github.com/Drassil/noderouter",
@@ -3912,6 +4946,17 @@
    "description": "Linux Compile Guide for VMangos",
    "archived": false,
    "pushed": "2021-01-08"
+  },
+  {
+   "repo": "https://github.com/drshadowa/Playerbots",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Minecraft player bots",
+   "archived": false,
+   "pushed": "2026-11-23"
   },
   {
    "repo": "https://github.com/duall/singlePlayerWow-android",
@@ -3971,13 +5016,20 @@
   {
    "repo": "https://github.com/DustinHendrickson/mod-classless-wildcard",
    "via": [
-    "github-topic-page:azerothcore-module"
+    "github-topic-page:azerothcore-module",
+    "scout:github:risers"
    ],
    "builds": [
     "3.3.5a"
    ],
-   "stars": 51,
-   "description": "A re-creation and re-imagining of the Ascension Classless and Wildcard system"
+   "stars": 60,
+   "description": "A re-creation and re-imagining of the Ascension Classless and Wildcard system",
+   "licence": "GPL-2.0",
+   "topics": [
+    "azerothcore-module"
+   ],
+   "archived": false,
+   "pushed": "2026-12-01"
   },
   {
    "repo": "https://github.com/DustinHendrickson/mod-ollama-bot-buddy",
@@ -4018,6 +5070,27 @@
    ],
    "builds": [],
    "stars": 11
+  },
+  {
+   "repo": "https://github.com/ehkogh/MultiVRC",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 2,
+   "licence": "MIT",
+   "description": "Simplify your VRChat setup: official, betas, old builds and private servers, installed together.",
+   "topics": [
+    "blazor",
+    "cloudflare-workers",
+    "dotnet",
+    "launcher",
+    "multimc",
+    "photino",
+    "vrchat"
+   ],
+   "archived": false,
+   "pushed": "2026-12-09"
   },
   {
    "repo": "https://github.com/EinBaum/_AutoBG",
@@ -4275,6 +5348,25 @@
    "pushed": "2022-01-03"
   },
   {
+   "repo": "https://github.com/ErorNya/AuctionCodex",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 4,
+   "licence": "MIT",
+   "description": "Auction house trading assistant addon for WoW Forever: full scans, fast sniper, verified deals, posting rules, accounting and analytics.",
+   "topics": [
+    "auction-house",
+    "lua",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
    "repo": "https://github.com/EsreverWoW/ShestakUI_Classic",
    "via": [
     "github-topic-page:tbc",
@@ -4285,6 +5377,149 @@
     "3.3.5a"
    ],
    "stars": 129
+  },
+  {
+   "repo": "https://github.com/eveletspb/mod-quest-catch-up",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "AGPL-3.0",
+   "description": "Catch up on quest chains from a party member and continue questing together on AzerothCore WotLK.",
+   "topics": [
+    "azerothcore-module"
+   ],
+   "archived": false,
+   "pushed": "2026-11-24"
+  },
+  {
+   "repo": "https://github.com/everyday3d/ForeverLazy",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 2,
+   "description": "WoW Forever levelling companion that does the THINKING for you!! One-button arrow, XP route planner, QUEST MAP, tooltips that name your quests, trips by flight and boat, crafting, class quests. NO QUESTIE NEEDED!! OHHHHH!",
+   "topics": [
+    "classic",
+    "leveling",
+    "questie",
+    "wow",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
+   "repo": "https://github.com/evil-morfar/RCLootCouncil2",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 23,
+   "licence": "LGPL-3.0",
+   "description": "RCLootCouncil - addon for World of Warcraft",
+   "topics": [
+    "rclootcouncil",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
+   "repo": "https://github.com/EvilTactician/JournalGearGuide",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 4,
+   "licence": "MIT",
+   "description": "A World of Warcraft 3.3.5a addon that adds a Gear tab to the Journal Addon (from the mod-forever-journal module), for AzerothCore realms running mod-individual-progression.",
+   "topics": [
+    "azerothcore-lua",
+    "wow-335a",
+    "wowaddons"
+   ],
+   "archived": false,
+   "pushed": "2026-12-08"
+  },
+  {
+   "repo": "https://github.com/EvilTactician/mod-companion-auras",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "An AzerothCore module which gives vanity companions specific auras (buffs) they provide to their owner, making each companion special and worth having in their own way.",
+   "topics": [
+    "azerothcore-module"
+   ],
+   "archived": false,
+   "pushed": "2026-12-07"
+  },
+  {
+   "repo": "https://github.com/EvilTactician/mod-playerbot-heal-tracker",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "GPL-2.0",
+   "description": "An AzerothCore module for playerbots which provides Addons with support for heal predictions from playerbots. Used by ImprovedRaidFrames and my fork of DragonUI.",
+   "topics": [
+    "azerothcore-module"
+   ],
+   "archived": false,
+   "pushed": "2026-11-16"
+  },
+  {
+   "repo": "https://github.com/EvilTactician/mod-undead-paladin",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "An AzerothCore module which enables the Paladin class for the Undead race.",
+   "topics": [
+    "azerothcore-module",
+    "azerothcore-sql"
+   ],
+   "archived": false,
+   "pushed": "2026-12-02"
+  },
+  {
+   "repo": "https://github.com/EvilTactician/PlayerbotControl",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "Alternative PlayerBot Control Bar - Focused on commonly used actions, rather than overwhelming numbers of options..",
+   "topics": [
+    "azerothcore-lua",
+    "wow-335a",
+    "wowaddon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-07"
   },
   {
    "repo": "https://github.com/exceptionptr/WoWCore",
@@ -4311,6 +5546,26 @@
    "pushed": "2018-06-27"
   },
   {
+   "repo": "https://github.com/exochron/MountJournalEnhanced",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 17,
+   "licence": "GPL-3.0",
+   "description": "This is an interface addon for World of Warcraft, which extends the ingame mount journal with some cool stuff.",
+   "topics": [
+    "addon",
+    "lua",
+    "world-of-warcraft",
+    "world-of-warcraft-addon",
+    "wow",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
    "repo": "https://github.com/eyeofstorm/mod-npc-bots",
    "via": [
     "scout:github:wide"
@@ -4327,6 +5582,87 @@
    ],
    "archived": true,
    "pushed": "2022-05-04"
+  },
+  {
+   "repo": "https://github.com/FableLover222/mod-arena-roster",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "GPL-2.0",
+   "description": "Bot arena teams on the ladder (2v2/3v3/5v5) for AzerothCore + mod-playerbots. Part of mod-bot-tactics. GPL v2+.",
+   "topics": [
+    "arena",
+    "azerothcore",
+    "azerothcore-module",
+    "playerbots",
+    "pvp",
+    "wotlk"
+   ],
+   "archived": false,
+   "pushed": "2026-12-02"
+  },
+  {
+   "repo": "https://github.com/FableLover222/mod-bot-tactics",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "GPL-2.0",
+   "description": "Smarter PvP bots for AzerothCore 3.3.5a (mod-playerbots): a PvP brain for all 10 classes / 27 specs, 150+ class AI fixes and 20+ core spell fixes. Arenas, duels, battlegrounds. GPL v2+.",
+   "topics": [
+    "arena",
+    "azerothcore",
+    "azerothcore-module",
+    "playerbots",
+    "pvp",
+    "wotlk"
+   ],
+   "archived": false,
+   "pushed": "2026-12-05"
+  },
+  {
+   "repo": "https://github.com/FayneDre/mod-realmkeeper",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "GPL-2.0",
+   "description": "AzerothCore module used by the RealmKeeper launcher: console commands to form a Playerbots party for a player.",
+   "archived": false,
+   "pushed": "2026-11-20"
+  },
+  {
+   "repo": "https://github.com/FayneDre/realmkeeper",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "GPL-3.0",
+   "description": "Open-source launcher that installs and runs World of Warcraft server emulators (AzerothCore + Playerbots first) and their modules in a few clicks.",
+   "topics": [
+    "azerothcore",
+    "launcher",
+    "playerbots",
+    "rust",
+    "svelte",
+    "tauri",
+    "wow-emulator"
+   ],
+   "archived": false,
+   "pushed": "2026-12-10"
   },
   {
    "repo": "https://github.com/fcshden/FrozenCore",
@@ -4377,6 +5713,16 @@
    "pushed": "2023-02-14"
   },
   {
+   "repo": "https://github.com/FelesNoctis/mod-playerbots-00fixes",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "archived": false,
+   "pushed": "2026-12-02"
+  },
+  {
    "repo": "https://github.com/Felskorn-WoW/HeroicFlags",
    "via": [
     "scout:github:wide"
@@ -4386,6 +5732,18 @@
    "description": "A custom Wotlk addon that adds custom Heroic flags to items.",
    "archived": false,
    "pushed": "2025-07-17"
+  },
+  {
+   "repo": "https://github.com/Felsoria/FelsoriaPlayerbot",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 8,
+   "licence": "GPL-2.0",
+   "description": "Open-source WoW Legion 7.3.5 (26972) server core with autonomous playerbots, regional guilds, and virtual realms.",
+   "archived": false,
+   "pushed": "2026-12-11"
   },
   {
    "repo": "https://github.com/Ferreira9006/AzerothCore-Registration-Page",
@@ -4417,6 +5775,41 @@
    "pushed": "2019-07-26"
   },
   {
+   "repo": "https://github.com/FilteredAsync/rbx2017-launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 3,
+   "description": "Xbox-style launcher, web server and always-on game server for a private 2017 Roblox revival",
+   "archived": false,
+   "pushed": "2026-11-27"
+  },
+  {
+   "repo": "https://github.com/Finland6738/finland-dragon-credit-points",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "GPL-3.0",
+   "description": "Credit-based loot system for WoW: Forever guilds — fair, verifiable loot by credits (addon, /fdcp). Made for the Italian guild NEBULA.",
+   "topics": [
+    "addon",
+    "guild",
+    "loot",
+    "loot-council",
+    "lua",
+    "raid",
+    "world-of-warcraft",
+    "wow",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-11-25"
+  },
+  {
    "repo": "https://github.com/firenahzku/ActionBarProfiles",
    "via": [
     "scout:github:wide"
@@ -4427,6 +5820,17 @@
    "description": "Vanilla WoW addon that saves and restores layout of one's action bars",
    "archived": false,
    "pushed": "2018-02-20"
+  },
+  {
+   "repo": "https://github.com/FiresonicOfficial/easy-gdps-studio",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 2,
+   "description": "Multi-version (1.0 to 2.2) Geometry Dash Private Server (GDPS) Windows Launcher, Admin Manager & Dual EXE/APK Client Builder",
+   "archived": false,
+   "pushed": "2026-11-19"
   },
   {
    "repo": "https://github.com/fixcore/BlizzCMS",
@@ -4521,6 +5925,25 @@
    "pushed": "2016-11-19"
   },
   {
+   "repo": "https://github.com/flightpathlabs/Encore",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "Makes it easy to put the same enchant over an existing one, again and again, to level Enchanting in World of Warcraft: Forever. Stops by itself once it no longer gives skill.",
+   "topics": [
+    "enchanting",
+    "lua",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-07"
+  },
+  {
    "repo": "https://github.com/Foereaper/CSMH",
    "via": [
     "github-topic-page:eluna",
@@ -4551,6 +5974,46 @@
    ],
    "builds": [],
    "stars": 5
+  },
+  {
+   "repo": "https://github.com/FomoDonkey/BlazonGuild",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 2,
+   "licence": "MIT",
+   "description": "BlazonGuild: your guild's home inside World of Warcraft: Forever (in-game addon, MIT)",
+   "topics": [
+    "curseforge",
+    "guild",
+    "lua",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-06"
+  },
+  {
+   "repo": "https://github.com/fondlez/FonzAchi",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "FonzAchi is a World of Warcraft addon to search character Achievements and  display the results in chat. Tested on the Wrath of the Lich King (3.3.5) client.",
+   "topics": [
+    "lua",
+    "world-of",
+    "world-of-warcraft-addon",
+    "wotlk",
+    "wow",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-10"
   },
   {
    "repo": "https://github.com/fondlez/FonzAppraiser",
@@ -4653,6 +6116,16 @@
    "description": "Listing of all World of Warcraft sound files for vanilla (1.12.1), The Burning Crusade (2.4.3), Wrath of the Lich King (3.3.5a), Cataclysm (4.3.4) and Mists of Pandaria (5.4.8) clients."
   },
   {
+   "repo": "https://github.com/ForeverZero/zero-playerbots",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "archived": false,
+   "pushed": "2026-11-28"
+  },
+  {
    "repo": "https://github.com/forumcorex/mod-missing-objectives",
    "via": [
     "scout:github:wide"
@@ -4713,6 +6186,29 @@
    ],
    "stars": 5,
    "description": "A modern look and feel questing addon for Vanilla / Octo WoW 1.12"
+  },
+  {
+   "repo": "https://github.com/FreakItOut/FreakItOut-Server-Control-Center",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "FreakItOut Server Control Center - native Windows control center for AzerothCore 3.3.5: install/update, server control, backups, players, modules, tickets and diagnostics (DE/EN).",
+   "topics": [
+    "azerothcore",
+    "electron",
+    "mysql",
+    "server-management",
+    "windows",
+    "world-of-warcraft",
+    "wotlk"
+   ],
+   "archived": false,
+   "pushed": "2026-11-19"
   },
   {
    "repo": "https://github.com/FreakySphere/Chatter-Enhanced",
@@ -4836,6 +6332,31 @@
    "pushed": "2026-05-15"
   },
   {
+   "repo": "https://github.com/gavygavgames/reality-client",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Reality Client — a custom Minecraft: Java Edition launcher (Java/Swing) for a private SMP. Microsoft device-code sign-in, Fabric mod support, multi-account, host-a-server, crash viewer.",
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
+   "repo": "https://github.com/Geeksterer/HighRoller",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "licence": "GPL-3.0",
+   "description": "High Roller by Copper is an addon for Warcraft 3.3.5 that helps you set policies on how to roll on items that drop in group loot and also it tracks rolls and bids for master looter.",
+   "archived": false,
+   "pushed": "2026-11-27"
+  },
+  {
    "repo": "https://github.com/Gel88566ight/mod-rpocket-playerbots",
    "via": [
     "github-topic-page:wotlk"
@@ -4844,6 +6365,72 @@
     "3.3.5a"
    ],
    "stars": 32
+  },
+  {
+   "repo": "https://github.com/geozoprindcha1987/rootlight",
+   "via": [
+    "scout:github:new",
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 114,
+   "description": "Herb, ore, fishing and chest node tracker for World of Warcraft: Forever. Pins every node you gather on the world map and minimap, with Forever-only nodes, filters and a starter database.",
+   "topics": [
+    "farming",
+    "fishing",
+    "game-tool",
+    "games",
+    "gathering",
+    "herb-tracker",
+    "herbalism",
+    "minimap",
+    "mining",
+    "node-tracker",
+    "ore-tracker",
+    "professions",
+    "windows",
+    "world-map",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-classic",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
+   "repo": "https://github.com/Geraldlol/witchcraft",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 35,
+   "licence": "MIT",
+   "description": "Claude Code, Codex, Copilot, and Antigravity terminals inside WoW Forever, with a local WoW MCP server for live character context, quests, and Lua errors.",
+   "topics": [
+    "ai-agents",
+    "antigravity",
+    "claude-code",
+    "codex",
+    "github-copilot",
+    "github-copilot-cli",
+    "linux",
+    "lua",
+    "macos",
+    "mcp-server",
+    "model-context-protocol",
+    "nodejs",
+    "openai-codex",
+    "terminal",
+    "windows",
+    "world-of-warcraft",
+    "world-of-warcraft-addon",
+    "wow",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-01"
   },
   {
    "repo": "https://github.com/GetLocalPlayer/DressMe",
@@ -4861,6 +6448,24 @@
    ],
    "archived": false,
    "pushed": "2023-07-20"
+  },
+  {
+   "repo": "https://github.com/ghilliepng/Cassette",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 2,
+   "description": "Control Spotify from inside World of Warcraft: a compact in-game player with your playlists, liked songs and search. For WoW Forever.",
+   "topics": [
+    "music-player",
+    "spotify",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-10"
   },
   {
    "repo": "https://github.com/ghthor/StartAttack",
@@ -4908,6 +6513,33 @@
     "3.3.5a"
    ],
    "stars": 34
+  },
+  {
+   "repo": "https://github.com/Gj4meZ/Plater",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "1.12"
+   ],
+   "stars": 0,
+   "description": "Addons Plater WoW Vanilla 1.12.1 [Backport]",
+   "archived": false,
+   "pushed": "2026-11-15"
+  },
+  {
+   "repo": "https://github.com/GlitchDel/azerothcore-docker-ai-stack",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "Dockerized AzerothCore server deployment with mod-playerbots and an autonomous AI companion bridge powered by local Ollama LLM and SOAP API. ",
+   "archived": false,
+   "pushed": "2026-11-20"
   },
   {
    "repo": "https://github.com/goamania/MouseHighlightCircle",
@@ -5000,6 +6632,45 @@
    ],
    "archived": false,
    "pushed": "2026-04-16"
+  },
+  {
+   "repo": "https://github.com/GrayManSam/wow-couch",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "Couch mode for WoW: Forever on Linux - TV detection, Xbox controller desktop mode, per-profile addons/graphics, Easy Controller wheels, Battle.net GE-Proton launcher",
+   "topics": [
+    "gamepad",
+    "gnome",
+    "linux",
+    "proton",
+    "world-of-warcraft"
+   ],
+   "archived": false,
+   "pushed": "2026-12-10"
+  },
+  {
+   "repo": "https://github.com/greenya/ClassicUA",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 24,
+   "description": "World of Warcraft: Classic Ukrainization Addon",
+   "topics": [
+    "localization",
+    "lua",
+    "ukrainian",
+    "world-of-warcraft",
+    "wow",
+    "wow-addon",
+    "wow-classic"
+   ],
+   "archived": false,
+   "pushed": "2026-12-09"
   },
   {
    "repo": "https://github.com/GrenderG/QuestHistory",
@@ -5130,6 +6801,23 @@
    "pushed": "2026-08-04"
   },
   {
+   "repo": "https://github.com/Haeniken/mod-instant-enchants",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "AzerothCore module for configurable instant equipment enchantments with a database spell list and GM reload.",
+   "topics": [
+    "azerothcore-module"
+   ],
+   "archived": false,
+   "pushed": "2026-11-23"
+  },
+  {
    "repo": "https://github.com/haha2345/awesome-wow-335-dev",
    "via": [
     "scout:github:wide"
@@ -5200,6 +6888,25 @@
    "pushed": "2025-04-06"
   },
   {
+   "repo": "https://github.com/handmade0octopus/KorwinEconomy",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "Crafting and auction-house profit for World of Warcraft: Forever, beside Auctionator",
+   "topics": [
+    "auctionator",
+    "lua",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-11-30"
+  },
+  {
    "repo": "https://github.com/happy8541/stormDev",
    "via": [
     "scout:github:wide"
@@ -5244,6 +6951,31 @@
    "description": "A junk-selling addon for World of Warcraft 1.12.1 and Classic.",
    "archived": false,
    "pushed": "2019-08-26"
+  },
+  {
+   "repo": "https://github.com/hazzon/mod-guild-bank-manager",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "A standalone AzerothCore module that enables Playerbots to intelligently manage guild banks, including automated item deposits, withdrawals, equipment upgrades, and configurable multi-tab storage.",
+   "archived": false,
+   "pushed": "2026-12-08"
+  },
+  {
+   "repo": "https://github.com/heapsnow/wow-battlenet-launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "macOS launcher for switching between CN and global Battle.net with per-region WoW paths",
+   "archived": false,
+   "pushed": "2026-12-03"
   },
   {
    "repo": "https://github.com/Helias/BG-Queue-Abuser-Viewer",
@@ -5388,6 +7120,35 @@
    "pushed": "2023-01-29"
   },
   {
+   "repo": "https://github.com/hellonullen/wow-wotlk-web-panel",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Free, Icecrown-themed World of Warcraft WotLK 3.3.5a (AzerothCore / TrinityCore) Web Panel (Node.js + Express + MySQL) with Demo Mode, Alliance vs Horde Bar, Realmlist Copy, PvE Raids, PvP Ladder, and built-in ShardStats Vote-for-VP Webhook & Live Banner.",
+   "topics": [
+    "335a",
+    "azerothcore",
+    "express",
+    "mmorpg",
+    "mysql",
+    "nodejs",
+    "shardstats",
+    "trinitycore",
+    "web-panel",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-panel",
+    "wow-private-server"
+   ],
+   "archived": false,
+   "pushed": "2026-12-07"
+  },
+  {
    "repo": "https://github.com/henhouse/live-player-map",
    "via": [
     "github-topic-page:mangos"
@@ -5480,13 +7241,21 @@
   {
    "repo": "https://github.com/heyitsbench/mod-worgoblin",
    "via": [
-    "github-topic-page:azerothcore-module"
+    "github-topic-page:azerothcore-module",
+    "scout:github:risers"
    ],
    "builds": [
     "3.3.5a"
    ],
-   "stars": 39,
-   "description": "Module for AzerothCore that adds Worgen and Goblin as playable races."
+   "stars": 40,
+   "description": "Module for AzerothCore that adds Worgen and Goblin as playable races.",
+   "licence": "AGPL-3.0",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module"
+   ],
+   "archived": false,
+   "pushed": "2026-12-10"
   },
   {
    "repo": "https://github.com/heyitsbench/npcinfo",
@@ -5518,6 +7287,54 @@
    ],
    "archived": false,
    "pushed": "2026-09-11"
+  },
+  {
+   "repo": "https://github.com/Hisha/mod-native-mounts",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "An Azerothcore module that shows the user mounts collected and uncollected in game and makes mounts account bound.",
+   "topics": [
+    "azerothcore-module"
+   ],
+   "archived": false,
+   "pushed": "2026-11-16"
+  },
+  {
+   "repo": "https://github.com/Hisha/mod-native-reagents",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "Virtual reagent storage and remote crafting module for AzerothCore WotLK using server side controls.",
+   "topics": [
+    "azerothcore-module"
+   ],
+   "archived": false,
+   "pushed": "2026-11-15"
+  },
+  {
+   "repo": "https://github.com/Hisha/mod-native-toys",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "An Azerothcore module that shows the user toys collected and uncollected in game and makes toys account bound.",
+   "archived": false,
+   "pushed": "2026-11-19"
   },
   {
    "repo": "https://github.com/Hisha/mod-realm-armory",
@@ -5599,6 +7416,60 @@
    "description": "An AI-powered in-game assistant for AzerothCore"
   },
   {
+   "repo": "https://github.com/holomdev/BuffBless",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "Paladin buff assignment and missing-buff tracker for WoW 3.3.5a",
+   "topics": [
+    "addon",
+    "paladin",
+    "world-of-warcraft",
+    "wotlk",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-10"
+  },
+  {
+   "repo": "https://github.com/hubeiqiao/foreverlink",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 10,
+   "licence": "MIT",
+   "description": "ChatGPT and Claude see your whole WoW Forever character (gear, bags, quests, professions, auctions) and answer from it.",
+   "topics": [
+    "ai-assistant",
+    "chatgpt",
+    "claude",
+    "cloudflare-workers",
+    "mcp",
+    "model-context-protocol",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
+   "repo": "https://github.com/hypercatjam/WoWForeverOnSteam",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "A simple executable that allows you to launch WoW Forever from Steam with full Steam Overaly functionality. ",
+   "archived": false,
+   "pushed": "2026-11-26"
+  },
+  {
    "repo": "https://github.com/hypopheria2k/mod-startergear",
    "via": [
     "scout:github:wide"
@@ -5613,6 +7484,39 @@
    ],
    "archived": false,
    "pushed": "2026-05-18"
+  },
+  {
+   "repo": "https://github.com/hyylanlian/wow-forever-android",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "GPL-3.0",
+   "archived": false,
+   "pushed": "2026-11-21"
+  },
+  {
+   "repo": "https://github.com/hyylanlian/wow-gamenative",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "WoW Forever launcher integration suite on GameNative (DroidDeck input port + pad-first input)",
+   "archived": false,
+   "pushed": "2026-12-05"
+  },
+  {
+   "repo": "https://github.com/HZBHZB1234/PortableLetheLauncher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Portable private-server launcher with per-profile addresses and isolated login state",
+   "archived": false,
+   "pushed": "2026-11-22"
   },
   {
    "repo": "https://github.com/iamcal/wow-NewAddon",
@@ -5658,6 +7562,20 @@
    ],
    "archived": false,
    "pushed": "2026-10-12"
+  },
+  {
+   "repo": "https://github.com/Ildourol/mod-progression-scaling",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "GPL-2.0",
+   "description": "A high-performance AzerothCore (WotLK 3.3.5a) module that dynamically scales player and creature combat math across levels 1–80 using mathematical progression curves. Engineered with non-intrusive C++ hooks, built-in curve presets, and strict interoperability safeguards to run, smoothly alongside AutoBalance and Playerbots.",
+   "archived": false,
+   "pushed": "2026-11-23"
   },
   {
    "repo": "https://github.com/Ildourol/mod-warband-camp",
@@ -5708,6 +7626,18 @@
    "pushed": "2026-06-30"
   },
   {
+   "repo": "https://github.com/immunoglobulino/aaemu-playerbots10",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "GPL-3.0",
+   "description": "Headless ArcheAge 10.0.2.13 player bots for AAEmu 10.x - a port of NickMesser/aaemu-playerbots",
+   "archived": false,
+   "pushed": "2026-11-18"
+  },
+  {
    "repo": "https://github.com/impulseffs/NameSpoofer",
    "via": [
     "github-topic-page:wotlk-addon"
@@ -5718,6 +7648,74 @@
    "stars": 3
   },
   {
+   "repo": "https://github.com/IndieMiao/wowatmos",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "1.12"
+   ],
+   "stars": 0,
+   "description": "Height fog, volumetric-style god rays, water reflections for the WoW 1.12.1 client (D3D9 hook DLL + settings addon)",
+   "archived": false,
+   "pushed": "2026-12-08"
+  },
+  {
+   "repo": "https://github.com/infetko92-hash/QuestieTargetMarker",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "description": "🎯 Questie Target Marker (QTM) — панель целей для Questie: клик по строке → метка на мобе. Один клик, цель найдена.",
+   "topics": [
+    "lua",
+    "questie",
+    "russian",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-10"
+  },
+  {
+   "repo": "https://github.com/Inlayo/Inlayo-launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "for Inlayo osu! private server",
+   "archived": false,
+   "pushed": "2026-12-02"
+  },
+  {
+   "repo": "https://github.com/iRockKV/AutoDrinkEat-1.12.1-Wow",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "1.12"
+   ],
+   "stars": 0,
+   "description": "a small Auto_Eat&Drink Addon for Kronos V 1.12.1",
+   "archived": false,
+   "pushed": "2026-11-24"
+  },
+  {
+   "repo": "https://github.com/ishikaruDev/Quintessence",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "The definitive macro addon for WotLK 3.3.5a.",
+   "archived": false,
+   "pushed": "2026-12-01"
+  },
+  {
    "repo": "https://github.com/Isidorsson/Eluna-scripts",
    "via": [
     "github-topic-page:azerothcore-lua"
@@ -5726,6 +7724,34 @@
     "3.3.5a"
    ],
    "stars": 106
+  },
+  {
+   "repo": "https://github.com/ItsRavensLand/Pathfinder",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "All-in-one World of Warcraft: Wrath of the Lich King (3.3.5a) navigation suite unifying Leatrix Maps, Questie, and TomTom into a seamless, high-performance addon.",
+   "topics": [
+    "3-3-5a",
+    "gaming",
+    "leatrix-maps",
+    "lua",
+    "navigation",
+    "questie",
+    "tomtom",
+    "warmane",
+    "waypoint",
+    "world-of-warcraft",
+    "wotlk",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
   },
   {
    "repo": "https://github.com/ivo745/MoltenCore",
@@ -5756,6 +7782,17 @@
    ],
    "archived": false,
    "pushed": "2024-08-18"
+  },
+  {
+   "repo": "https://github.com/jaggywaggy/tsps-runelite-client",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "RuneLite launcher bundle for a private Old School server",
+   "archived": false,
+   "pushed": "2026-11-30"
   },
   {
    "repo": "https://github.com/Jakobud/lights-hope-mobhealth3-extract",
@@ -5793,6 +7830,60 @@
    "description": "Lightweight Turtle WoW addon that announces HP, Mana, Damage and Death automatically.",
    "archived": false,
    "pushed": "2025-10-18"
+  },
+  {
+   "repo": "https://github.com/jaredgei/wow-forever-android",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 352,
+   "licence": "GPL-3.0",
+   "description": "Play the World of Warcraft: Forever beta natively on Snapdragon 8 Series / 8 Elite Android devices (AYN Thor, RP6, Odin Portal, Galaxy). Standalone launcher forked from GameNative.",
+   "archived": false,
+   "pushed": "2026-12-10"
+  },
+  {
+   "repo": "https://github.com/jatinhlglobal-coder/wow-bakers-releases",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Official WOW Bakers Android APK Releases",
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
+   "repo": "https://github.com/jcouser/spellmind",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 6,
+   "description": "AI chat companion for World of Warcraft: Forever. Ask ChatGPT, Claude, Gemini, Grok or a local LLM about your quests, dungeons, gear and talents, in game. Free and open source.",
+   "topics": [
+    "addon",
+    "ai",
+    "ai-assistant",
+    "chatbot",
+    "chatgpt",
+    "claude",
+    "electron",
+    "gaming",
+    "gemini",
+    "grok",
+    "llm",
+    "lua",
+    "ollama",
+    "openai",
+    "warcraft",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
   },
   {
    "repo": "https://github.com/jdsch/SoundAlerter-3.3.5a",
@@ -5872,12 +7963,57 @@
    "pushed": "2026-03-09"
   },
   {
+   "repo": "https://github.com/jjudanss/The-Real-BIS-Tooltip-3.3.5a",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Best-in-Slot tooltip addon for World of Warcraft 3.3.5a",
+   "archived": false,
+   "pushed": "2026-11-20"
+  },
+  {
+   "repo": "https://github.com/JM508/Wow-Improved-image-quality",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "description": "Wow 画质提升 · 安卓本地图片超分：Real-CUGAN / Real-ESRGAN，2×/4×，原生 GPU 加速，图片不出设备",
+   "topics": [
+    "android",
+    "image-upscaling",
+    "ncnn",
+    "onnxruntime",
+    "real-cugan",
+    "real-esrgan",
+    "super-resolution",
+    "vulkan"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
    "repo": "https://github.com/Jnnshschl/AmeisenNavigation",
    "via": [
     "github-topic-page:trinitycore"
    ],
    "builds": [],
    "stars": 98
+  },
+  {
+   "repo": "https://github.com/JohnGagliardi/unclecraft",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "UncleCraft launcher for our private Minecraft server",
+   "archived": false,
+   "pushed": "2026-12-07"
   },
   {
    "repo": "https://github.com/Johnmichael/LagCast",
@@ -5959,6 +8095,49 @@
    "pushed": "2026-07-28"
   },
   {
+   "repo": "https://github.com/JugoBetrugoTV/JugoUI",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "JugoUI - a modern, minimal UI for World of Warcraft (Retail, Classic, WoW Forever)",
+   "topics": [
+    "action-bars",
+    "bags-inventory",
+    "buffs-debuffs",
+    "chat-communication",
+    "combat",
+    "map-minimap",
+    "pvp",
+    "tooltips",
+    "unit-frames",
+    "wow",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-02"
+  },
+  {
+   "repo": "https://github.com/JugoBetrugoTV/WhatTheWhisper",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "description": "WhatTheWhisper - a modern messenger for whispers in World of Warcraft. Downloads on Wago and WowUp.",
+   "topics": [
+    "chat",
+    "communication",
+    "whisper",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-02"
+  },
+  {
    "repo": "https://github.com/JumpyLion87/wow-launcher",
    "via": [
     "scout:github:wide"
@@ -6029,6 +8208,17 @@
    ],
    "archived": false,
    "pushed": "2024-10-03"
+  },
+  {
+   "repo": "https://github.com/kadestclair-dotcom/profeshy",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Profeshy — a WoW: Forever profession companion for Android (in development)",
+   "archived": false,
+   "pushed": "2026-11-19"
   },
   {
    "repo": "https://github.com/Kaev/mod-better-item-reloading",
@@ -6123,6 +8313,18 @@
    "stars": 1
   },
   {
+   "repo": "https://github.com/kaysanna/kaysanlauncher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "Liquid glass launcher for the Azurepro and kaysanrooms private servers",
+   "archived": false,
+   "pushed": "2026-12-10"
+  },
+  {
    "repo": "https://github.com/kbtoy/mod-bookofknowledge",
    "via": [
     "scout:github:wide"
@@ -6140,6 +8342,17 @@
    "pushed": "2026-06-22"
   },
   {
+   "repo": "https://github.com/kcprswk/kcprswk-s-Launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Independent Windows launcher for a private Minecraft Java Edition NeoForge server, built with C# and WPF.",
+   "archived": false,
+   "pushed": "2026-11-12"
+  },
+  {
    "repo": "https://github.com/Kelsidavis/WoWee",
    "via": [
     "github-topic-page:tbc",
@@ -6150,6 +8363,55 @@
     "3.3.5a"
    ],
    "stars": 1000
+  },
+  {
+   "repo": "https://github.com/KesaObscura/LastBreathForever",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "Time to die (TTD) addon for World of Warcraft: Forever (WoW Forever, Classic+): about how many seconds your target, your focus and every enemy have left, live in combat, also at their nameplates. Bosses, adds and every pull, dungeons and raids, solo or in a group. Part of the Forever series with Full Mana Forever.",
+   "topics": [
+    "addon",
+    "boss",
+    "classic-plus",
+    "combat",
+    "curseforge",
+    "dps",
+    "dungeon",
+    "healer",
+    "kill-time",
+    "lua",
+    "nameplates",
+    "raid",
+    "time-to-die",
+    "ttd",
+    "warcraft",
+    "world-of-warcraft",
+    "wow",
+    "wow-addon",
+    "wow-forever",
+    "wow-forever-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
+   "repo": "https://github.com/ketho-wow/KethoDoc",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 28,
+   "licence": "MIT",
+   "description": "Dumps the WoW API",
+   "topics": [
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-11-30"
   },
   {
    "repo": "https://github.com/kevmodrome/SpellPowerMulti",
@@ -6213,6 +8475,57 @@
    "description": "WoW 3.3.5a Addon",
    "archived": true,
    "pushed": "2025-06-27"
+  },
+  {
+   "repo": "https://github.com/Kiatra/BlizzMove",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 31,
+   "description": "World of Warcraft add-on to make the default windows movable via drag & drop.",
+   "topics": [
+    "world-of-warcraft",
+    "wow",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-02"
+  },
+  {
+   "repo": "https://github.com/kidseib/goblin-pawn-stars",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "A pawnshop management and trading-empire minigame for World of Warcraft: Forever — native Lua, virtual stock, no real gold.",
+   "topics": [
+    "addon",
+    "lua",
+    "minigame",
+    "pawnshop",
+    "simulation",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-11-28"
+  },
+  {
+   "repo": "https://github.com/kiljaiden/RaiderPoints",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "🏆 Addon para WoW 3.3.5a (WotLK) que evalúa y clasifica el rendimiento en raids con un sistema automático de puntos (RP), rangos, seguimiento de IDs, integración en tooltips y sincronización P2P sin administradores.",
+   "archived": false,
+   "pushed": "2026-11-22"
   },
   {
    "repo": "https://github.com/Kingswow/WNC",
@@ -6298,6 +8611,245 @@
    "pushed": "2023-12-09"
   },
   {
+   "repo": "https://github.com/kk8o/wuxian-workshop",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 29,
+   "licence": "MIT",
+   "description": "无限工坊：用AI写魔兽插件",
+   "topics": [
+    "ai-agent",
+    "claude-code",
+    "lua",
+    "mcp",
+    "windows",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-06"
+  },
+  {
+   "repo": "https://github.com/koresh1273-afk/playerbot-integration",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Playerok integration for PlayerBot",
+   "archived": false,
+   "pushed": "2026-11-26"
+  },
+  {
+   "repo": "https://github.com/KpopperKrex/Playerbots-v3",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "archived": false,
+   "pushed": "2026-11-19"
+  },
+  {
+   "repo": "https://github.com/kriis-wow-335a/addon-bigdebuffs",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "WoW 3.3.5a add-on - unmodified mirror of https://gitlab.com/tsoukie-3.3.5/bigdebuffs (all credit to the original authors)",
+   "topics": [
+    "mirror",
+    "world-of-warcraft",
+    "wotlk",
+    "wow-3-3-5a",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/kriis-wow-335a/addon-classicapi",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "GPL-3.0",
+   "description": "WoW 3.3.5a add-on - unmodified mirror of https://gitlab.com/tsoukie-3.3.5/classicapi (all credit to the original authors)",
+   "topics": [
+    "mirror",
+    "world-of-warcraft",
+    "wotlk",
+    "wow-3-3-5a",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-10"
+  },
+  {
+   "repo": "https://github.com/kriis-wow-335a/addon-clique",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "WoW 3.3.5a add-on - unmodified mirror of https://gitlab.com/tsoukie-3.3.5/clique (all credit to the original authors)",
+   "topics": [
+    "mirror",
+    "world-of-warcraft",
+    "wotlk",
+    "wow-3-3-5a",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/kriis-wow-335a/addon-compactraidframe",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "WoW 3.3.5a add-on - unmodified mirror of https://gitlab.com/tsoukie-3.3.5/compactraidframe (all credit to the original authors)",
+   "topics": [
+    "mirror",
+    "world-of-warcraft",
+    "wotlk",
+    "wow-3-3-5a",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/kriis-wow-335a/addon-gladdy",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "WoW 3.3.5a add-on - unmodified mirror of https://gitlab.com/tsoukie-3.3.5/gladdy (all credit to the original authors)",
+   "topics": [
+    "mirror",
+    "world-of-warcraft",
+    "wotlk",
+    "wow-3-3-5a",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/kriis-wow-335a/addon-omnibar",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "WoW 3.3.5a add-on - unmodified mirror of https://gitlab.com/tsoukie-3.3.5/omnibar (all credit to the original authors)",
+   "topics": [
+    "mirror",
+    "world-of-warcraft",
+    "wotlk",
+    "wow-3-3-5a",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/kriis-wow-335a/addon-omnicd",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "WoW 3.3.5a add-on - unmodified mirror of https://gitlab.com/tsoukie-3.3.5/omnicd (all credit to the original authors)",
+   "topics": [
+    "mirror",
+    "world-of-warcraft",
+    "wotlk",
+    "wow-3-3-5a",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/kriis-wow-335a/kriis-launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Kriis Launcher - install, configure and play WoW 3.3.5a on the Kriis realm (Windows, .NET Framework 4.8, no installs)",
+   "topics": [
+    "azerothcore",
+    "launcher",
+    "winforms",
+    "world-of-warcraft",
+    "wotlk",
+    "wow-3-3-5a"
+   ],
+   "archived": false,
+   "pushed": "2026-12-06"
+  },
+  {
+   "repo": "https://github.com/krish125689/Bigdata-capstone-project-E-commerce-data-analyics-",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "https://dbc-4683596d-f2ce.cloud.databricks.com/editor/notebooks/387368906795922?o=7474651464904901#command/8219171719261883",
+   "archived": false,
+   "pushed": "2026-11-25"
+  },
+  {
+   "repo": "https://github.com/krizmac/LFG---Hardcore",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "lfg addon for 3.3.5 hardcore",
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
+   "repo": "https://github.com/kroryan/eveC-playerbots-addon",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "AGPL-3.0",
+   "archived": false,
+   "pushed": "2026-12-02"
+  },
+  {
    "repo": "https://github.com/KrowtennetworK/AzerothCoreCreator",
    "via": [
     "scout:github:wide"
@@ -6309,6 +8861,72 @@
    "description": "Official AzerothCore Creator tool for creating content on your private WoW server!",
    "archived": false,
    "pushed": "2026-03-05"
+  },
+  {
+   "repo": "https://github.com/Krystian-Lis/wow-forever-android",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "GPL-3.0",
+   "description": "Play the World of Warcraft: Forever beta natively on Snapdragon 8 Series / 8 Elite Android devices (AYN Thor, RP6, Odin Portal, Galaxy). Standalone launcher forked from GameNative.",
+   "archived": false,
+   "pushed": "2026-12-06"
+  },
+  {
+   "repo": "https://github.com/Kumaursann/WowDeck-Android",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "archived": false,
+   "pushed": "2026-12-05"
+  },
+  {
+   "repo": "https://github.com/l3b1d/MageHelper",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Personal lightweight Mage utility addon for WoW 3.3.5a (WotLK) — tailored for my own QoL: portals, food/water, and buff reminders",
+   "topics": [
+    "ai-assisted-development",
+    "world-of-warcraft-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-05"
+  },
+  {
+   "repo": "https://github.com/ladyusgard/azerothcore-custom-resp-modules",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "1.12"
+   ],
+   "stars": 40,
+   "description": "Custom AzerothCore WotLK modules for quest drop rates, group speed, offline respawn handling, mana regeneration, welcome rewards and Playerbot-oriented gameplay tweaks.",
+   "topics": [
+    "azerothcore-modules",
+    "drop-rate",
+    "egui",
+    "french",
+    "gameplay",
+    "playerbots-auctioneer",
+    "quest",
+    "single-player",
+    "vanilla",
+    "vmangos",
+    "world-of-warcraft",
+    "wow-1-12-1"
+   ],
+   "archived": false,
+   "pushed": "2026-11-20"
   },
   {
    "repo": "https://github.com/lasyan3/TrinityCore-Single",
@@ -6383,6 +9001,19 @@
    "pushed": "2021-08-10"
   },
   {
+   "repo": "https://github.com/LEorEu/wlk-strategy",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "WotLK 3.3.5a All 9 Raids (63 Bosses) Strategy Guides & Playerbots AI Rule Archive",
+   "archived": false,
+   "pushed": "2026-11-11"
+  },
+  {
    "repo": "https://github.com/LePetitDan/AscensionFR",
    "via": [
     "scout:github:wide"
@@ -6403,6 +9034,32 @@
    ],
    "archived": true,
    "pushed": "2026-09-10"
+  },
+  {
+   "repo": "https://github.com/lesad710/warcraft-launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 6,
+   "description": "Warcraft Launcher for Android: WoW 3.3.5a (full and light) and Warcraft III. The launcher updates itself from these releases.",
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
+   "repo": "https://github.com/Lexaraj/mod-guild-ffa",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "A work-in-progress module for AzerothCore that removes stock faction restrictions for players and focuses on a players Guild being their primary faction. In addition, utilizes reputation standing to determine NPC friendliness/hostility.",
+   "archived": false,
+   "pushed": "2026-11-30"
   },
   {
    "repo": "https://github.com/Lh4cKg/geopayment",
@@ -6452,6 +9109,32 @@
    "description": "AzerothCoreAdmin (ACAdmin) is a general interface add-on which will help an admin."
   },
   {
+   "repo": "https://github.com/LightforgeProject/lightforge",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 186,
+   "licence": "GPL-3.0",
+   "description": "Linux Native World of Warcraft / Battle.net Launcher ",
+   "topics": [
+    "battle-net",
+    "game-launcher-software",
+    "iced",
+    "linux",
+    "proton",
+    "proton-ge",
+    "rust",
+    "wine",
+    "world-of-warcraft",
+    "wow",
+    "wow-forever",
+    "wowaddon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-10"
+  },
+  {
    "repo": "https://github.com/lightninjay/mod-tcg-vendors",
    "via": [
     "scout:github:wide"
@@ -6467,6 +9150,19 @@
    ],
    "archived": false,
    "pushed": "2026-06-18"
+  },
+  {
+   "repo": "https://github.com/Ligth07/mod-monturas-inmersivas",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Monturas inmersivas para AzerothCore WotLK con módulo C++ y addon de cliente",
+   "archived": false,
+   "pushed": "2026-11-26"
   },
   {
    "repo": "https://github.com/Lihvar/BotConfigurator",
@@ -6538,6 +9234,20 @@
    "pushed": "2026-01-14"
   },
   {
+   "repo": "https://github.com/LleguitoWoW/Mod_ProgresionWotlk",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "licence": "GPL-3.0",
+   "description": "Phased dungeon and raid progression for AzerothCore 3.3.5a, with a client addon.",
+   "archived": false,
+   "pushed": "2026-12-08"
+  },
+  {
    "repo": "https://github.com/LleguitoWoW/NPCBotGMPanel",
    "via": [
     "scout:github:wide"
@@ -6562,6 +9272,23 @@
    "description": "NPCBot Panel es un addon ligero para World of Warcraft en servidores privados que usan el mod NPCBots. En lugar de escribir comandos en el chat cada vez, tendrás un panel visual con botones organizados en pestañas.",
    "archived": false,
    "pushed": "2026-06-22"
+  },
+  {
+   "repo": "https://github.com/LML-Studio/ForeverGoblinMailer",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "description": "WoW Forever mailbox routing for profession alts, auction stock, and gold returns.",
+   "topics": [
+    "lua",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-11-25"
   },
   {
    "repo": "https://github.com/lohvht/azothacore-rs",
@@ -6633,6 +9360,23 @@
    "pushed": "2019-02-14"
   },
   {
+   "repo": "https://github.com/ls-/ls_Toasts",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 30,
+   "description": "Development repository for LS: Toasts",
+   "topics": [
+    "lua",
+    "warcraft-addon",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
    "repo": "https://github.com/LtyrantTheMultiboxer/Bagnon_ItemLevel-3.3.5",
    "via": [
     "scout:github:wide"
@@ -6644,6 +9388,17 @@
    "description": "Bagnon_ItemLevel is a lightweight plugin for the **Bagnon** bag addon.   It adds a small item level number directly on top of each piece of equipable gear sitting in your bags, making it easy to see at a glance what level your items are without having to hover over each one.",
    "archived": false,
    "pushed": "2026-06-05"
+  },
+  {
+   "repo": "https://github.com/lucas-ssantos/wowforever-scriptfix",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "a script and desktop entry to launch the script to fix mouse on Niri",
+   "archived": false,
+   "pushed": "2026-11-11"
   },
   {
    "repo": "https://github.com/LuckyLuc96/lua_scripts",
@@ -6670,6 +9425,31 @@
    "description": "Volumetric fog, sun and moon shafts, lamp light, water and per-zone looks for the World of Warcraft 3.3.5a client"
   },
   {
+   "repo": "https://github.com/LuYifan0120/FM27EDITOR",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 2,
+   "licence": "MIT",
+   "description": "FM27 offline .fmf/.dbc database patch & complex league rules toolkit",
+   "archived": false,
+   "pushed": "2026-11-29"
+  },
+  {
+   "repo": "https://github.com/lydianb79/PlayerbotsCommander",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Addon for the AzerothCore Playerbots including Boss Strategies",
+   "archived": false,
+   "pushed": "2026-12-09"
+  },
+  {
    "repo": "https://github.com/LyraCoreProject/LyraCore",
    "via": [
     "github-topic-page:vanilla-wow"
@@ -6679,6 +9459,19 @@
    ],
    "stars": 13,
    "description": "A Vanilla game server aimed at providing the best developer experience"
+  },
+  {
+   "repo": "https://github.com/M0onstruck/LFG_HR",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Guild recruitment and cleanup addon for WoWCircle WotLK 3.3.5a",
+   "archived": false,
+   "pushed": "2026-11-25"
   },
   {
    "repo": "https://github.com/m3ck0/tbc-adapter",
@@ -6740,6 +9533,29 @@
    "description": "Addon to modify the size of 3.3.5 default nameplates",
    "archived": false,
    "pushed": "2024-11-28"
+  },
+  {
+   "repo": "https://github.com/magentajoninwatch/club-penguin-desktop-client-free",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "description": "Club Penguin Desktop Client Free is a standalone desktop launcher designed for accessing Club Penguin private servers, custom worlds, and preserved Flash game builds directly on PC. Nostalgic players and community members use this client to bypass browser plugin limits, enjoy smoother gameplay, and explore classic mini-games.",
+   "topics": [
+    "adblock",
+    "alternative-client",
+    "client",
+    "club-penguin",
+    "club-penguin-client",
+    "club-penguin-private-server",
+    "cpps",
+    "discord",
+    "discord-rpc",
+    "electron"
+   ],
+   "archived": false,
+   "pushed": "2026-12-02"
   },
   {
    "repo": "https://github.com/maluramichael/mod-camping",
@@ -6896,6 +9712,43 @@
    "description": "WoW 3.3.5a on Android — single-purpose Winlator fork with ConsolePortLK touch controls",
    "archived": false,
    "pushed": "2026-08-16"
+  },
+  {
+   "repo": "https://github.com/mariojankovic/wow-forever-deck",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "WoW Forever on the Steam Deck: one-press library launch through Battle.net, cover art, chat add-on",
+   "topics": [
+    "battle-net",
+    "steam-deck",
+    "steamos",
+    "world-of-warcraft"
+   ],
+   "archived": false,
+   "pushed": "2026-11-15"
+  },
+  {
+   "repo": "https://github.com/markgravity/ImprovedForever",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 15,
+   "licence": "MIT",
+   "description": "WoW Forever addon: quality-of-life tweaks for playing with a gamepad (wheels, touchpad, vibration, button overrides)",
+   "topics": [
+    "controller",
+    "gamepad",
+    "lua",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
   },
   {
    "repo": "https://github.com/martinjlowm/AnimationGroup",
@@ -7152,6 +10005,36 @@
    "description": "SRP module for CMaNGOS"
   },
   {
+   "repo": "https://github.com/MHohlios/market-wall-forever",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "MarketWall: auction house wall-price, watchlist and snipe addon for WoW Forever",
+   "topics": [
+    "auction-house",
+    "lua",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
+   "repo": "https://github.com/michaeldev19/ChatDigest",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Addon para Wotlk: Agrupa los mensajes repetidos del chat y muestra solo el último mensaje de cada jugador.",
+   "archived": false,
+   "pushed": "2026-11-22"
+  },
+  {
    "repo": "https://github.com/michaelmano/AutoAttack",
    "via": [
     "scout:github:wide"
@@ -7163,6 +10046,17 @@
    "description": "A lightweight World of Warcraft addon for Turtle WoW (1.12 client) that automatically starts auto-attack so you never stand still doing nothing.",
    "archived": false,
    "pushed": "2026-02-21"
+  },
+  {
+   "repo": "https://github.com/michaelnemtsev/wowfisher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Windows fishing overlay for World of Warcraft. Requires ForeverFisher. After launching WowFisher, right-click its Windows tray icon, choose Select bobber area, and drag a rectangle around the bobber.",
+   "archived": false,
+   "pushed": "2026-11-22"
   },
   {
    "repo": "https://github.com/michelesr/mike-wow-addon",
@@ -7284,6 +10178,34 @@
    "pushed": "2016-01-25"
   },
   {
+   "repo": "https://github.com/Miorey/mod-event-stranglethorn",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "AzerothCore module: Stranglethorn events (Gurubashi Arena, Fishing Extravaganza) for Murloc Village",
+   "archived": false,
+   "pushed": "2026-11-27"
+  },
+  {
+   "repo": "https://github.com/Miorey/mod-talent-points-quests",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "AzerothCore module: talent points are earned from quests instead of levels",
+   "archived": false,
+   "pushed": "2026-11-23"
+  },
+  {
    "repo": "https://github.com/Miorey/trinitycore-srp6",
    "via": [
     "github-topic-page:trinitycore"
@@ -7304,6 +10226,17 @@
    "description": "Gladdy - the most powerful arena addon for WoW 2.4.3",
    "archived": false,
    "pushed": "2021-03-31"
+  },
+  {
+   "repo": "https://github.com/Mistervock/Geometric_launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Wow",
+   "archived": false,
+   "pushed": "2026-11-25"
   },
   {
    "repo": "https://github.com/mitjafelicijan/TurtleTweaks",
@@ -7404,6 +10337,23 @@
    "pushed": "2026-05-16"
   },
   {
+   "repo": "https://github.com/mooreatv/AuctionDB",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 25,
+   "licence": "GPL-3.0",
+   "description": "Wow (classic) Auction Database addon",
+   "topics": [
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-auction-house"
+   ],
+   "archived": false,
+   "pushed": "2026-12-06"
+  },
+  {
    "repo": "https://github.com/mostlynick3/azerothcore-lua-ah-bot",
    "via": [
     "github-topic-page:azerothcore-lua"
@@ -7465,6 +10415,17 @@
    "stars": 59
   },
   {
+   "repo": "https://github.com/mudyx/Karrz-playerbots-wow-forever",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "GPL-2.0",
+   "archived": false,
+   "pushed": "2026-11-17"
+  },
+  {
    "repo": "https://github.com/multisocket/multisocket",
    "via": [
     "github-topic-page:mangos"
@@ -7487,6 +10448,53 @@
    "pushed": "2017-06-09"
   },
   {
+   "repo": "https://github.com/mvsews/CatQuest-Extended",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "CatQuest Extended — a community continuation of CatQuest 3.3.5 for WoW with voiced quests, books, zone lore, Codex journal, and online, local, and hybrid modes.",
+   "topics": [
+    "addon",
+    "catquest",
+    "voice-acting",
+    "wow"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/mycoursehqazsedc00-boop/Magnify",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "1.12"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "Enhanced World Map zoom & pan addon for WoW 1.12.1 / Turtle WoW — fixes OnUpdate leaks & remote-zone panning, with Shift+Scroll fast zoom, Middle-Click center, inverse pin scaling, and /magnify options.",
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/mycoursehqazsedc00-boop/TankBuddy",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "1.12"
+   ],
+   "stars": 0,
+   "description": "Tank announcement addon for Turtle WoW 1.12.1 — Warrior, Bear Druid (incl. Berserk), Paladin (Holy Strike / Hand of Reckoning), Shaman (Earth Shock), Raid Icon callouts & Salvation auto-remove.",
+   "archived": false,
+   "pushed": "2026-11-24"
+  },
+  {
    "repo": "https://github.com/mygithome002/MopCore547",
    "via": [
     "github-topic-page:mists-of-pandaria",
@@ -7496,6 +10504,17 @@
     "5.4.8"
    ],
    "stars": 3
+  },
+  {
+   "repo": "https://github.com/myjumperlp-byte/forever-launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Forever Launcher (Windows/Linux/macOS) for the private server 192.168.178.42",
+   "archived": false,
+   "pushed": "2026-12-09"
   },
   {
    "repo": "https://github.com/Mythikos/azerothcore-nemesis",
@@ -7510,6 +10529,55 @@
    "description": "Nemesis is a custom gameplay layer for World of Warcraft 3.3.5a built on AzerothCore.",
    "archived": true,
    "pushed": "2026-03-15"
+  },
+  {
+   "repo": "https://github.com/nak0r/FatCooldowns",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "FatCooldowns addon for WoW 3.3.5 WotLK",
+   "archived": false,
+   "pushed": "2026-11-25"
+  },
+  {
+   "repo": "https://github.com/nak0r/RaidAssignments",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "An addon to help raid leaders set assignments for ICC and RS for WoW 3.3.5.",
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
+   "repo": "https://github.com/narendramanoj22-afk/wow-hub-launcher",
+   "via": [
+    "scout:github:new",
+    "scout:github:risers"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 162,
+   "licence": "MIT",
+   "description": "WoW Hub Launcher: Your Gateway to Azeroth Realms, Setup, and Client Adventures",
+   "topics": [
+    "335a",
+    "azerothcore-lua",
+    "azerothcore-playerbots",
+    "grafana",
+    "mysql",
+    "site-reliability-engineering",
+    "trinitycore",
+    "wow-12-1"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
   },
   {
    "repo": "https://github.com/NathanHandley/EQWOWConverter",
@@ -7584,6 +10652,29 @@
    ],
    "builds": [],
    "stars": 29
+  },
+  {
+   "repo": "https://github.com/NerdyTeK/NerdyTeK-WoW-Addons",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "description": "Free addons for World of Warcraft: Forever only: crit and kill alerts, an emote wheel, a journal that writes your story, and flight-path games.",
+   "topics": [
+    "emotes",
+    "lua",
+    "minigames",
+    "warcraft",
+    "world-of-warcraft",
+    "world-of-warcraft-addon",
+    "wow",
+    "wow-addon",
+    "wow-addons",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-04"
   },
   {
    "repo": "https://github.com/nerestaren/ElvUI_ThreatImprovedLite",
@@ -7673,6 +10764,20 @@
    "pushed": "2025-02-01"
   },
   {
+   "repo": "https://github.com/NickW16/TurtleGuides",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "1.12"
+   ],
+   "stars": 1,
+   "licence": "GPL-3.0",
+   "description": "A Leveling Addon implementation for Vanilla 1.12.1 and Octowow",
+   "archived": false,
+   "pushed": "2026-12-10"
+  },
+  {
    "repo": "https://github.com/nidas-wow-oss/NiceDamage4.0",
    "via": [
     "scout:github:wide"
@@ -7728,6 +10833,38 @@
    ],
    "archived": true,
    "pushed": "2021-09-27"
+  },
+  {
+   "repo": "https://github.com/no-vision/DivisionLauncher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "A Division 1 Game Community Private Server Launcher",
+   "archived": false,
+   "pushed": "2026-11-12"
+  },
+  {
+   "repo": "https://github.com/nober47747474/SCHALE-Blue-Archive-Offline-Launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "description": "SCHALE — Blue Archive offline launcher and local private server for the licensed Steam version on Windows. Локальный сервер, русская локализация и сохранения.",
+   "topics": [
+    "blue-archive",
+    "blue-archive-offline",
+    "offline-launcher",
+    "private-server",
+    "russian-localization",
+    "schale",
+    "steam",
+    "windows"
+   ],
+   "archived": false,
+   "pushed": "2026-12-10"
   },
   {
    "repo": "https://github.com/noisiver/mod-appreciation",
@@ -7918,6 +11055,28 @@
    "pushed": "2024-07-08"
   },
   {
+   "repo": "https://github.com/NoM0Re/Cell-WotLK",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 23,
+   "description": "A World of Warcraft raid frame addon",
+   "topics": [
+    "addon",
+    "world-of-warcraft",
+    "world-of-warcraft-addon",
+    "wotlk",
+    "wotlk-backport",
+    "wotlk-wow",
+    "wotlk-wow-addons",
+    "wow",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-05"
+  },
+  {
    "repo": "https://github.com/NoM0Re/DalaranAH",
    "via": [
     "scout:github:wide"
@@ -8007,7 +11166,7 @@
    "builds": [
     "3.3.5a"
    ],
-   "stars": 459,
+   "stars": 468,
    "description": "Most Useful WoW Addons for Patch 3.3.5a WotLK",
    "topics": [
     "addon",
@@ -8021,7 +11180,63 @@
     "wow-addon"
    ],
    "archived": false,
-   "pushed": "2026-10-28"
+   "pushed": "2026-12-06"
+  },
+  {
+   "repo": "https://github.com/Noobmecha/mod-rpocket-team-personal-loot",
+   "via": [
+    "scout:github:new",
+    "scout:github:risers"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 55,
+   "description": "Experimental independent personal loot, personal gold, and durable recovery for the AzerothCore Playerbots fork.",
+   "topics": [
+    "dashboard",
+    "documentation",
+    "emulator",
+    "legion",
+    "legionbotai",
+    "midnightcore",
+    "personal-loot",
+    "socket-io"
+   ],
+   "archived": false,
+   "pushed": "2026-12-02"
+  },
+  {
+   "repo": "https://github.com/Noolies/wow-mods",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Hearthforge: a lightweight addon manager and launcher for WoW Forever",
+   "archived": false,
+   "pushed": "2026-11-12"
+  },
+  {
+   "repo": "https://github.com/NoosphereEnjoyer/acore-webadmin",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "licence": "AGPL-3.0",
+   "description": "Convenience install (ansible) for AzerothCore with a web front end for administration",
+   "topics": [
+    "ansible",
+    "azerothcore",
+    "homelab",
+    "playerbots",
+    "self-hosted"
+   ],
+   "archived": false,
+   "pushed": "2026-11-12"
   },
   {
    "repo": "https://github.com/Noriaela/lorti-uI",
@@ -8054,6 +11269,80 @@
    "description": "A desktop GUI tool for discovering, installing, backing up, removing, and updating AzerothCore modules.",
    "archived": false,
    "pushed": "2026-05-31"
+  },
+  {
+   "repo": "https://github.com/norushflow/BuddyRotation",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "description": "One-button spell sequences for WoW Retail and Forever, with default sequences for every spec and talent tree.",
+   "topics": [
+    "action-bars",
+    "lua",
+    "rotation",
+    "spell-rotation",
+    "world-of-warcraft",
+    "wow",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-06"
+  },
+  {
+   "repo": "https://github.com/norushflow/NoRushFlow",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "description": "All-in-one addon for WoW Retail and Forever: Aurora menus, HUD, tools and one-button rotations.",
+   "topics": [
+    "lua",
+    "rotation",
+    "world-of-warcraft",
+    "wow",
+    "wow-addon",
+    "wow-forever",
+    "wow-retail",
+    "wow-ui"
+   ],
+   "archived": false,
+   "pushed": "2026-12-09"
+  },
+  {
+   "repo": "https://github.com/norushflow/ZygorForeverSkin",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "description": "Dunkles Bronze-Skin für Zygor in WoW Retail und Forever.",
+   "topics": [
+    "lua",
+    "ui-skin",
+    "world-of-warcraft",
+    "wow",
+    "wow-addon",
+    "wow-forever",
+    "zygorguides"
+   ],
+   "archived": false,
+   "pushed": "2026-12-01"
+  },
+  {
+   "repo": "https://github.com/NotCodingRN/nfs13-online",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "AGPL-3.0",
+   "description": "Private self-hosted Need for Speed Most Wanted (2012) online server, AWS Lightsail host control app and player launcher (AGPL-3.0)",
+   "archived": false,
+   "pushed": "2026-11-20"
   },
   {
    "repo": "https://github.com/NotCoffee418/Eluna-Lua-Scripts",
@@ -8178,6 +11467,67 @@
    "pushed": "2025-07-23"
   },
   {
+   "repo": "https://github.com/NumyAddon/MacroToolkit",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 29,
+   "description": "https://www.curseforge.com/wow/addons/macro-toolkit",
+   "topics": [
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-10"
+  },
+  {
+   "repo": "https://github.com/nurmuhammadsirat/mod-playerbot-companions",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Allow persistent companions when using mod-playerbots in Azerothcore",
+   "archived": false,
+   "pushed": "2026-11-22"
+  },
+  {
+   "repo": "https://github.com/nurmuhammadsirat/mod-solo-party-xp",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "An AzerothCore module that gives human players solo-equivalent kill XP while grouped with playerbots.",
+   "archived": false,
+   "pushed": "2026-11-17"
+  },
+  {
+   "repo": "https://github.com/obs1deus/twilighthammer",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 2,
+   "licence": "MIT",
+   "description": "OctoWoW Launcher/Addon Manager/Mod Manager",
+   "topics": [
+    "gaming",
+    "octowow",
+    "pserver",
+    "turtle-wow",
+    "wow",
+    "wowaddon",
+    "wowaddons"
+   ],
+   "archived": false,
+   "pushed": "2026-12-08"
+  },
+  {
    "repo": "https://github.com/Oddity-git/WoW-Pad",
    "via": [
     "github-topic-page:wotlk-addon"
@@ -8186,6 +11536,30 @@
     "3.3.5a"
    ],
    "stars": 15
+  },
+  {
+   "repo": "https://github.com/Odnerk/MapWalker",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Lightweight WoW WotLK 3.3.5a addon — Ctrl+Left-Click anywhere on the World Map to drop a pin and follow a live 360° steering arrow, distance, and ETA HUD (100% legal API).",
+   "archived": false,
+   "pushed": "2026-12-08"
+  },
+  {
+   "repo": "https://github.com/oiuv/WoWeb",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "description": "魔兽世界Playerbots版网站",
+   "archived": false,
+   "pushed": "2026-12-11"
   },
   {
    "repo": "https://github.com/Old-Man-Warcraft/AzerothPanel",
@@ -8334,6 +11708,26 @@
    "pushed": "2026-08-19"
   },
   {
+   "repo": "https://github.com/OnyxSoul-1/SPACE-EATERS-webport",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "DONE",
+   "topics": [
+    "fun",
+    "game",
+    "new",
+    "wasm",
+    "webport",
+    "webports",
+    "wow"
+   ],
+   "archived": false,
+   "pushed": "2026-11-17"
+  },
+  {
    "repo": "https://github.com/oppahansi/ltc",
    "via": [
     "scout:github:wide"
@@ -8372,6 +11766,26 @@
     "2.4.3"
    ],
    "stars": 5
+  },
+  {
+   "repo": "https://github.com/orcish-bowmaster/GoblinFrame",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "Safe, verified graphics and FPS tuner for World of Warcraft Forever (1.60.1) with 5-tier presets, 1-click FPS benchmarks, adaptive target-FPS, and automatic rollback.",
+   "topics": [
+    "fps",
+    "graphics",
+    "lua",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-04"
   },
   {
    "repo": "https://github.com/ornfelt/wander_nodes_util",
@@ -8432,6 +11846,25 @@
    "pushed": "2026-03-03"
   },
   {
+   "repo": "https://github.com/oUF-wow/oUF",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 239,
+   "licence": "MIT",
+   "description": "WoW AddOn - Unit frame framework.",
+   "topics": [
+    "framework",
+    "lua",
+    "ouf",
+    "warcraft-addon",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-10"
+  },
+  {
    "repo": "https://github.com/oxbar/SimpleCastBar",
    "via": [
     "scout:github:wide"
@@ -8452,6 +11885,55 @@
    ],
    "archived": false,
    "pushed": "2025-07-31"
+  },
+  {
+   "repo": "https://github.com/p3lim-wow/Inomena",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 22,
+   "description": "Collection of bits and bobs that make up my UI. You shouldn't use this if you expect to have a working UI afterwards.",
+   "topics": [
+    "lua",
+    "warcraft-addon",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-05"
+  },
+  {
+   "repo": "https://github.com/p3lim-wow/LibEditMode",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 23,
+   "description": "Library that allows integration with the Edit Mode",
+   "topics": [
+    "lua",
+    "warcraft-addon",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-04"
+  },
+  {
+   "repo": "https://github.com/p3lim-wow/Molinari",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 18,
+   "licence": "MIT",
+   "description": "One-click Milling, Prospecting, Disenchanting and Lockpicking!",
+   "topics": [
+    "lua",
+    "warcraft-addon",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-10"
   },
   {
    "repo": "https://github.com/paalgyula/summit",
@@ -8625,6 +12107,61 @@
    "description": "Enhanced mailbox tools for World of Warcraft."
   },
   {
+   "repo": "https://github.com/parnic/ice-hud",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 25,
+   "licence": "MIT",
+   "description": "IceHUD addon for World of Warcraft",
+   "topics": [
+    "world-of-warcraft",
+    "wow",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-10"
+  },
+  {
+   "repo": "https://github.com/PavelTarlev1/ShammyPilot",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "One-button Enhancement Shaman rotation addon for WoW 3.3.5a (WotLK). Press one key and it casts the best ready spell. Shows a past/now/next timeline and a tracker that factors in your live AP/SP, Maelstrom stacks, Flame Shock timing, range and mana, plus totems and target/mana bars. No automation: every cast is still your key press.",
+   "archived": false,
+   "pushed": "2026-11-28"
+  },
+  {
+   "repo": "https://github.com/Pentagongriculvert/wow-forever-addon-checker-2026",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "Desktop compatibility checker for World of Warcraft: Forever — scans your AddOns folder and flags addons that haven't been updated for the Midnight interface (120000).",
+   "topics": [
+    "world-of-warcraft",
+    "world-of-warcraft-addon",
+    "world-of-warcraft-mod",
+    "world-of-warcraft-script",
+    "wow-addon",
+    "wow-addon-performance",
+    "wow-addon-snippet",
+    "wow-addon-windows",
+    "wow-forever",
+    "wow-forever-addon",
+    "wow-forever-talents"
+   ],
+   "archived": false,
+   "pushed": "2026-11-16"
+  },
+  {
    "repo": "https://github.com/PentSec/DragonUI_AddOnSkins",
    "via": [
     "github-topic-page:wotlk-addon"
@@ -8653,6 +12190,50 @@
     "4.3.4"
    ],
    "stars": 12
+  },
+  {
+   "repo": "https://github.com/peterwesson/azerothcore-playerbots",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "archived": false,
+   "pushed": "2026-12-09"
+  },
+  {
+   "repo": "https://github.com/Piekario/wow-mcp",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 3,
+   "licence": "GPL-3.0",
+   "description": "MCP server + read-only World of Warcraft addon: let an AI assistant in any MCP client read your character (quests, gear, talents, professions, auctions, progress).",
+   "topics": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/pitoreesk/WolfTeam-Universal-Launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "Unified C# WinForms private server launcher for WolfTeam 2012, 2013 and 2016 TR clients",
+   "archived": false,
+   "pushed": "2026-12-10"
   },
   {
    "repo": "https://github.com/pjerra/mod-city-bots",
@@ -8732,6 +12313,35 @@
    "pushed": "2026-04-20"
   },
   {
+   "repo": "https://github.com/PottedSalame/RestedXP_RXPGuides-WotLK_3.3.5a",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 22,
+   "licence": "GPL-3.0",
+   "description": "A backport of the addon made by RestedXP/RXPGuides to the 3.3.5 version of WoW-WotLK",
+   "topics": [
+    "335",
+    "335a",
+    "azerothcore",
+    "leveling-guide",
+    "lua",
+    "restedxp",
+    "rxpguides",
+    "world-of-warcraft",
+    "wotlk",
+    "wotlk-335",
+    "wotlk-335a",
+    "wow-addon",
+    "wrath-of-the-lich-king"
+   ],
+   "archived": false,
+   "pushed": "2026-12-08"
+  },
+  {
    "repo": "https://github.com/Power2All/cmangos-tbc",
    "via": [
     "scout:github:wide"
@@ -8743,6 +12353,18 @@
    "description": "A experiment to try convert CMaNGOS TBC Server from C++ to Rust 2024",
    "archived": false,
    "pushed": "2026-02-08"
+  },
+  {
+   "repo": "https://github.com/Pragmox-89/addon-profesiones-wow-3.3.5a",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "archived": false,
+   "pushed": "2026-11-24"
   },
   {
    "repo": "https://github.com/privatecore/mod-python-engine",
@@ -8761,6 +12383,69 @@
    ],
    "archived": false,
    "pushed": "2026-08-05"
+  },
+  {
+   "repo": "https://github.com/Project-Aurora-WoW/AuroraRepo",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "description": "Кастомная серверная часть для AzerothCore (3.3.5a) и клиентский аддон.",
+   "topics": [
+    "azeroth-survivors",
+    "azerothcore",
+    "azerothcore-lua",
+    "azerothcore-module",
+    "azerothcore-sql",
+    "azerothcore-tools"
+   ],
+   "archived": false,
+   "pushed": "2026-11-21"
+  },
+  {
+   "repo": "https://github.com/Project-Aurora-WoW/mod-eterna",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Хроники Этерны — мод для AzerothCore 3.3.5a Мод-контент по мотивам «Хроник Этерны» Веры Камши на готовой зоне Драконьего Погоста (map 0, zone 139). Три самодельные фракции заменены штатными фракциями WoW 3.3.5a, контент расширен до 4 цепочек и 16 квестов.",
+   "topics": [
+    "azeroth-survivors",
+    "azerothcore",
+    "azerothcore-lua",
+    "azerothcore-module",
+    "azerothcore-sql",
+    "azerothcore-tools"
+   ],
+   "archived": false,
+   "pushed": "2026-11-21"
+  },
+  {
+   "repo": "https://github.com/Project-Aurora-WoW/mod-scourge-edge-light",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Отдельный модуль AzerothCore 3.3.5a (WoTLK). Ядро не патчится: всё подключено через AC_ADD_SCRIPT и ScriptName в базе world.",
+   "topics": [
+    "azeroth-survivors",
+    "azerothcore",
+    "azerothcore-lua",
+    "azerothcore-module",
+    "azerothcore-sql",
+    "azerothcore-tools"
+   ],
+   "archived": false,
+   "pushed": "2026-11-18"
   },
   {
    "repo": "https://github.com/ProjectSkyFire-Modules/mod-playerbots",
@@ -8813,6 +12498,18 @@
    "pushed": "2018-04-25"
   },
   {
+   "repo": "https://github.com/propanisen/GCLauncher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "GPL-3.0",
+   "description": "A Linux launcher for Grasscutter-based Genshin Impact private servers",
+   "archived": false,
+   "pushed": "2026-12-10"
+  },
+  {
    "repo": "https://github.com/Psilovybin/AzerothCore-Eluna-Scripts",
    "via": [
     "scout:github:wide"
@@ -8824,6 +12521,19 @@
    "description": "Just a collection of Eluna scripts meant for AzerothCore, might work for TC",
    "archived": false,
    "pushed": "2019-02-19"
+  },
+  {
+   "repo": "https://github.com/ptfpinho23/Grip-of-the-Lich-King",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": " A controller-friendly interface addon for World of Warcraft 3.3.5, inspired by Blizzard’s modern controller support.",
+   "archived": false,
+   "pushed": "2026-11-25"
   },
   {
    "repo": "https://github.com/r-o-b-o-t-o/azerothcore-armory",
@@ -8869,6 +12579,34 @@
    ],
    "archived": false,
    "pushed": "2024-09-29"
+  },
+  {
+   "repo": "https://github.com/r-o-b-o-t-o/wotlk-viewer",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "WebGL renderer for WotLK 3.3.5a models",
+   "topics": [
+    "3d-model-viewer",
+    "azerothcore",
+    "azerothcore-tools",
+    "azerothcore-wotlk",
+    "character-viewer",
+    "reactjs",
+    "solidjs",
+    "threejs",
+    "webgl",
+    "wotlk",
+    "wotlk-335a",
+    "wotlk-wow"
+   ],
+   "archived": false,
+   "pushed": "2026-11-20"
   },
   {
    "repo": "https://github.com/RagedUnicorn/tf-aws-wow-vanilla-server",
@@ -8926,6 +12664,18 @@
    "description": "WoW 1.12.1 Addon for alerting visually and acoustically about pvp events"
   },
   {
+   "repo": "https://github.com/Rain1971/DBcontroler",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "Gestor de bases de datos de cristal para MySQL, MariaDB, PostgreSQL, SQLite y SQL Server: editor, constructor visual con subconsultas, asistente y diagramas. Rust + GTK 4.",
+   "archived": false,
+   "pushed": "2026-12-02"
+  },
+  {
    "repo": "https://github.com/randomkid2/Noggit_Crimson",
    "via": [
     "scout:github:wide"
@@ -8945,6 +12695,28 @@
    "stars": 6
   },
   {
+   "repo": "https://github.com/ReaperfiedAI/wow-forever-android",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Android app that mimics WoW Forever talent calculator",
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/ReaperfiedAI/WoW_Talents",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Android app for WoW Forever talent calculator",
+   "archived": false,
+   "pushed": "2026-12-07"
+  },
+  {
    "repo": "https://github.com/redshadowz/GroupFinder",
    "via": [
     "scout:github:wide"
@@ -8956,6 +12728,30 @@
    "description": "Groupfinder Addon for Vanilla Wow 1.12.1",
    "archived": false,
    "pushed": "2026-06-28"
+  },
+  {
+   "repo": "https://github.com/redstone-md/relic",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "Self-hosted daemon and launcher for private modded Minecraft servers",
+   "topics": [
+    "fabric",
+    "forge",
+    "gpui",
+    "minecraft",
+    "minecraft-launcher",
+    "minecraft-server",
+    "modpack",
+    "neoforge",
+    "rust",
+    "self-hosted"
+   ],
+   "archived": false,
+   "pushed": "2026-12-10"
   },
   {
    "repo": "https://github.com/refaim/AutoDB2",
@@ -9272,6 +13068,50 @@
    "description": "Vanilla WoW 1.12.1 and Turtle WoW addon. Gives whispers an instant messenger feel with individual chat windows for each conversation."
   },
   {
+   "repo": "https://github.com/ReinosDeLeyenda/launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Launcher para Reinos de Leyenda WoW",
+   "archived": false,
+   "pushed": "2026-11-28"
+  },
+  {
+   "repo": "https://github.com/rengenny/BotQuestSync",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Group Quest Synchronization for Playerbots (WoW Forever / AnoCore)",
+   "archived": false,
+   "pushed": "2026-12-09"
+  },
+  {
+   "repo": "https://github.com/RephlexZero/candy",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "🍬 The sweetest CAN DBC editor — Rust + WebAssembly, fully in your browser",
+   "topics": [
+    "automotive",
+    "can",
+    "can-bus",
+    "dbc",
+    "leptos",
+    "motorsport",
+    "rust",
+    "wasm"
+   ],
+   "archived": false,
+   "pushed": "2026-11-15"
+  },
+  {
    "repo": "https://github.com/Rezondes/SurvivorsForge",
    "via": [
     "scout:github:wide"
@@ -9289,6 +13129,71 @@
    ],
    "archived": false,
    "pushed": "2026-11-03"
+  },
+  {
+   "repo": "https://github.com/rkr87/mod-pocket-bg",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "description": "An AzerothCore module for mod-playerbots that turns a bot into a personal healer in battlegrounds and arenas.",
+   "topics": [
+    "azerothcore-module",
+    "azerothcore-wotlk",
+    "mod-playerbots"
+   ],
+   "archived": false,
+   "pushed": "2026-12-02"
+  },
+  {
+   "repo": "https://github.com/rkr87/mod-prio-cast",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 2,
+   "description": "PrioCast lets players build and run priority spell rotations in-game through a single macro.",
+   "topics": [
+    "azerothcore-module",
+    "azerothcore-wotlk",
+    "wotlk-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
+   "repo": "https://github.com/rkr87/PrioCast",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "description": "PrioCast lets players build and run priority spell rotations in-game via a single macro, while realm administrators control validation, restrictions, and logging through an AzerothCore server module.",
+   "archived": false,
+   "pushed": "2026-11-23"
+  },
+  {
+   "repo": "https://github.com/rkr87/WeightsWatcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "An experimental version of WeightsWatcher with capped limits (ie only value hit when under hit-cap), whole-set comparisons and gear recommendations.",
+   "topics": [
+    "wotlk-335a",
+    "wotlk-addon",
+    "wotlk-wow"
+   ],
+   "archived": false,
+   "pushed": "2026-12-02"
   },
   {
    "repo": "https://github.com/rmarc29/UnifiedTalentGuides",
@@ -9518,6 +13423,29 @@
    "pushed": "2018-02-22"
   },
   {
+   "repo": "https://github.com/robeson1010/dsh-wow-bridge",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 3,
+   "licence": "MIT",
+   "description": "《魔兽世界：无限》游戏内 [DSH] 频道：DeepSeek Harness 插件（提问、翻译、行情、地图标记、采购清单），带游戏插件和设置页",
+   "topics": [
+    "deepseek",
+    "deepseek-harness",
+    "deepseek-harness-plugin",
+    "dsh",
+    "dsh-plugin",
+    "dsh-plugin-market",
+    "dsh-plugins",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-08"
+  },
+  {
    "repo": "https://github.com/Rochet2/AIO",
    "via": [
     "github-topic-page:eluna"
@@ -9582,6 +13510,23 @@
    ],
    "archived": false,
    "pushed": "2026-08-29"
+  },
+  {
+   "repo": "https://github.com/RockNetEngine/mod-ground-telegraphs",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "Retail-style ground telegraphs for AzerothCore 3.3.5a: line, cone, nova and donut marks that follow terrain and buildings, plus SQL-driven telegraph bosses",
+   "topics": [
+    "azerothcore-module"
+   ],
+   "archived": false,
+   "pushed": "2026-12-06"
   },
   {
    "repo": "https://github.com/RosemyneH/OmniInv-Syn",
@@ -9668,6 +13613,31 @@
    "pushed": "2019-06-26"
   },
   {
+   "repo": "https://github.com/samuel1-max369/playerbots-personal-loot-mod",
+   "via": [
+    "scout:github:new",
+    "scout:github:risers"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 164,
+   "licence": "MIT",
+   "description": "Playerbots Personal Loot Mod - Independent Loot, Gold, and Durable Recovery for AzerothCore",
+   "topics": [
+    "dashboard",
+    "documentation",
+    "emulator",
+    "legion",
+    "legionbotai",
+    "midnightcore",
+    "personal-loot",
+    "socket-io"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
    "repo": "https://github.com/sanjaygbhat/wow-translate",
    "via": [
     "github-topic-page:vanilla-wow"
@@ -9677,6 +13647,40 @@
    ],
    "stars": 6,
    "description": "Real-time Chinese to English translation addon for World of Warcraft 1.12"
+  },
+  {
+   "repo": "https://github.com/SAquante/ah-flip",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Android app for the WoW Forever auction house: vendor flips, disenchant and crafting profit, market stats",
+   "archived": false,
+   "pushed": "2026-11-24"
+  },
+  {
+   "repo": "https://github.com/sardi-dev/mod-aware-bots",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "5.4.8"
+   ],
+   "stars": 2,
+   "licence": "GPL-2.0",
+   "description": "Autonomous player bots for SkyFire 5.4.8 that play like people: dungeon finder fill with manners, battleground playbooks, a 2v2 bot arena ladder, an earned auction house economy, a social liking score and an optional AI decisions orchestrator and chat layer.",
+   "topics": [
+    "bots",
+    "cpp",
+    "emulator",
+    "game-ai",
+    "mmorpg",
+    "playerbots",
+    "skyfire"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
   },
   {
    "repo": "https://github.com/Sarjuuk/aowow",
@@ -9731,6 +13735,65 @@
    "pushed": "2025-07-08"
   },
   {
+   "repo": "https://github.com/SavedInstances/SavedInstances",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 151,
+   "description": "Addon that keeps track of the instance/raid lockouts saved against your characters, and related currencies and cooldowns.",
+   "topics": [
+    "lua",
+    "world-of-warcraft",
+    "wow",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-10"
+  },
+  {
+   "repo": "https://github.com/saykofx/Launcher-V1",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "description": "Fortnite Private server launcher in tauri and rust",
+   "archived": false,
+   "pushed": "2026-12-06"
+  },
+  {
+   "repo": "https://github.com/sc3ryx/noggit-red-assistant",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "noggit-red-assistant",
+   "archived": false,
+   "pushed": "2026-12-04"
+  },
+  {
+   "repo": "https://github.com/scarecr0w12/Goblinator",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 2,
+   "description": "A Windows workbench for designing, editing, and previewing World of Warcraft addons.",
+   "topics": [
+    "electron",
+    "framexml",
+    "lua",
+    "windows",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-08"
+  },
+  {
    "repo": "https://github.com/Schaka/BuffHook",
    "via": [
     "scout:github:wide"
@@ -9744,6 +13807,20 @@
    "pushed": "2015-04-23"
   },
   {
+   "repo": "https://github.com/ScheKaa/TargetLootJournal",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "World of Warcraft 3.3.5 addon: a button on your target showing what it drops, fed by the mod-forever-journal server loot tables. MIT licensed.",
+   "archived": false,
+   "pushed": "2026-11-11"
+  },
+  {
    "repo": "https://github.com/secretbis/tbcsim",
    "via": [
     "github-topic-page:tbc"
@@ -9753,6 +13830,84 @@
    ],
    "stars": 25,
    "description": "A DPS simulator for World of Warcraft: The Burning Crusade"
+  },
+  {
+   "repo": "https://github.com/Securis457/mod-auto-guild",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "AGPL-3.0",
+   "description": "AzerothCore module: auto-join new characters to a guild and mark playerbots in the roster",
+   "topics": [
+    "azerothcore-module"
+   ],
+   "archived": false,
+   "pushed": "2026-12-07"
+  },
+  {
+   "repo": "https://github.com/Securis457/mod-zombie-outbreak",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "AGPL-3.0",
+   "description": "AzerothCore + mod-playerbots world event: a zombie plague spreads through players, bots and NPCs until someone finds the cure",
+   "topics": [
+    "azerothcore-module"
+   ],
+   "archived": false,
+   "pushed": "2026-12-07"
+  },
+  {
+   "repo": "https://github.com/senbuilds/wow-chat-translator",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "GPL-3.0",
+   "description": "RuneLingo (formerly ChatBridge): real-time chat translator for World of Warcraft. All 9 client languages, understands WoW slang. In-game addon + Windows app, GPL-3.0, bring your own model.",
+   "topics": [
+    "chat-translation",
+    "chat-translator",
+    "chatbridge",
+    "chinese",
+    "gemini",
+    "llm",
+    "ollama",
+    "openai-compatible",
+    "real-time-translation",
+    "runelingo",
+    "translator",
+    "windows",
+    "world-of-warcraft",
+    "wow",
+    "wow-addon",
+    "wow-addons",
+    "wow-chat-translator",
+    "wow-forever",
+    "wow-translator"
+   ],
+   "archived": false,
+   "pushed": "2026-12-07"
+  },
+  {
+   "repo": "https://github.com/sergimax/RaidRoll",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "RaidRoll addon for WoW WotLK by Musou",
+   "archived": false,
+   "pushed": "2026-11-24"
   },
   {
    "repo": "https://github.com/sergio-ivanuzzo/idewave-core",
@@ -10013,6 +14168,34 @@
    "stars": 10
   },
   {
+   "repo": "https://github.com/Shoro2/guild-adventure-server",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 4,
+   "licence": "AGPL-3.0",
+   "description": "Guild Adventure: a guild management game on a WoW 3.3.5a private server (AzerothCore + mod-playerbots module, addon, tools)",
+   "archived": false,
+   "pushed": "2026-12-04"
+  },
+  {
+   "repo": "https://github.com/ShoUeno/BotManager_WOW_playerbots",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "Bot management addon for mod-playerbots on WoW 3.3.5a (AzerothCore): bags, talents, professions, spells and enchanting through mod-multibot-bridge. English and Portuguese UI.",
+   "archived": false,
+   "pushed": "2026-12-09"
+  },
+  {
    "repo": "https://github.com/Si1ker/WotlkProgression",
    "via": [
     "scout:github:wide"
@@ -10035,6 +14218,22 @@
    "description": "An addon that automates rolling for items for vanilla WoW. ",
    "archived": false,
    "pushed": "2025-08-21"
+  },
+  {
+   "repo": "https://github.com/silverwind/idTip",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 43,
+   "licence": "BSD-2-Clause",
+   "description": "WoW Addon: Adds IDs to the ingame tooltips",
+   "topics": [
+    "tooltip",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-04"
   },
   {
    "repo": "https://github.com/silviu20092/mod-autosort",
@@ -10185,6 +14384,53 @@
    "pushed": "2026-03-23"
   },
   {
+   "repo": "https://github.com/sinasystem/mod-warband-camp",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "AGPL-3.0",
+   "description": "Account-wide player housing and camping module for AzerothCore (WotLK 3.3.5a) with dynamic phasing, 50+ props, mailbox, training dummies and rested XP.",
+   "archived": false,
+   "pushed": "2026-12-09"
+  },
+  {
+   "repo": "https://github.com/Sinus-Iridum/AddonBrowserCenter-WotLK",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Browse, enable and disable add-ons, inspect their dependencies, and manage add-on sets in game.",
+   "archived": false,
+   "pushed": "2026-11-11"
+  },
+  {
+   "repo": "https://github.com/SirDank/LawnLauncher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 2,
+   "licence": "GPL-3.0",
+   "description": "Portable, Windows-native mod manager, offline AI bot launcher, and private-server launch hub for Plants vs. Zombies: Garden Warfare 1",
+   "topics": [
+    "cypress",
+    "garden-gate",
+    "garden-warfare-1",
+    "lawn-launcher",
+    "plants-vs-zombies",
+    "plants-vs-zombies-garden-warfare",
+    "pvz",
+    "pvz-custom"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
    "repo": "https://github.com/SirFerMoX/WoW-Server-Launcher",
    "via": [
     "scout:github:wide"
@@ -10197,6 +14443,25 @@
    "description": "Launcher for WoW servers (AzerothCore-TrinityCore-CMaNGOS)",
    "archived": false,
    "pushed": "2026-05-29"
+  },
+  {
+   "repo": "https://github.com/Sirillion/SettingsPlus",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "WoW Forever addon: graphics, camera and sound settings past the in-game menus, step by step, with explanations. 10 languages.",
+   "topics": [
+    "graphics-settings",
+    "lua",
+    "warcraft",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-08"
   },
   {
    "repo": "https://github.com/Skrylas/idTip-WotLK",
@@ -10221,6 +14486,17 @@
    "pushed": "2026-07-20"
   },
   {
+   "repo": "https://github.com/slipciok85/wowforever-launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "MIT",
+   "archived": false,
+   "pushed": "2026-11-29"
+  },
+  {
    "repo": "https://github.com/slipo335/dbcraft",
    "via": [
     "scout:github:wide"
@@ -10239,6 +14515,34 @@
    ],
    "archived": false,
    "pushed": "2026-03-09"
+  },
+  {
+   "repo": "https://github.com/slugslime14/mod-talent-manager",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "AGPL-3.0",
+   "description": "AzerothCore module: saved talent specs per character with glyphs and action bars, with a 3.3.5 client addon",
+   "archived": false,
+   "pushed": "2026-11-13"
+  },
+  {
+   "repo": "https://github.com/Slyer25/VanillaSmartLoot",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "1.12"
+   ],
+   "stars": 0,
+   "licence": "GPL-3.0",
+   "description": "Smart loot and inventory management addon for WoW Vanilla 1.12.1, featuring vendor stack valuation, cloth-to-bandage optimization, automatic inventory cleanup and configurable item protections.",
+   "archived": false,
+   "pushed": "2026-12-08"
   },
   {
    "repo": "https://github.com/SmokeRover/DWrath-ELUNA-3.3.5a",
@@ -10264,6 +14568,31 @@
    "description": "C# Launcher for endusers and staff of a wow private server.",
    "archived": false,
    "pushed": "2019-09-27"
+  },
+  {
+   "repo": "https://github.com/SODANK/GM-Rolebots",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "AGPL-3.0",
+   "description": "A playerbot module to be used with Gurimoon to simulate player activity",
+   "archived": false,
+   "pushed": "2026-12-08"
+  },
+  {
+   "repo": "https://github.com/softkant/DungeonBots",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Visual & tactical party bot manager for WoW 3.3.5a (mod-playerbots) — teams, gear, talents, bags, quests, NPC dialog & HUD (EN/ES).",
+   "archived": false,
+   "pushed": "2026-11-20"
   },
   {
    "repo": "https://github.com/sogladev/voicechat-proximity",
@@ -10314,6 +14643,20 @@
    "pushed": "2024-05-05"
   },
   {
+   "repo": "https://github.com/SoloShellServer/wow-vanilla-remastered",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "1.12"
+   ],
+   "stars": 0,
+   "licence": "GPL-3.0",
+   "description": "WoW Vanilla Remastered (cmproxy.dll), the graphics mod of the SoloShell launcher: a Direct3D 9 proxy for the 1.12.1 client that draws water, haze, fog, sky, clouds, far land, sun shadows, volumetric light, lamps, sun rays and grass in the wind. Settings as an in-game addon (/wvr). Contains parts of Comfy Atmosphere by aloofbit, hence GPL-3.0.",
+   "archived": false,
+   "pushed": "2026-11-26"
+  },
+  {
    "repo": "https://github.com/Speiser/ClassicEmu",
    "via": [
     "github-topic-page:tbc",
@@ -10349,6 +14692,23 @@
    ],
    "stars": 3,
    "description": "TORTOISE-WOW project is an open-source educational restoration designed for non-profit private servers. Target Version: Turtle-WoW 1.18.1 build 7272."
+  },
+  {
+   "repo": "https://github.com/Stanzilla/AdvancedInterfaceOptions",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 59,
+   "description": "WoW Addon that restores access to removed interface options in Legion",
+   "topics": [
+    "world-of-warcraft",
+    "world-of-warcraft-addon",
+    "wow",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-08"
   },
   {
    "repo": "https://github.com/Steelbash/RestBar",
@@ -10425,6 +14785,19 @@
    "pushed": "2026-08-25"
   },
   {
+   "repo": "https://github.com/StevenG916/azerothcore-playerbots-amp-template",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "AMP (CubeCoders) template for a WoW 3.3.5a AzerothCore server with Playerbots: builds from source, runs database, login and world server in one instance",
+   "archived": false,
+   "pushed": "2026-12-04"
+  },
+  {
    "repo": "https://github.com/Stormhand-dev/Vanguard---WotLK-AutoLogin",
    "via": [
     "scout:github:wide"
@@ -10476,6 +14849,23 @@
    "description": "MageExpress - [Arcane Airlines] 3.3.5a",
    "archived": false,
    "pushed": "2026-10-17"
+  },
+  {
+   "repo": "https://github.com/STRHercules/WoWBodySliders",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 3,
+   "licence": "MIT",
+   "description": "Plug and play body slider addon that communicates to other players using chat protocol",
+   "topics": [
+    "335a",
+    "wotlk",
+    "wow"
+   ],
+   "archived": false,
+   "pushed": "2026-11-14"
   },
   {
    "repo": "https://github.com/STRHercules/WoWLauncher",
@@ -10573,6 +14963,31 @@
    "pushed": "2021-02-16"
   },
   {
+   "repo": "https://github.com/SyedNekoChan/wow-ra-server",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "AGPL-3.0",
+   "description": "WotLK 3.3.5a private server on AzerothCore with a custom RetroAchievements module",
+   "archived": false,
+   "pushed": "2026-11-27"
+  },
+  {
+   "repo": "https://github.com/syntex248/syntex-wow-addons",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Syntex WoW Forever Addon Launcher (AzerothTour & EchoBoard) mit Auto-Update & Self-Update",
+   "archived": false,
+   "pushed": "2026-11-28"
+  },
+  {
    "repo": "https://github.com/talamortis/GuildHouse",
    "via": [
     "scout:github:wide"
@@ -10654,6 +15069,29 @@
    "pushed": "2026-05-12"
   },
   {
+   "repo": "https://github.com/TancrediZini/Grafite-Keldurn",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "1.12"
+   ],
+   "stars": 0,
+   "licence": "GPL-2.0",
+   "description": "Mappa e minimappa in stile Carbonite per WoW 1.12.1 sul server Keldurn - Carbonite-style map and minimap",
+   "topics": [
+    "addon",
+    "keldurn",
+    "lua",
+    "vanilla-wow",
+    "world-of-warcraft",
+    "wow",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-05"
+  },
+  {
    "repo": "https://github.com/tbcstar/mod-high-risk-system",
    "via": [
     "scout:github:wide"
@@ -10706,6 +15144,37 @@
    "pushed": "2018-12-04"
   },
   {
+   "repo": "https://github.com/teathirtyfour/gi-private-server",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "GPL-3.0",
+   "description": "Unofficial Genshin Windows and Linux launcher and deployment tools for community-run 7.2 private servers.",
+   "archived": false,
+   "pushed": "2026-11-15"
+  },
+  {
+   "repo": "https://github.com/tehwave/wow-obvious-fishing",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "WoW Forever addon that makes fishing easier to follow by turning up the bite splash, marking your own bobber, and showing a fishing cast bar.",
+   "topics": [
+    "fishing",
+    "lua",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-11-14"
+  },
+  {
    "repo": "https://github.com/telemaus/azerothcore-launcher",
    "via": [
     "scout:github:wide"
@@ -10729,6 +15198,778 @@
    ],
    "stars": 9,
    "description": "TurtleRP, an addon for vanilla WoW RPers."
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-account-wide",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Account-wide reputation, collections, locked trainers and shared game settings, key bindings and macros.",
+   "topics": [
+    "account-wide",
+    "azerothcore",
+    "azerothcore-module",
+    "keybindings",
+    "leveling",
+    "reputation",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-aoe-loot",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Open one corpse and you also loot the others around it",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "loot",
+    "quality-of-life",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-11-26"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-auto-learn",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Learn new class spells without walking back to a trainer, if a player wants to.",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "classes",
+    "spells",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-challenges",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Optional ways to level a character.",
+   "topics": [
+    "account-wide",
+    "azerothcore",
+    "azerothcore-module",
+    "hardcore",
+    "leveling",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-11-26"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-class-tweaks",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Class changes that need no client data",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "classes",
+    "spells",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-11-20"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-classes",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Class changes",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "classes",
+    "spells",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-courier",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Your bank and mailbox anywhere.",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "quality-of-life",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-11-26"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-creatures",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Spawned creatures are scaled by the largest multiplier that fits them, times their own size, capped at 1.5×",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "temucraft",
+    "world-data",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-11-26"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-day-cycle",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "A faster day and night",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "temucraft",
+    "world-data",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-11-21"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-dungeon-tokens",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Two dungeon currencies, only for gear and looks.",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "items",
+    "professions",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-11-26"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-first-mount",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Your first mount, as a quest.",
+   "topics": [
+    "account-wide",
+    "azerothcore",
+    "azerothcore-module",
+    "leveling",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-12-01"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-followers",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Followers for Temucraft (AzerothCore, WotLK 3.3.5a), in one module",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "companions",
+    "dungeons",
+    "garrison",
+    "raids",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-gear",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Gear for Temucraft",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "item-upgrade",
+    "items",
+    "professions",
+    "reforging",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-11-26"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-halls-of-origination",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "description": "Halls of Origination (dungeon)",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "boss-scripts",
+    "cataclysm",
+    "dungeons",
+    "raids",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-11-19"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-journal",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "A dungeon journal for 3.3.5",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "dungeon-journal",
+    "temucraft",
+    "world-data",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-11-21"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-library",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "40 lost books lie around the old world.",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "quality-of-life",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-11-26"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-lost-city",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "description": "Lost City of the Tol'vir (dungeon)",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "boss-scripts",
+    "cataclysm",
+    "dungeons",
+    "raids",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-11-19"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-lostlands",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "description": "The Lost Lands",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "temucraft",
+    "world-data",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-12-01"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-merchants",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Two supply factions, the Azeroth Commerce Authority (Three Corners, Redridge) and Durotar Supply and Logistics (outside the Crossroads).",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "items",
+    "professions",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-12-01"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-mogushan-vaults",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "description": "Boss and trash scripts for Mogu'shan Vaults (Mists of Pandaria raid)",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "boss-scripts",
+    "dungeons",
+    "mists-of-pandaria",
+    "raids",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-11-19"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-new-spells",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "New spells that need new spell data (rows in spelldbc for the server and in the client's Spell.dbc).",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "classes",
+    "spells",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-11-19"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-professions",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Professions for Temucraft",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "crafting",
+    "items",
+    "professions",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-12-01"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-ranged-autoattack",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "AGPL-3.0",
+   "description": "The hunter's right-click Auto Shot for every class and every ranged weapon.",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "classes",
+    "combat",
+    "cpp",
+    "quality-of-life",
+    "ranged",
+    "spells",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-11-20"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-revives",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Everyone can bring a friend back, and combat revives in instances share the group's battle resurrection charges (like Mythic+).",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "classes",
+    "spells",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-12-02"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-rogue-disguise",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Rogues can disguise themselves as other humanoids, walk among them and trade with them, until they give themselves away.",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "classes",
+    "spells",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-rotation",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "An AzerothCore module for the Temucraft server. It sends the [Hekili (Temucraft)](https://github.com/Temucraft/Hekili-Temucraft)",
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-scenarios",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Mists of Pandaria scenarios as short scripted instances for 1-3 players, all in C++.",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "dungeons",
+    "mists-of-pandaria",
+    "raids",
+    "scenarios",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-11-21"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-set-bonuses",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Item sets with character",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "items",
+    "professions",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-11-23"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-spellbook",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Server half of the Temucraft spellbook tabs",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "temucraft",
+    "world-data",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-11-19"
+  },
+  {
+   "repo": "https://github.com/Temucraft/mod-temucraft-threat",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "Threat for players and pets, in one module (AzerothCore, WotLK 3.3.5a).",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "classes",
+    "pets",
+    "spells",
+    "temucraft",
+    "threat",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/Temucraft/temucraft-launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "A launcher for a WoW 3.3.5a server: game files, patches, addons, mods, settings and news, with a login and a privacy notice.",
+   "topics": [
+    "avalonia",
+    "csharp",
+    "dotnet",
+    "game-launcher",
+    "launcher",
+    "private-server",
+    "temucraft",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://github.com/Temucraft/temucraft.github.io",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "The Temucraft website: what Temucraft is, how to play, and the addon list.",
+   "topics": [
+    "github-pages",
+    "temucraft",
+    "website",
+    "world-of-warcraft",
+    "wotlk"
+   ],
+   "archived": false,
+   "pushed": "2026-11-26"
   },
   {
    "repo": "https://github.com/tench-rt/tentacli",
@@ -10785,6 +16026,31 @@
    "description": "Simple and light Swing timer addon for TBC",
    "archived": false,
    "pushed": "2017-07-15"
+  },
+  {
+   "repo": "https://github.com/thanhhai2402/jainacore-playerbots-mod",
+   "via": [
+    "scout:github:new",
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 165,
+   "licence": "MIT",
+   "description": "JainaCore Playerbots Mod: Command Playerbots Across Your Realm",
+   "topics": [
+    "buffs",
+    "character-creation",
+    "cplusplus",
+    "jainacore",
+    "module",
+    "multibot",
+    "project-jaina",
+    "raid-manager",
+    "tactical-ai",
+    "warlock"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
   },
   {
    "repo": "https://github.com/thanhtong89/mod-abyssal-storage",
@@ -10890,6 +16156,58 @@
    "pushed": "2022-10-04"
   },
   {
+   "repo": "https://github.com/thekojac304/uo-offline-shard",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "UO Offline (Klein187) fork on ModernUO with the PlayerBot spawner-release fix, [BotSpawnerStats] diagnostics and regression tests. Prebuilt Windows server package in Releases. Not affiliated with upstream.",
+   "topics": [
+    "csharp",
+    "dotnet",
+    "game-server",
+    "modernuo",
+    "playerbots",
+    "ultima-online",
+    "uo-offline"
+   ],
+   "archived": false,
+   "pushed": "2026-11-11"
+  },
+  {
+   "repo": "https://github.com/TheMouseNest/Collectionator",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 15,
+   "licence": "MIT",
+   "description": "World of Warcraft addon for the Auction House that adds a new Collecting tab to browse uncollected transmogs, pets, toys, mounts and recipes on all your alts.",
+   "topics": [
+    "wow",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-07"
+  },
+  {
+   "repo": "https://github.com/TheMouseNest/Journalator",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 18,
+   "licence": "MIT",
+   "description": "World of Warcraft addon. Keep track of your gold making on the AH, crafting orders and with vendors",
+   "topics": [
+    "wow",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-07"
+  },
+  {
    "repo": "https://github.com/theo-angrathar/simc-rawr",
    "via": [
     "scout:github:wide"
@@ -10900,6 +16218,17 @@
    "description": "Python scripts to make SimulationCraft usable for WoW WotLK Servers",
    "archived": false,
    "pushed": "2018-02-23"
+  },
+  {
+   "repo": "https://github.com/TheReal3rd/OverField_Launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Vibecoded launcher for linux to play private servers.",
+   "archived": false,
+   "pushed": "2026-12-01"
   },
   {
    "repo": "https://github.com/TheSCREWEDSoftware/AzerothCore-Additions",
@@ -10917,6 +16246,54 @@
    ],
    "archived": false,
    "pushed": "2026-10-16"
+  },
+  {
+   "repo": "https://github.com/TheSCREWEDSoftware/mod-combo-points",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "combo-points",
+    "druid",
+    "rogue",
+    "world-of-warcraft",
+    "wotlk",
+    "wow",
+    "wow-335"
+   ],
+   "archived": false,
+   "pushed": "2026-11-13"
+  },
+  {
+   "repo": "https://github.com/thewoolfi/ForeverTrading",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 6,
+   "licence": "Apache-2.0",
+   "description": "Exchange-style trading terminal for the WoW Forever auction house: price and profit charts, order books, craft profitability and buy/sell signals.",
+   "topics": [
+    "auction-house",
+    "auctionator",
+    "crafting",
+    "curseforge",
+    "lua",
+    "mastercraft",
+    "trading",
+    "warcraft",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
   },
   {
    "repo": "https://github.com/ThiagoSBarreto/mod-travelers-recall",
@@ -11012,6 +16389,90 @@
    "pushed": "2026-06-19"
   },
   {
+   "repo": "https://github.com/Tntdruid/AzerothQuest",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "Quest guide addon for WoW 3.3.5a and AzerothCore (under development)",
+   "topics": [
+    "azerothcore",
+    "quest-guide",
+    "world-of-warcraft",
+    "wotlk",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-05"
+  },
+  {
+   "repo": "https://github.com/Tntdruid/mod-azerothquest-pack",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "licence": "AGPL-3.0",
+   "description": "100 scaling quests for AzerothCore (WotLK 3.3.5a) in the zones where the levelling route runs thin. SQL module.",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "azerothcore-sql",
+    "quests",
+    "world-of-warcraft",
+    "wotlk"
+   ],
+   "archived": false,
+   "pushed": "2026-12-04"
+  },
+  {
+   "repo": "https://github.com/Tntdruid/mod-coordinates",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "licence": "GPL-2.0",
+   "description": "AzerothCore module: player and boss coordinates inside dungeons and raids for addons such as AzerothQuest",
+   "topics": [
+    "addon",
+    "azerothcore",
+    "azerothcore-module",
+    "wotlk"
+   ],
+   "archived": false,
+   "pushed": "2026-12-05"
+  },
+  {
+   "repo": "https://github.com/Tntdruid/mod-pocket-vendor",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "AzerothCore module that sells junk on loot, with an addon for personal sell and keep lists",
+   "topics": [
+    "azerothcore",
+    "azerothcore-module",
+    "mod-playerbots",
+    "wotlk",
+    "wow"
+   ],
+   "archived": false,
+   "pushed": "2026-11-28"
+  },
+  {
    "repo": "https://github.com/tomglenn/mod-bot-minds",
    "via": [
     "scout:github:wide"
@@ -11024,6 +16485,27 @@
    "description": "LLM-powered conversational mod for AzerothCore-PlayerBots.",
    "archived": false,
    "pushed": "2026-08-30"
+  },
+  {
+   "repo": "https://github.com/tomlrd/claude-in-wow",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 2,
+   "description": "Ask Claude about your World of Warcraft game, from the game. Unofficial.",
+   "topics": [
+    "claude",
+    "claude-code",
+    "claude-code-plugin",
+    "mcp",
+    "mcp-server",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-05"
   },
   {
    "repo": "https://github.com/tonymmm1/vmangos-docker",
@@ -11080,6 +16562,32 @@
    ],
    "archived": false,
    "pushed": "2026-10-24"
+  },
+  {
+   "repo": "https://github.com/Toracles/Curator-OctoWoW",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "1.12"
+   ],
+   "stars": 1,
+   "licence": "GPL-3.0",
+   "description": "Card Collection Addon from the original Curator for the OctoWoW Client 1.12.1/1.18.1",
+   "topics": [
+    "bilingual",
+    "card-collection",
+    "gplv3-tools",
+    "lua",
+    "octowow",
+    "softspoken",
+    "vanilla-wow",
+    "voiceover",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-11-29"
   },
   {
    "repo": "https://github.com/Tralenor/mod-fly-in-old-world",
@@ -11355,6 +16863,17 @@
    "pushed": "2026-08-04"
   },
   {
+   "repo": "https://github.com/trustybread/stoneform",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Native WoW: Forever launcher for Apple Silicon Macs: sign in once, then it installs, updates and starts the game. No Battle.net app, no Rosetta.",
+   "archived": false,
+   "pushed": "2026-11-25"
+  },
+  {
    "repo": "https://github.com/tsaah/vmangos-docker",
    "via": [
     "scout:github:wide"
@@ -11369,6 +16888,18 @@
    "pushed": "2021-05-18"
   },
   {
+   "repo": "https://github.com/tsvigunsergeyd-cpu/mod-playerbots-raidbrowser",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "GPL-2.0",
+   "description": "Raid browser bots for mod-playerbots, see RAIDBROWSER.md",
+   "archived": false,
+   "pushed": "2026-11-12"
+  },
+  {
    "repo": "https://github.com/tswow/tswow",
    "via": [
     "web:github topic pages 2026-10-30"
@@ -11377,6 +16908,48 @@
     "3.3.5a"
    ],
    "stars": 125
+  },
+  {
+   "repo": "https://github.com/ttik3r/ForeverAuctionatorLedger",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "Auctionator plugin that records your auction house activity, and turns it into possible next steps!",
+   "topics": [
+    "addon",
+    "auction-house",
+    "auctionator",
+    "gold-making",
+    "lua",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
+   "repo": "https://github.com/Twintop/TwintopInsanityBar",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 19,
+   "licence": "MIT",
+   "description": "Twintop's Resource Bar (formerly Twintop's Insanity Bar), a multi-class resource addon for World of Warcraft",
+   "topics": [
+    "addon",
+    "lua",
+    "warcraft-addon",
+    "world-of-warcraft",
+    "world-of-warcraft-addon",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-05"
   },
   {
    "repo": "https://github.com/Twixality/NPCBotInventory",
@@ -11392,6 +16965,85 @@
    "pushed": "2024-01-20"
   },
   {
+   "repo": "https://github.com/txpeaceofficer09/SteakAutoTracking-3.3.5",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "AddOn for hunters that use the Improved Tracking talent to automatically change their tracking when they target a trackable mob.",
+   "archived": false,
+   "pushed": "2026-11-19"
+  },
+  {
+   "repo": "https://github.com/ubermidas/evejs-corporation-logos",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "EveJS add-on: PNG logos for player and bot corporations, in game and on the Playerbots dashboard",
+   "archived": false,
+   "pushed": "2026-11-26"
+  },
+  {
+   "repo": "https://github.com/ubermidas/evejs-territory-map",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Empire dashboard for EveJS Playerbots: 3D map of New Eden, territory, intel and bot orders",
+   "archived": false,
+   "pushed": "2026-11-30"
+  },
+  {
+   "repo": "https://github.com/UltimateScrumMaster/Rota-Suite",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Addon rotacion WoW Wotlk Frostmourne Rebuffed (Whitemane)",
+   "archived": false,
+   "pushed": "2026-12-08"
+  },
+  {
+   "repo": "https://github.com/unbornchikken/mod-world-of-exile",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "AGPL-3.0",
+   "description": "World of Exile - ARPG-style open world swarm module for Azeroth Core",
+   "topics": [
+    "azerothcore-module"
+   ],
+   "archived": false,
+   "pushed": "2026-12-05"
+  },
+  {
+   "repo": "https://github.com/UndeadRogue/mod-feats",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "description": "Addresses issue of forced talent picks by separating out dps/healing/tanking talents from utilities into a second MoP-like Feats tree",
+   "topics": [
+    "azerothcore-module"
+   ],
+   "archived": false,
+   "pushed": "2026-12-06"
+  },
+  {
    "repo": "https://github.com/UndercityAddons-TBC/Bagnon",
    "via": [
     "scout:github:wide"
@@ -11401,6 +17053,20 @@
    "description": "Bagnon Addon for World of Warcraft TBC (The Burning Crusade)",
    "archived": false,
    "pushed": "2018-04-11"
+  },
+  {
+   "repo": "https://github.com/UnePomme/Shaggy-AIO-3.3.5a-wotlk",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "licence": "GPL-3.0",
+   "description": "Contains most all the addons from my ChromieRepo, along with some newly developed ones. Everything has been updated to work with 3.3.5a wotlk. It's recommended to use the 64x wow client. All credits to the original developers have been made easily available within the addon menu.",
+   "archived": false,
+   "pushed": "2026-12-09"
   },
   {
    "repo": "https://github.com/Upload-Academy/azerothcore-daisy",
@@ -11445,7 +17111,7 @@
     "azerothcore-tools"
    ],
    "archived": false,
-   "pushed": "2026-11-01"
+   "pushed": "2026-12-06"
   },
   {
    "repo": "https://github.com/vanillastatus/VanillaStatusApp",
@@ -11484,6 +17150,27 @@
    "pushed": "2018-01-01"
   },
   {
+   "repo": "https://github.com/VelaElDios/claude-x-wow",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 2,
+   "licence": "MIT",
+   "description": "Claude Code dentro de World of Warcraft: terminal en directo, permisos con botones y tus sesiones de la terminal en el juego",
+   "topics": [
+    "ai",
+    "claude-code",
+    "lua",
+    "mcp",
+    "nodejs",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-11-20"
+  },
+  {
    "repo": "https://github.com/Veraciel/azerothcore_mod_1v1arena",
    "via": [
     "scout:github:wide"
@@ -11520,6 +17207,26 @@
    "stars": 3,
    "archived": false,
    "pushed": "2022-01-04"
+  },
+  {
+   "repo": "https://github.com/VgerMods/Pawn",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 35,
+   "description": "Pawn: find upgrades, do more damage, win. (Download releases and ask questions at CurseForge.)",
+   "topics": [
+    "addon",
+    "lua",
+    "world-of-warcraft",
+    "world-of-warcraft-classic",
+    "wow",
+    "wow-addon",
+    "wow-classic"
+   ],
+   "archived": false,
+   "pushed": "2026-12-04"
   },
   {
    "repo": "https://github.com/vhiperdev/mod-spellregulator",
@@ -11650,6 +17357,39 @@
    "pushed": "2019-06-05"
   },
   {
+   "repo": "https://github.com/Vossaxelab13560/resocket-wow-lk",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 30,
+   "description": "Local home WoW WotLK 3.3.5a server based on AzerothCore Playerbot, packaged with Docker Compose. Includes playerbots, auction bot, transmogrification, and pinned gameplay modules for a reproducible private realm.",
+   "topics": [
+    "ai-npc",
+    "altbots",
+    "food-and-drink",
+    "gm-tools",
+    "pvp",
+    "transmogrification",
+    "vendors",
+    "wotlk-335a"
+   ],
+   "archived": false,
+   "pushed": "2026-11-23"
+  },
+  {
+   "repo": "https://github.com/Vova11325/WoW-2D-Android",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "archived": false,
+   "pushed": "2026-12-07"
+  },
+  {
    "repo": "https://github.com/walkline/ToCloud9",
    "via": [
     "github-topic-page:trinitycore"
@@ -11759,6 +17499,40 @@
    "pushed": "2025-09-26"
   },
   {
+   "repo": "https://github.com/Wetxius/ShestakUI",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 26,
+   "description": "Repositories for ShestakUI",
+   "topics": [
+    "lua",
+    "world-of-warcraft",
+    "wow",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
+   "repo": "https://github.com/whipowill/wow-acore-mod-autocast",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "AGPL-3.0",
+   "description": "An AzerothCore module for automating player combat rotations, fishing, and looting.",
+   "topics": [
+    "wow-335a"
+   ],
+   "archived": false,
+   "pushed": "2026-11-30"
+  },
+  {
    "repo": "https://github.com/whipowill/wow-acore-mod-nerf-herder",
    "via": [
     "scout:github:wide"
@@ -11771,6 +17545,39 @@
    "description": "An AzerothCore module for nerfing creatures and players en masse for various purposes.",
    "archived": false,
    "pushed": "2026-04-05"
+  },
+  {
+   "repo": "https://github.com/whipowill/wow-acore-mod-wardrobe",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "AGPL-3.0",
+   "description": "An AzerothCore module for allowing players to appear as any race they wish.",
+   "topics": [
+    "wow-335a"
+   ],
+   "archived": false,
+   "pushed": "2026-11-30"
+  },
+  {
+   "repo": "https://github.com/whipowill/wow-addon-loremaster",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "An addon for World of Warcraft WOTLK v3.3.5a to add an ingame journal tracking all quests completed in the world, including dungeons and raids.",
+   "topics": [
+    "wow-335a"
+   ],
+   "archived": false,
+   "pushed": "2026-12-07"
   },
   {
    "repo": "https://github.com/whosa/cndb",
@@ -11796,6 +17603,27 @@
    ],
    "stars": 8,
    "description": "A sleek and customizable loot notification addon for Turtle WoW that displays fading notifications with real item icons."
+  },
+  {
+   "repo": "https://github.com/wimmetje15/felsoria-legion-linux",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "GPL-2.0",
+   "description": "Linux server port for FelsoriaPlayerbot (WoW Legion 7.3.5, build 26972): patch series, build/install scripts and pitfalls — validated on Debian 13",
+   "topics": [
+    "gpl-2-0",
+    "legion",
+    "legioncore",
+    "linux",
+    "playerbots",
+    "private-server",
+    "world-of-warcraft"
+   ],
+   "archived": false,
+   "pushed": "2026-12-01"
   },
   {
    "repo": "https://github.com/Winfidonarleyan/kargatum-system",
@@ -11866,6 +17694,31 @@
    "description": "Addon for WoW 1.12 (vanilla)",
    "archived": false,
    "pushed": "2018-02-19"
+  },
+  {
+   "repo": "https://github.com/womcraft/Farsight",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "Unlicense",
+   "description": "Play WoW Forever across several monitors: the 3D world on one screen, map, bags, chat, action bars and quests in zones on the others. Addon + Windows launcher.",
+   "archived": false,
+   "pushed": "2026-11-11"
+  },
+  {
+   "repo": "https://github.com/worldofd2/HealBot_HoT",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "3.3.5 HealBot addon for Hour of Twilight",
+   "archived": false,
+   "pushed": "2026-11-28"
   },
   {
    "repo": "https://github.com/Wotlk-3-3-5a-Addons/ProcGlowSpell",
@@ -11942,6 +17795,44 @@
    "description": "WOW Legends — GM addon: in-game admin tools (spawning, teleport, account/character & server controls) for WotLK 3.3.5a.",
    "archived": false,
    "pushed": "2026-11-03"
+  },
+  {
+   "repo": "https://github.com/wowlocal/waypoint-launcher",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 55,
+   "licence": "0BSD",
+   "description": "Native Battle.net alternative for Apple Silicon Macs: install, update and play Blizzard games (World of Warcraft, Hearthstone, Diablo, Overwatch) without the Battle.net app. Unofficial, open source.",
+   "topics": [
+    "appkit",
+    "apple-silicon",
+    "battle-net",
+    "battlenet",
+    "blizzard",
+    "diablo",
+    "game-launcher",
+    "hearthstone",
+    "mac-gaming",
+    "macos",
+    "overwatch",
+    "swift",
+    "world-of-warcraft",
+    "wow"
+   ],
+   "archived": false,
+   "pushed": "2026-12-07"
+  },
+  {
+   "repo": "https://github.com/wowpopgifs/WOW-POP-GIFs-Android-",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "archived": false,
+   "pushed": "2026-11-28"
   },
   {
    "repo": "https://github.com/wowserhq/client",
@@ -12037,6 +17928,27 @@
    "pushed": "2024-04-25"
   },
   {
+   "repo": "https://github.com/xenulive/wow-death-history",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "A World of Warcraft addon that remembers every death on every character you play: where it happened, what killed you, the hits that did it and how you came back to life.",
+   "topics": [
+    "combat",
+    "deaths",
+    "forever",
+    "lua",
+    "midnight",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
    "repo": "https://github.com/xfurry/eventAI_tool",
    "via": [
     "github-topic-page:cmangos"
@@ -12096,6 +18008,18 @@
    ],
    "archived": false,
    "pushed": "2026-05-22"
+  },
+  {
+   "repo": "https://github.com/xiaoyi7w7/TalesRunner-HK-2013-PrivateServer",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "licence": "MIT",
+   "description": "TalesRunner HK 2013 (1.5.9.1) client revive + private server - full reverse engineering notes, server & launcher source",
+   "archived": false,
+   "pushed": "2026-11-17"
   },
   {
    "repo": "https://github.com/XiconQoo/AVR-TBC",
@@ -12195,6 +18119,17 @@
    "description": "BigWigs is a World of Warcraft AddOn to predict certain AI behaviour to improve the players performance. This Modification is build for Patch 1.12.1 a"
   },
   {
+   "repo": "https://github.com/xpbeats00-sudo/superstar-racing",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Superstar Racing is back: a private server for 2020, EXP and 2025, the TSO game launcher, bots and the paddock. Open source, public domain.",
+   "archived": false,
+   "pushed": "2026-12-02"
+  },
+  {
    "repo": "https://github.com/xSparky911x/mod-gathering-experience",
    "via": [
     "scout:github:wide"
@@ -12207,6 +18142,23 @@
    "description": "A module for Azerothcore servers that gives players experience for mining, skinning, and herb picking",
    "archived": false,
    "pushed": "2026-01-24"
+  },
+  {
+   "repo": "https://github.com/Xuerian/XLoot",
+   "via": [
+    "scout:github:risers"
+   ],
+   "builds": [],
+   "stars": 17,
+   "description": "World of Warcraft addon enhancing loot related functionality",
+   "topics": [
+    "world-of-warcraft",
+    "world-of-warcraft-addon",
+    "worldofwarcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
   },
   {
    "repo": "https://github.com/Xurkon/FarmHud",
@@ -12316,6 +18268,17 @@
    "pushed": "2024-11-01"
   },
   {
+   "repo": "https://github.com/Yol17/ForeverHUD",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "WOTLK addon Repository FULL Claude",
+   "archived": false,
+   "pushed": "2026-12-11"
+  },
+  {
    "repo": "https://github.com/youp211/azerothcore-humanlike-playerbots",
    "via": [
     "scout:github:wide"
@@ -12381,6 +18344,27 @@
    ],
    "archived": false,
    "pushed": "2025-06-25"
+  },
+  {
+   "repo": "https://github.com/YTBelowlight/rpocket-wow-addon-unbot",
+   "via": [
+    "scout:github:new",
+    "scout:github:risers"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 42,
+   "description": "UnBot bot controller addon for WoW 3.3.5a (AzerothCore playerbots)",
+   "topics": [
+    "3-3-5a",
+    "azerothcore-tools",
+    "talent-tree",
+    "world-of-warcraft-addon",
+    "world-of-warcraft-mod"
+   ],
+   "archived": false,
+   "pushed": "2026-12-02"
   },
   {
    "repo": "https://github.com/Yuof/mod-rndbot-sync",
@@ -12466,6 +18450,19 @@
    ],
    "archived": false,
    "pushed": "2026-08-06"
+  },
+  {
+   "repo": "https://github.com/ZDAmai/AdiBags-Sirus",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "description": "AdiBags — Sirus Edition: адаптация инвентаря для WoW 3.3.5a+ (Sirus), обновления через Sirus Launcher.",
+   "archived": false,
+   "pushed": "2026-12-05"
   },
   {
    "repo": "https://github.com/zeb139/mod-mount-requirements",
@@ -12685,6 +18682,20 @@
    "pushed": "2025-10-22"
   },
   {
+   "repo": "https://github.com/Zill-Emu/classless-core",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 0,
+   "licence": "GPL-2.0",
+   "description": "Branch of azerothcore with the classless module",
+   "archived": false,
+   "pushed": "2026-12-06"
+  },
+  {
    "repo": "https://github.com/Zindokar/mod-hardcore",
    "via": [
     "scout:github:wide"
@@ -12701,6 +18712,39 @@
    ],
    "archived": false,
    "pushed": "2026-08-08"
+  },
+  {
+   "repo": "https://github.com/ziq-project/imorph-launcher",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Patcher for iMorph for WoW Forever",
+   "archived": false,
+   "pushed": "2026-12-09"
+  },
+  {
+   "repo": "https://github.com/Zirthx/GuildEconomy",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "Guild professions, crafting orders, cooldowns and guild bank stats for WoW Forever",
+   "topics": [
+    "crafting",
+    "economy",
+    "guild",
+    "lua",
+    "professions",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-09"
   },
   {
    "repo": "https://github.com/Zoidwaffle/azerothcore-ansible",
@@ -12722,6 +18766,58 @@
     "4.3.4"
    ],
    "stars": 1
+  },
+  {
+   "repo": "https://github.com/zxxdev/DispelGlow",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "licence": "MIT",
+   "description": "World of Warcraft 3.3.5a (Wrath of the Lich King) addon: enemy Magic buffs glow on your target and focus frames when your character can purge or dispel them.",
+   "topics": [
+    "addon",
+    "arena",
+    "dispel",
+    "lua",
+    "purge",
+    "pvp",
+    "world-of-warcraft",
+    "wotlk",
+    "wow-3-3-5a",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-09"
+  },
+  {
+   "repo": "https://github.com/zxxdev/RetailArenaCountdown",
+   "via": [
+    "scout:github:new"
+   ],
+   "builds": [
+    "3.3.5a"
+   ],
+   "stars": 1,
+   "licence": "GPL-2.0",
+   "description": "World of Warcraft 3.3.5a (Wrath of the Lich King) addon: the modern arena countdown, with big numbers, sounds and your faction's crest when the gates open. Works without Gladdy.",
+   "topics": [
+    "addon",
+    "arena",
+    "countdown",
+    "gladdy",
+    "lua",
+    "pvp",
+    "world-of-warcraft",
+    "wotlk",
+    "wow-3-3-5a",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-09"
   },
   {
    "repo": "https://github.com/zyggy123/Cursed-Relic",
@@ -12846,6 +18942,150 @@
     "3.3.5a"
    ],
    "stars": 15
+  },
+  {
+   "repo": "https://gitlab.com/Anahkas/AutoTrackingForever",
+   "via": [
+    "scout:gitlab:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "WoW Forever addon that restores your active minimap tracking spells after resurrection.",
+   "topics": [
+    "lua",
+    "minimap",
+    "resurrection",
+    "tracking",
+    "wow",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-11-26"
+  },
+  {
+   "repo": "https://gitlab.com/Anahkas/QuestItemJournalForever",
+   "via": [
+    "scout:gitlab:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "World of Warcraft: Forever addon that shows required items and collection progress in the native Quest Log.",
+   "topics": [
+    "Quests",
+    "quest-items",
+    "quest-log",
+    "questiedb",
+    "world-of-warcraft",
+    "wow-addon",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-11-27"
+  },
+  {
+   "repo": "https://gitlab.com/ArnaudRn0/ressac-addon",
+   "via": [
+    "scout:gitlab:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Addon pour World of Warcraft: Forever. Ressac relève les prix de l'hôtel des ventes, en garde l'historique et te dit en une phrase quoi acheter, quoi vendre et quand.",
+   "topics": [
+    "auction-house",
+    "lua",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-06"
+  },
+  {
+   "repo": "https://gitlab.com/BrainB0ne/coinpouch",
+   "via": [
+    "scout:gitlab:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "Lightweight gold, silver, copper, and bag-space tracker for World of Warcraft.",
+   "topics": [
+    "addon",
+    "lua",
+    "world-of-warcraft"
+   ],
+   "archived": false,
+   "pushed": "2026-12-03"
+  },
+  {
+   "repo": "https://gitlab.com/docbiddle/RestedWatch",
+   "via": [
+    "scout:gitlab:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "WoW Forever addon: tracks rested XP on all your characters, including each one's Well Rested Legacy rank. Titan Panel plugin, fill alerts, play-next suggestions.",
+   "topics": [
+    "leveling",
+    "titan-panel",
+    "wow",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-02"
+  },
+  {
+   "repo": "https://gitlab.com/docbiddle/TrimTracker",
+   "via": [
+    "scout:gitlab:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "WoW Forever addon: tidies the quest tracker with collapsible zone headers, smaller text and spacing, a movable quest timer, and room kept above Details! windows.",
+   "topics": [
+    "Quests",
+    "tooltips",
+    "wow",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-12-02"
+  },
+  {
+   "repo": "https://gitlab.com/mhhenjes/lootledger",
+   "via": [
+    "scout:gitlab:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "World of Warcraft Forever addon that values everything you loot (vendor, auction house, disenchant): a session ledger with gold per hour, History, Zones, Mobs with drop chances and a daily farm pick.",
+   "topics": [
+    "lua",
+    "world-of-warcraft",
+    "wow-addon"
+   ],
+   "archived": false,
+   "pushed": "2026-11-25"
+  },
+  {
+   "repo": "https://gitlab.com/torsten-projects/wow-3d-map",
+   "via": [
+    "scout:gitlab:new"
+   ],
+   "builds": [],
+   "stars": 0,
+   "description": "3D companion map for WoW: Forever: every floor of caves and buildings, your exact height, quests from Questie, and walking routes shown in 3D and in game.",
+   "topics": [
+    "3D",
+    "electron",
+    "map",
+    "navigation",
+    "questie",
+    "threejs",
+    "world-of-warcraft",
+    "wow-forever"
+   ],
+   "archived": false,
+   "pushed": "2026-12-08"
   }
  ]
 }

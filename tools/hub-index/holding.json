@@ -5968,7 +5968,7 @@
    "builds": [
     "1.12"
    ],
-   "category": "tools"
+   "category": "realm-scripts"
   },
   {
    "repo": "https://github.com/Yafrovon/SuperUI-Core",

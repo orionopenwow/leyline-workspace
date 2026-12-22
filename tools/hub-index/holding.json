@@ -3050,6 +3050,10 @@
    "reason": "ships game-format files: clientside/Interface/Buttons/128redbutton.blp, clientside/Interface/Buttons/128redbutton9sliced.blp, clientside/Interface/Buttons/redbutton2x.blp"
   },
   {
+   "repo": "https://github.com/gswxy/mod-playerbots-AzerothCore",
+   "reason": "the repo is gone"
+  },
+  {
    "repo": "https://github.com/haha2345/SoloCollectionsPlatform",
    "reason": "ships game-format files: SoloClientSuite/Interface/AddOns/!!!ClassicAPI/Texture/BUTTONS/UI-Panel-Button-YellowHighlight.blp, SoloClientSuite/Interface/AddOns/!!!ClassicAPI/Texture/ContainerFrame/Bags.blp, SoloClientSuite/Interface/AddOns/!!!ClassicAPI/Texture/FrameGeneral/!UI-Frame.blp"
   },
@@ -4621,14 +4625,6 @@
   {
    "repo": "https://github.com/Gozzim/mod-starting-pet",
    "name": "Starting Pet",
-   "builds": [
-    "3.3.5a"
-   ],
-   "category": "realm-scripts"
-  },
-  {
-   "repo": "https://github.com/gswxy/mod-playerbots-AzerothCore",
-   "name": "Playerbots AzerothCore",
    "builds": [
     "3.3.5a"
    ],

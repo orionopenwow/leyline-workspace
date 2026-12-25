@@ -663,8 +663,8 @@
    ],
    "summary": "The open 3.3.5a server core most realm modules here are written for: world, auth and database, with a module system.",
    "description": "",
-   "stars": 9260,
-   "updated": "2026-12-24",
+   "stars": 9264,
+   "updated": "2026-12-25",
    "archived": false,
    "source": "seed",
    "score": 51.7,
@@ -1110,11 +1110,11 @@
    ],
    "summary": "A ready-made realm setup for 1.12.1.",
    "description": "A Docker setup for Tortoise with prebuilt images for multiple variants",
-   "stars": 26,
+   "stars": 27,
    "updated": "2026-12-11",
    "archived": false,
    "source": "discovered",
-   "score": 21.3
+   "score": 21.5
   },
   {
    "id": "link:b6066bad6b5f",
@@ -1131,8 +1131,8 @@
    ],
    "summary": "Long-running open server core; its 3.3.5 branch runs Wrath realms and is the base AzerothCore grew from.",
    "description": "",
-   "stars": 10958,
-   "updated": "2026-12-24",
+   "stars": 10959,
+   "updated": "2026-12-25",
    "archived": false,
    "source": "seed",
    "score": 52.4,
@@ -1207,7 +1207,7 @@
    "summary": "An open server core for 1.12.1 realms, aiming at the content of each patch of that era.",
    "description": "",
    "stars": 986,
-   "updated": "2026-12-24",
+   "updated": "2026-12-25",
    "archived": false,
    "source": "seed",
    "score": 41.9
@@ -2341,10 +2341,15 @@
    "summary": "Lua scripts for 1.12.1 realms.",
    "description": "A Vanilla game server aimed at providing the best developer experience",
    "stars": 16,
-   "updated": "2026-12-14",
+   "updated": "2026-12-25",
    "archived": false,
    "source": "discovered",
-   "score": 19.3
+   "score": 19.3,
+   "release": {
+    "tag": "v0.1.0",
+    "date": "2026-12-25",
+    "url": "https://github.com/LyraCoreProject/LyraCore/releases/tag/v0.1.0"
+   }
   },
   {
    "id": "link:2132bc41085b",

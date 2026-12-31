@@ -2172,14 +2172,6 @@
    "reason": "no open licence file"
   },
   {
-   "repo": "https://github.com/sirus-addons/MoveAnything",
-   "name": "MoveAnything",
-   "builds": [
-    "3.3.5a"
-   ],
-   "reason": "no open licence file"
-  },
-  {
    "repo": "https://github.com/Skrylas/idTip-WotLK",
    "name": "idTip-WotLK",
    "builds": [
@@ -2742,6 +2734,10 @@
   {
    "repo": "https://github.com/Old-Man-Warcraft/mod-gold-rush",
    "reason": "the author's name carries a brand word (credit can't be shown cleanly)"
+  },
+  {
+   "repo": "https://github.com/sirus-addons/MoveAnything",
+   "reason": "listed for 3.3.5a but its TOC says 5.4.8"
   },
   {
    "repo": "https://github.com/ssdeanx/tortoise-wow",
